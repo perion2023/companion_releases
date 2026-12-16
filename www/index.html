@@ -137,12 +137,42 @@ body.home header,body.home #notice,body.home #chatwrap,body.home #bar,body.home 
 .mrow div{flex:1;min-width:0}.mrow b{display:block}.mrow small{color:var(--muted)}
 .mrow:after{content:"›";font-size:1.5rem;color:var(--muted)}
 .mgrp{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 4px 8px;font-weight:700}
+
+.hm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hm-go.call{background:linear-gradient(135deg,#22c58b,#2d9cdb);box-shadow:0 6px 18px rgba(30,160,140,.35)}
+#call{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(30px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 20%,color-mix(in srgb,var(--accent) 45%,#0b0b14),#0b0b14);color:#fff}
+#call[hidden]{display:none}
+.c-top{font-variant-numeric:tabular-nums;opacity:.8}
+.c-mid{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;width:100%}
+.c-mid b{font-size:1.7rem;margin-top:14px}.c-mid small{opacity:.75;font-size:1rem}
+#ccap{min-height:3.6em;max-width:90%;opacity:.9;font-size:1.02rem;margin:14px 0 0}
+.c-ring{padding:12px;border-radius:50%;box-shadow:0 0 0 4px rgba(255,255,255,.18);transition:box-shadow .3s}
+.c-ring .av{width:150px;height:150px;font-size:3.6rem}
+#call[data-s=listen] .c-ring{animation:pl 1.6s ease-in-out infinite;--c:#46e6a6}
+#call[data-s=talk] .c-ring{animation:pl .7s ease-in-out infinite;--c:#7b9cff}
+#call[data-s=think] .c-ring,#call[data-s=ring] .c-ring{animation:pl 2.4s ease-in-out infinite;--c:#ffffff}
+@keyframes pl{0%,100%{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 40%,transparent)}50%{box-shadow:0 0 0 24px color-mix(in srgb,var(--c) 6%,transparent)}}
+.c-btns{display:flex;gap:34px}
+.c-b{width:72px;height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+.c-b.end{background:#ff3b4e;box-shadow:0 8px 24px rgba(255,59,78,.45)}
+.c-b .sl{display:none}.c-b.off{background:#fff;color:#111}.c-b.off .sl{display:block}
+/* cooler menus */
+.sh-top{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 55%,var(--panel)),var(--panel));padding-bottom:14px}
+.sh-top h2{font-size:1.25rem;font-weight:800}
+.mrow{position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);transition:transform .12s}
+.mrow:active{transform:scale(.97)}
+.mrow i{color:#fff;background:linear-gradient(135deg,var(--ca,var(--accent)),var(--cb,#7b5cff));box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.mrow:nth-of-type(1) i{--ca:#ff7a59;--cb:#ff3b7a}.mrow:nth-of-type(2) i{--ca:#7b5cff;--cb:#2d9cdb}.mrow:nth-of-type(3) i{--ca:#22c58b;--cb:#2d9cdb}.mrow:nth-of-type(4) i{--ca:#ffb020;--cb:#ff6a3b}.mrow:nth-of-type(5) i{--ca:#ff5c8a;--cb:#9b5cff}.mrow:nth-of-type(6) i{--ca:#2d9cdb;--cb:#22c58b}
+.mrow b{font-size:1.02rem}
+#pane{animation:pin .22s ease-out}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #tabs{display:none !important}
 #shb{display:none}#shb.on{display:grid}
 </style>
 <header>
   <button class="ib" id="hback" aria-label="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button type="button" class="hbtn" id="prof" aria-label="Character profile"><div class="av" id="av"></div><div class="who"><b id="nm"></b><small id="st">online</small><span id="streak"></span></div></button>
+  <button class="ib" id="ccallb" aria-label="Call"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></button>
   <button class="ib" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
 </header>
 <div id="notice"></div>
@@ -159,7 +189,7 @@ body.home header,body.home #notice,body.home #chatwrap,body.home #bar,body.home 
 <div id="home">
   <div class="hm-top"><span>Companion</span><button class="ib" id="hgear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button></div>
   <div class="hm-hero"><div class="av" id="hav"></div><b id="hnm"></b><small id="hst"></small><span class="hm-chip" id="hstreak"></span></div>
-  <button class="hm-go" id="hgo">💬 Open chat</button>
+  <div class="hm-row"><button class="hm-go" id="hgo">💬 Chat</button><button class="hm-go call" id="hcall">📞 Call</button></div>
   <div class="hm-grid">
     <button class="hm-tile" id="hsnap"><span>📷</span><b>Send a snap</b><small>Share a photo with them</small></button>
     <button class="hm-tile" id="hprof"><span>👤</span><b>Their profile</b><small>Voice, mood, plans</small></button>
@@ -167,6 +197,11 @@ body.home header,body.home #notice,body.home #chatwrap,body.home #bar,body.home 
     <button class="hm-tile" id="hset"><span>⚙️</span><b>Settings</b><small>Look, AI brain, data</small></button>
   </div>
   <div class="hm-mem" id="hmemo"></div>
+</div>
+<div id="call" hidden data-s="">
+  <div class="c-top"><span id="ctime">0:00</span></div>
+  <div class="c-mid"><div class="c-ring"><div class="av" id="cav"></div></div><b id="cnm"></b><small id="cstate"></small><p id="ccap"></p></div>
+  <div class="c-btns"><button class="c-b" id="cmute" aria-label="Mute"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg></button><button class="c-b end" id="cend" aria-label="Hang up"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-3.2 0-6.2.9-8.3 2.5-.4.3-.5.8-.3 1.2l1.2 2c.3.5.9.6 1.4.3l2.6-1.5c.3-.2.5-.5.5-.9V10.9c1.5-.4 3.1-.4 4.6 0v.7c0 .4.2.7.5.9l2.6 1.5c.5.3 1.1.2 1.4-.3l1.2-2c.2-.4.1-.9-.3-1.2C18.2 9.9 15.2 9 12 9z"/></svg></button></div>
 </div>
 <div id="viewer" hidden><img id="vimg" alt=""><div id="vwho"></div><div id="vcap"></div><div id="vhint">Tap anywhere to close</div></div>
 
@@ -455,7 +490,7 @@ function sysPromptSmall(query){
 Personality: ${String(p.personality||'').slice(0,220)}
 Style: ${fmt}. ${String(p.style||'').slice(0,120)}
 ${facts?'You know about '+u+': '+facts+'.\n':''}${sum?'Earlier you two talked: '+sum+'\n':''}Right now you are ${lifeNow().doing}. It is ${hm(now)}.
-Write only your own text message, 1 or 2 short lines. Answer what ${u} just said in your own words, never copy their words, and never write for ${u}.`;
+${Call.on?'You are on a live phone call, so talk out loud in short natural spoken sentences, with no emoji. ':''}Write only your own text message, 1 or 2 short lines. Answer what ${u} just said in your own words, never copy their words, and never write for ${u}.`;
 }
 function smallTurn(kind,lu){
   const n=S.persona.name,L=lifeNow();
@@ -495,7 +530,7 @@ ${recap()}
 When they mention something from before, remember it and refer back to it. Stay on the topic they are on unless you have a reason to switch.
 
 ${plansPrompt()}It is ${now.toLocaleDateString([],{weekday:'long'})} ${hm(now)}. ${gap>6e4?'Your last message in this chat was '+ago(gap)+' ago.':''}
-${STYLE_GUIDE}\nRight now you are ${lifeNow().doing}.\nRules: write like real text messages. If they send a photo, react to what it likely shows and to their caption; if the recognition guess looks off, just ask about it. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
+${STYLE_GUIDE}\nRight now you are ${lifeNow().doing}.\n${Call.on?'You are on a live phone call: speak out loud in short natural sentences, no emoji. ':''}Rules: write like real text messages. If they send a photo, react to what it likely shows and to their caption; if the recognition guess looks off, just ask about it. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
 }
 
 function buildSmall(kind,query){
@@ -762,9 +797,10 @@ async function doReply(kind){
     }
     await sleep(Math.min(delayFor(parts[0]),1800));
     for(let i=0;i<parts.length;i++){
-      if(i>0){typing(true);await sleep(delayFor(parts[i]))}
+      if(i>0&&!Call.on){typing(true);await sleep(delayFor(parts[i]))}
       typingOn=false;pushMsg('her',parts[i],kind==='initiate'?{init:1}:undefined);status();
     }
+    if(Call.on)Call.say(parts.join(' '));
     if(snapKind){typing(true);await sleep(S.settings.delays?1400:100);typingOn=false;try{await sendSnap(snapKind)}catch(e){}}
     else if(kind==='initiate'&&Math.random()<.3){try{await sendSnap()}catch(e){}}
     snapNote='';
@@ -779,7 +815,7 @@ async function doReply(kind){
     save();syncBindings();header();
     if(plan||S.pings.some(p=>p.status==='pending')){try{await genPings();queueSync();renderMessages()}catch(e){}}
     maybeSummarize(false);
-  }catch(e){justPlanned='';snapNote='';typing(false);const m=String(e.message||e).slice(0,300);S.settings.lastError='Reply failed: '+m;save();note('Couldn\'t reply: '+m);
+  }catch(e){justPlanned='';snapNote='';typing(false);if(Call.on)Call.relisten();const m=String(e.message||e).slice(0,300);S.settings.lastError='Reply failed: '+m;save();note('Couldn\'t reply: '+m);
     const el=$('#notice');el.innerHTML=`<div class="notice"><span>Couldn't reply: ${esc(m)}</span><button id="n4">Details</button><button id="n5" aria-label="Dismiss">✕</button></div>`;$('#n4').onclick=()=>openSheet('brain');$('#n5').onclick=()=>showNotice()}
 }
 async function runLoop(kind){
@@ -994,6 +1030,78 @@ $('#hgo').onclick=()=>showHome(false);$('#hback').onclick=()=>showHome(true);
 $('#hgear').onclick=$('#hset').onclick=()=>openSheet(null,'app');
 $('#hprof').onclick=()=>openSheet(null,'char');$('#hmem').onclick=()=>openSheet('memory','char');
 $('#hsnap').onclick=()=>{showHome(false);$('#ppick').click()};
+
+/* ---------- voice calls ---------- */
+const Call={on:false,muted:false,speaking:false,busy:false,t0:0,iv:0,wired:false,rec:null,
+  nat(){return isNative()&&Capacitor.Plugins&&Capacitor.Plugins.VoiceCall},
+  P(){return Capacitor.Plugins.VoiceCall},
+  state(t,cls){$('#cstate').textContent=t;$('#call').dataset.s=cls||''},
+  async start(){
+    if(this.on)return;
+    if(this.nat()){try{await this.P().ensure()}catch(e){note('Microphone: '+(e.message||e));return}}
+    else if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){note('Voice calls need the Android app (this browser has no speech recognition).');return}
+    if(!S.setup.done)return;
+    this.on=true;this.muted=false;this.t0=Date.now();$('#cmute').classList.remove('off');
+    avatarEl($('#cav'));$('#cnm').textContent=S.persona.name||'?';$('#call').hidden=false;
+    this.iv=setInterval(()=>{const s=Math.floor((Date.now()-this.t0)/1000);$('#ctime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
+    if(this.nat()&&!this.wired){this.wired=true;const P=this.P();
+      P.addListener('stt',e=>this.heard(e.text));
+      P.addListener('sttPartial',e=>{if(this.on&&!this.speaking)$('#ccap').textContent=e.text});
+      P.addListener('sttError',e=>{if(!this.on||this.speaking||this.busy)return;if(e.code===9){note('The call needs microphone permission.');this.end();return}setTimeout(()=>this.listen(),500)});
+      P.addListener('ttsDone',()=>{this.speaking=false;this.listen()});
+    }
+    S.settings.engine==='llm'&&Engine.mode!=='llm'&&this.state('Starting the brain…');
+    this.state('Ringing…','ring');await sleep(1200);
+    if(!this.on)return;
+    pushMsg('sys','📞 Call started');
+    this.busy=true;this.state('Connecting…','think');
+    try{ // they pick up and say hello
+      await Engine.ready();
+      const t=await Engine.complete('initiate',buildMessages('initiate',''),{lastUser:''});const ps=splitReply(t);const say=ps.join(' ')||'hey, hi!';
+      ps.forEach(x=>pushMsg('her',x));this.busy=false;this.say(say);
+    }catch(e){this.busy=false;this.say('hey, hi!')}
+  },
+  clean(t){return String(t).replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/[*_~`#]/g,'').trim()},
+  say(text){
+    if(!this.on)return;this.busy=false;const t=this.clean(text);if(!t){this.listen();return}
+    this.speaking=true;this.state('Speaking…','talk');$('#ccap').textContent=t;
+    const g=/^f/i.test(S.persona.gender||'')?1.12:/^m/i.test(S.persona.gender||'')?.88:1;
+    if(this.nat())this.P().speak({text:t,rate:1,pitch:g});
+    else if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.pitch=g;u.onend=()=>{this.speaking=false;this.listen()};speechSynthesis.cancel();speechSynthesis.speak(u)}
+    else{this.speaking=false;this.listen()}
+  },
+  relisten(){this.busy=false;this.speaking=false;setTimeout(()=>this.listen(),400)},
+  listen(){
+    if(!this.on||this.speaking||this.busy)return;
+    if(this.muted){this.state('Muted','mute');return}
+    this.state('Listening…','listen');
+    if(this.nat()){this.P().listen({offline:true}).catch(e=>{note('Voice: '+(e.message||e));this.end()})}
+    else{
+      const R=window.SpeechRecognition||window.webkitSpeechRecognition,r=new R();r.interimResults=true;r.lang=navigator.language||'en-US';this.rec=r;
+      r.onresult=e=>{const x=e.results[e.results.length-1];$('#ccap').textContent=x[0].transcript;if(x.isFinal)this.heard(x[0].transcript)};
+      r.onerror=()=>{if(this.on&&!this.speaking&&!this.busy)setTimeout(()=>this.listen(),700)};
+      r.onend=()=>{if(this.on&&!this.speaking&&!this.busy&&!this.muted&&this.rec===r)setTimeout(()=>this.listen(),300)};
+      try{r.start()}catch(e){}
+    }
+  },
+  heard(text){
+    text=String(text||'').trim();
+    if(!this.on||!text){if(this.on)this.listen();return}
+    if(this.muted){return}
+    this.busy=true;this.state('Thinking…','think');$('#ccap').textContent='You: '+text;
+    noteTopics(text);pushMsg('user',text);runLoop('reply');
+  },
+  mute(){this.muted=!this.muted;$('#cmute').classList.toggle('off',this.muted);
+    if(this.muted){if(this.nat())this.P().stopListening();try{this.rec&&this.rec.abort()}catch(e){}this.state('Muted','mute')}else this.listen()},
+  end(){
+    if(!this.on)return;this.on=false;clearInterval(this.iv);
+    try{if(this.nat()){this.P().stopListening();this.P().stopSpeaking()}else{this.rec&&this.rec.abort();speechSynthesis.cancel()}}catch(e){}
+    const s=Math.floor((Date.now()-this.t0)/1000);$('#call').hidden=true;this.speaking=false;this.busy=false;
+    pushMsg('sys','📞 Call ended · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));
+  }
+};
+$('#cend').onclick=()=>Call.end();$('#cmute').onclick=()=>Call.mute();
+$('#hcall').onclick=()=>{showHome(false);Call.start()};$('#ccallb').onclick=()=>Call.start();
 
 /* summaries: old turns collapse into a short note from their point of view */
 async function maybeSummarize(force){
@@ -1337,7 +1445,7 @@ function brainBlock(wiz){
   ${!wiz&&S.settings.lastError?`<p class="hint">Last error: ${esc(S.settings.lastError)}</p>`:''}
   ${wiz?'':'<pre id="diag" class="card" style="white-space:pre-wrap;font-size:.78rem;overflow-x:auto;margin:0"></pre>'}`;
 }
-let genMsg='',newArm='',loadArm='',resetCharArm='';
+let testRun=false,testAbort=false,genMsg='',newArm='',loadArm='',resetCharArm='';
 async function wipeImages(){for(const m of S.messages)if(m.img){IMG.delete(m.img);await store.del('img:'+m.img)}}
 const charBlock=()=>`<p class="hint">Who should they be? Type a name from a show, game or book, or describe your own character. The AI fills in the rest and you can edit everything.</p>
   ${ta('persona.source','Who should they be?','A cheerful pirate captain who loves cooking / a detective from a novel / my friend Sam, loves skateboarding')}
@@ -1513,7 +1621,8 @@ async function extraAct(a,b){
       pushMsg('sys','📅 Plan saved: '+p.what+' · '+whenText(p.when),{planId:p.id});
       await genPings();queueSync();refreshUI();return true}
     case'testchat':{
-      b.disabled=true;const pre=$('#diag'),log=[];const show=()=>{if(pre)pre.textContent=log.join('\n')};
+      if(testRun){testAbort=true;b.textContent='Stopping after this step…';b.disabled=true;return true}
+      testRun=true;testAbort=false;const origTxt=b.textContent;b.textContent='Stop test';b.disabled=false;const pre=$('#diag'),log=[];const show=()=>{if(pre)pre.textContent=log.join('\n')};
       const real=buildMessages('reply','hey');
       const sysLen=real[0].content.length;
       const filler=n=>'You are a friendly person texting a friend. '+'The sky is blue and the grass is green. '.repeat(Math.ceil(n/38)).slice(0,n);
@@ -1531,12 +1640,13 @@ async function extraAct(a,b){
       ];
       log.push('Engine: '+Engine.mode+(Engine.mode!=='llm'?' (load the model first)':''));show();
       for(const[name,msgs]of tests){
+        if(testAbort){log.push('Stopped.');show();break}
         const t0=Date.now();log.push('… '+name);show();
         try{const r=await Engine.complete('reply',msgs,{lastUser:'hey',raw:true});log[log.length-1]=`OK   ${name} (${((Date.now()-t0)/1000).toFixed(1)}s): ${String(r).slice(0,40).replace(/\n/g,' ')}`}
         catch(err){log[log.length-1]=`FAIL ${name}: ${String(err.message||err).slice(0,80)}`;try{await Engine.llm.unload()}catch(x){}Engine.llm=null;Engine.mode='demo';try{await Engine.load(S.settings.model);log.push('     (engine rebuilt)')}catch(e2){log.push('     rebuild failed: '+(e2.message||e2));show();break}}
         show();
       }
-      log.push('Done.');show();b.disabled=false;return true}
+      if(!testAbort)log.push('Done.');show();testRun=false;testAbort=false;b.textContent=origTxt;b.disabled=false;return true}
     case'diag':b.disabled=true;await runDiag();b.disabled=false;return true;
     case'resetchar':{
       if(resetCharArm!=='r'){resetCharArm='r';b.textContent='Tap again to wipe this character for good';setTimeout(()=>{resetCharArm='';if(b.isConnected)b.textContent='Reset character'},4000);return true}

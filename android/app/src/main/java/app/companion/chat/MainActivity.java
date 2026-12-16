@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ApkUpdaterPlugin.class);
         registerPlugin(ChatNotifierPlugin.class);
         registerPlugin(LocalLlmPlugin.class);
+        registerPlugin(VoiceCallPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

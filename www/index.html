@@ -319,6 +319,52 @@ function behavior(){
   return o.join(' ')||'You feel fairly even right now.';
 }
 const you=()=>S.persona.userNick||S.persona.userName||'them';
+
+/* ---------- their own life: what they are doing, what is on their mind, how they answer ---------- */
+const DOING={
+ morning:['just woke up and making coffee','getting ready for the day','eating breakfast and scrolling my phone','stuck in a slow morning, cant get moving'],
+ midday:['about to get lunch','on my lunch break','trying to get through a boring chore','running errands'],
+ afternoon:['kind of bored, killing time','working on something and procrastinating','cleaning my room finally','went for a walk earlier and now Im just chilling'],
+ evening:['figuring out dinner','cooking something','just got back and Im wiped','watching something and eating'],
+ night:['laying in bed on my phone','winding down for the night','cant sleep','up way too late again']};
+const EXCITED=['found a new song Ive had on repeat all day','Im really into a new show right now and cant stop thinking about it','saw something funny online earlier I want to tell them about','I started learning something new and Im weirdly proud of it','I had an idea for a small project','I tried a new food and it was so good','I just remembered a dumb memory that made me laugh','I got a good deal on something I wanted'];
+const PROBLEMS=['Im kind of stressed about something coming up','I had an annoying day and want to vent a little','I didnt sleep well and its throwing me off','I feel a bit off today and dont totally know why','something small went wrong earlier and its still bugging me','I miss having more free time'];
+function lifeNow(){
+  const h=new Date().getHours(),slot=h<5?'night':h<11?'morning':h<14?'midday':h<18?'afternoon':h<22?'evening':'night';
+  const L=S.life;
+  if(!L||Date.now()-L.at>3*36e5||L.slot!==slot){
+    const r=Math.random();
+    S.life={at:Date.now(),slot,doing:pick(DOING[slot]),topic:r<.45?pick(EXCITED):r<.7?pick(PROBLEMS):'',time:'',
+      mealQ:(slot==='midday'||slot==='evening'||slot==='morning')&&Math.random()<.35};
+  }
+  return S.life;
+}
+const SORRY=/\?\?|what\?|makes? no sense|that.s weird|you.re (weird|not|being)|wrong|stop (it|that)|dont understand|didn.t (ask|mean)|i meant|not what i|again\?|already (said|told)|ignor/i;
+function turnDirective(kind,lu){
+  const L=lifeNow(),you_=you(),bits=[];
+  const gapH=(Date.now()-lastTime())/36e5;
+  if(kind==='initiate'){
+    const o=[];
+    if(gapH>6)o.push('Maybe say sorry you went quiet if that fits your personality.');
+    o.push(`Open by sharing something about your own day, for example that you are ${L.doing}.`);
+    if(L.topic)o.push(`Or tell them: ${L.topic}.`);
+    if(L.mealQ)o.push(`You could casually ask if they have eaten yet.`);
+    return o.join(' ')+' Do not just say hi or ask how they are.';
+  }
+  const r=Math.random();
+  if(SORRY.test(lu||''))bits.push('They seem confused or annoyed with your last message. Apologize briefly and sincerely in your own way, then answer properly.');
+  if(/^\s*(hey|hi|hello|yo|sup|hiya)\b|what.?s up|wyd|whatcha|what are you (up to|doing)|how.?s your day|how are you/i.test(lu||''))
+    bits.push(`They asked what you are up to or how you are. Answer for real: you are ${L.doing}. Add one more personal detail. Do not ask a question back.`);
+  else if(r<.5)bits.push('Answer what they said, then add something of your own: a thought, an opinion, or a small detail about your day. End the message with a statement. Do NOT ask a question.');
+  else if(r<.68&&L.topic)bits.push(`After answering, bring up something on your mind: ${L.topic}. Talk about it like you really want to share it.`);
+  else if(r<.78)bits.push('Answer, and change the subject to something you just thought of or found interesting. Make it a statement, not a question.');
+  else if(r<.9)bits.push('Just react naturally to them with your own opinion or a short story. No questions.');
+  else bits.push('You may ask at most one short question, only if it really follows from what they said.');
+  if(L.mealQ&&r>.9)bits.push('You could ask if they ate yet.');
+  if(S.mood.stressed>.65||S.mood.annoyed>.65)bits.push('You are in a rough mood; let it show a little, and apologize if you snap at them.');
+  return bits.join(' ');
+}
+const STYLE_GUIDE=`How real people text: they answer the question, then keep going with their own thing instead of firing a question back. They share what they are doing, vent, get excited about interests, switch topics when something pops into their head, say sorry when they mess up, and show emotion (laughing, whining, getting sad, annoyed or excited). Example. Them: "hey whatcha up to right now?" You: "nothing much, was gonna go grab something to eat soon" / "been starving since like noon lol". Another. Them: "i like falling asleep to anime" You: "ha same, I fall asleep to old shows. Honestly I cant sleep without some noise on" / "oh also I finally started that series everyone talks about and wow". Ask a question only now and then, never every message.`;
 function sysPrompt(query){
   const p=S.persona,now=new Date(),gap=Date.now()-(S.messages.length?lastTime():Date.now());
   const cp=S.settings.engine==='llm';
@@ -345,7 +391,7 @@ Earlier conversations:
 ${sums}
 
 ${plansPrompt()}It is ${now.toLocaleDateString([],{weekday:'long'})} ${hm(now)}. ${gap>6e4?'Your last message in this chat was '+ago(gap)+' ago.':''}
-Rules: write like real text messages. If they send a photo, react to what it likely shows and to their caption; if the recognition guess looks off, just ask about it. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
+${STYLE_GUIDE}\nRight now you are ${lifeNow().doing}.\nRules: write like real text messages. If they send a photo, react to what it likely shows and to their caption; if the recognition guess looks off, just ask about it. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
 }
 function buildMessages(kind,query){
   const turns=[];
@@ -354,8 +400,8 @@ function buildMessages(kind,query){
     const tx0=msgText(m);if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+tx0;else turns.push({role:r,content:tx0})}
   let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>(small?1600:3200)&&turns.length>2)tot-=turns.shift().content.length;
   if(turns.length&&turns[0].role==='assistant')turns.unshift({role:'user',content:'(earlier messages)'});
-  if(small&&kind==='reply'&&turns.length&&turns[turns.length-1].role==='user')turns[turns.length-1].content+=`\n\n[Reply as ${S.persona.name}: one or two short casual texts, under 25 words in total, in your own style. React to what they just said. Do not repeat anything you already said.]`;
-  if(kind==='initiate'){const g=Date.now()-lastTime();turns.push({role:'user',content:`[It has been ${ago(g)} since you two last talked. Text ${you()} first, naturally, based on your mood and what you remember. Write only the text itself.]`})}
+  if(small&&kind==='reply'&&turns.length&&turns[turns.length-1].role==='user')turns[turns.length-1].content+=`\n\n[Reply as ${S.persona.name} in your own style, 1 to 3 short casual texts, under 40 words in total. ${turnDirective('reply',lastUserText())} Do not repeat anything you already said.]`;
+  if(kind==='initiate'){const g=Date.now()-lastTime();turns.push({role:'user',content:`[It has been ${ago(g)} since you two last talked. Text ${you()} first. ${turnDirective('initiate','')} Write only the texts themselves.]`})}
   return[{role:'system',content:sysPrompt(query)},...turns];
 }
 const transcript=(arr)=>arr.filter(m=>m.role!=='sys').map(m=>(m.role==='user'?(S.persona.userName||'Them'):S.persona.name)+': '+msgText(m)).join('\n');
@@ -586,6 +632,13 @@ async function doReply(kind){
       try{const p2=splitReply(await Engine.complete(kind,msgs,{lastUser:lu}));if(p2.length&&!rep1(p2))parts=p2}catch(e){}
     }
     if(!parts.length)throw Error('empty reply');
+    if(kind==='reply'&&parts.length&&parts.filter(t=>/\?\s*$/.test(t)).length&&Math.random()<.7){
+      const li=parts.length-1,t=parts[li];
+      if(/\?\s*$/.test(t)){
+        const ss=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t];
+        if(ss.length>1){parts[li]=ss.slice(0,-1).join('').trim()}else if(parts.length>1){parts.pop()}
+      }
+    }
     await sleep(Math.min(delayFor(parts[0]),1800));
     for(let i=0;i<parts.length;i++){
       if(i>0){typing(true);await sleep(delayFor(parts[i]))}

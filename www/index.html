@@ -375,7 +375,13 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
         if(!ad.features.has('shader-f16'))id=id.replace('q4f16_1','q4f32_1');
         let w;try{w=await import('./webllm.js')}catch(e1){try{w=await import(WEBLLM)}catch(e2){throw Error('Could not load the AI runtime ('+(e1.message||e1)+' / '+(e2.message||e2)+')')}}
         try{navigator.storage?.persist?.()}catch(e){}
-        try{this.llm=await w.CreateMLCEngine(id,{initProgressCallback:r=>onp&&onp(r.progress,r.text)})}catch(e){throw Error('Model files could not be fetched or started: '+((e&&e.message)||e))}
+        const mk=idb=>w.CreateMLCEngine(id,{appConfig:{...w.prebuiltAppConfig,useIndexedDBCache:idb},initProgressCallback:r=>onp&&onp(r.progress,r.text)});
+        try{this.llm=await mk(true)}
+        catch(e1){
+          onp&&onp(0,'Retrying with the other download method…');
+          try{this.llm=await mk(false)}
+          catch(e2){throw Error('Model files could not be fetched or started: '+((e1&&e1.message)||e1)+' | retry: '+((e2&&e2.message)||e2))}
+        }
         this.mode='llm';this.modelId=id;this.err='';
       }catch(e){this.llm=null;this.mode='demo';this.err=e.message||String(e);throw e}
       finally{this.loading=null}
@@ -915,10 +921,10 @@ async function runDiag(){
     const rec=w.prebuiltAppConfig.model_list.find(m=>m.model_id===S.settings.model);
     if(!rec)out.push('Model id not found in the runtime: '+S.settings.model);
     else{
-      const tests=[[rec.model+'/resolve/main/mlc-chat-config.json','GET'],[rec.model_lib,'HEAD']];
+      const tests=[[rec.model+'/resolve/main/mlc-chat-config.json','GET'],[rec.model_lib,'HEAD'],[rec.model+'/resolve/main/params_shard_0.bin','RANGE']];
       for(const[u,m]of tests){
         const label=u.replace(/^https:\/\//,'').slice(0,64);
-        try{const r=await fetch(u,{method:m});out.push((r.ok?'OK ':'HTTP '+r.status+' ')+label)}catch(e){out.push('BLOCKED ('+(e.message||e)+') '+label)}
+        try{const r=m==='RANGE'?await fetch(u,{headers:{Range:'bytes=0-1023'}}):await fetch(u,{method:m});out.push((r.ok?'OK ':'HTTP '+r.status+' ')+label+(m==='RANGE'?' ('+r.status+', '+(await r.arrayBuffer()).byteLength+' bytes)':''))}catch(e){out.push('BLOCKED ('+(e.message||e)+') '+label)}
         show();
       }
     }

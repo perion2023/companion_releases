@@ -180,7 +180,7 @@ function nativeShim(){
       let prompt=fmt(ms);
       while(prompt.length>3200&&ms.length>2){ms.splice(1,1);prompt=fmt(ms)}
       const r=await NativeLLM.p().generate({prompt,temperature:o.temperature??.8,topP:o.top_p??.95,topK:40,maxChars:(o.max_tokens||170)*4});
-      const t=String(r.text||'').split('<|im_end|>')[0].split('<|endoftext|>')[0].trim();
+      const t=String(r.text||'').split('<|im_end|>')[0].split('<|endoftext|>')[0].replace(/\\n/g,'\n').trim();
       return{choices:[{message:{content:t}}]};
     }}},
     unload:async()=>{try{await NativeLLM.p().unload()}catch(e){}},
@@ -309,6 +309,7 @@ function buildMessages(kind,query){
     if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+m.text;else turns.push({role:r,content:m.text})}
   let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>(small?1600:3200)&&turns.length>2)tot-=turns.shift().content.length;
   if(turns.length&&turns[0].role==='assistant')turns.unshift({role:'user',content:'(earlier messages)'});
+  if(small&&kind==='reply'&&turns.length&&turns[turns.length-1].role==='user')turns[turns.length-1].content+=`\n\n[Reply as ${S.persona.name}: one or two short casual texts, under 25 words in total, in your own style. React to what they just said. Do not repeat anything you already said.]`;
   if(kind==='initiate'){const g=Date.now()-lastTime();turns.push({role:'user',content:`[It has been ${ago(g)} since you two last talked. Text ${you()} first, naturally, based on your mood and what you remember. Write only the text itself.]`})}
   return[{role:'system',content:sysPrompt(query)},...turns];
 }
@@ -517,7 +518,15 @@ async function doReply(kind){
     await Engine.ready();
     const raw=await Engine.complete(kind,buildMessages(kind,lu+' '+S.messages.slice(-4).filter(m=>m.role!=='sys').map(m=>m.text).join(' ')),{lastUser:lu});
     justPlanned='';
-    const parts=splitReply(raw);if(!parts.length)throw Error('empty reply');
+    let parts=splitReply(raw);
+    const prevHer=S.messages.filter(m=>m.role==='her').slice(-3).map(m=>m.text);
+    const rep1=ps=>ps.length&&prevHer.some(t=>jac(t,ps.join(' '))>.5);
+    if(!parts.length||rep1(parts)){
+      const msgs=buildMessages(kind,lu);
+      msgs[msgs.length-1].content+='\n\n[Your last replies were too similar. Say something completely different, short and natural.]';
+      try{const p2=splitReply(await Engine.complete(kind,msgs,{lastUser:lu}));if(p2.length&&!rep1(p2))parts=p2}catch(e){}
+    }
+    if(!parts.length)throw Error('empty reply');
     await sleep(Math.min(delayFor(parts[0]),1800));
     for(let i=0;i<parts.length;i++){
       if(i>0){typing(true);await sleep(delayFor(parts[i]))}

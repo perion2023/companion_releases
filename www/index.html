@@ -269,7 +269,7 @@ function nativeShim(m){
       if(o.response_format&&ms.length)ms[ms.length-1].content+='\n\nRespond with only the JSON object.';
       let prompt=fmt(ms);
       while(prompt.length>3200&&ms.length>2){ms.splice(1,1);prompt=fmt(ms)}
-      const r=await NativeLLM.p().generate({prompt,temperature:Math.min(o.temperature??.7,.7),topP:.9,topK:30,maxChars:(o.max_tokens||170)*4});
+      const r=await NativeLLM.p().generate({prompt,temperature:Math.min(o.temperature??.65,.65),topP:.9,topK:30,maxChars:(o.max_tokens||170)*4});
       const t=fixBytes(String(r.text||'').split('<|im_end|>')[0].split('<|end|>')[0].split('<|endoftext|>')[0]).replace(/\\n/g,'\n').trim();
       return{choices:[{message:{content:t}}]};
     }}},
@@ -444,6 +444,29 @@ function turnDirective(kind,lu){
   return bits.join(' ');
 }
 const STYLE_GUIDE=`How real people text: they answer the question, then keep going with their own thing instead of firing a question back. They share what they are doing, vent, get excited about interests, switch topics when something pops into their head, say sorry when they mess up, and show emotion (laughing, whining, getting sad, annoyed or excited). Example. Them: "hey whatcha up to right now?" You: "nothing much, was gonna go grab something to eat soon" / "been starving since like noon lol". Another. Them: "i like falling asleep to anime" You: "ha same, I fall asleep to old shows. Honestly I cant sleep without some noise on" / "oh also I finally started that series everyone talks about and wow". Ask a question only now and then, never every message.`;
+
+function sysPromptSmall(query){
+  const p=S.persona,now=new Date(),n=p.name,u=p.userName||'them',v=S.voice;
+  const facts=relevantFacts(query).slice(0,5).map(f=>f.text).join('; ');
+  const sum=S.summaries.length?S.summaries[S.summaries.length-1].text.slice(0,200):'';
+  const lv=(x,a,b,c)=>x<33?a:x<67?b:c;
+  const fmt=[v.lower?'all lowercase':'',v.noPeriod?'no period at the end':'',`emoji ${lv(v.emoji,'almost never','sometimes','often')}`,`${lv(v.length,'very short','short','a bit longer')} texts`].filter(Boolean).join(', ');
+  return `You are ${n}${p.age?', '+p.age:''}${p.gender?', '+p.gender:''}. You are texting ${u}, who is your ${p.relation||'friend'}. Your name is ${n}, not ${u}. You are a real person, never an AI.
+Personality: ${String(p.personality||'').slice(0,220)}
+Style: ${fmt}. ${String(p.style||'').slice(0,120)}
+${facts?'You know about '+u+': '+facts+'.\n':''}${sum?'Earlier you two talked: '+sum+'\n':''}Right now you are ${lifeNow().doing}. It is ${hm(now)}.
+Write only your own text message, 1 or 2 short lines. Answer what ${u} just said in your own words, never copy their words, and never write for ${u}.`;
+}
+function smallTurn(kind,lu){
+  const n=S.persona.name,L=lifeNow();
+  if(kind==='initiate'){const ot=oldTopic();return `[Text ${you()} first as ${n}. Say what you are doing: ${L.doing}.${ot?' Or bring up that they once said: '+ot.snip+'.':''} One short text, no question.]`}
+  let t=`[Reply as ${n}. `;
+  if(SORRY.test(lu||''))t+='Say sorry first, then answer. ';
+  const cue=topicCue(lu);if(cue)t+=cue.replace(/ Show that you remember.*$/,'')+' Say you remember. ';
+  const r=Math.random();
+  t+=r<.55?`React, then add something about your own day. No question.`:r<.8&&L.topic?`React, then share: ${L.topic}. No question.`:r<.92?`React with your opinion. No question.`:`React. You may ask one short question.`;
+  return t+']';
+}
 function sysPrompt(query){
   const p=S.persona,now=new Date(),gap=Date.now()-(S.messages.length?lastTime():Date.now());
   const cp=S.settings.engine==='llm';
@@ -474,7 +497,20 @@ When they mention something from before, remember it and refer back to it. Stay 
 ${plansPrompt()}It is ${now.toLocaleDateString([],{weekday:'long'})} ${hm(now)}. ${gap>6e4?'Your last message in this chat was '+ago(gap)+' ago.':''}
 ${STYLE_GUIDE}\nRight now you are ${lifeNow().doing}.\nRules: write like real text messages. If they send a photo, react to what it likely shows and to their caption; if the recognition guess looks off, just ask about it. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
 }
+
+function buildSmall(kind,query){
+  const turns=[];
+  for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(-12)){const r=m.role==='user'?'user':'assistant',tx=msgText(m);
+    if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+tx;else turns.push({role:r,content:tx})}
+  let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>1800&&turns.length>2)tot-=turns.shift().content.length;
+  if(turns.length&&turns[0].role==='assistant')turns.unshift({role:'user',content:'(hi)'});
+  const lu=lastUserText();
+  if(kind==='initiate')turns.push({role:'user',content:smallTurn('initiate','')});
+  else if(turns.length&&turns[turns.length-1].role==='user')turns[turns.length-1].content+='\n\n'+smallTurn('reply',lu);
+  return[{role:'system',content:sysPromptSmall(query)},...turns];
+}
 function buildMessages(kind,query){
+  if(S.settings.engine==='llm')return buildSmall(kind,query);
   const turns=[];
   const small=S.settings.engine==='llm';
   for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(small?-14:-18)){const r=m.role==='user'?'user':'assistant';
@@ -707,10 +743,10 @@ async function doReply(kind){
     justPlanned='';
     let parts=splitReply(raw);
     const prevHer=S.messages.filter(m=>m.role==='her').slice(-3).map(m=>m.text);
-    const rep1=ps=>ps.length&&prevHer.some(t=>jac(t,ps.join(' '))>.5);
+    const rep1=ps=>ps.length&&(prevHer.some(t=>jac(t,ps.join(' '))>.5)||(lu&&jac(lu,ps.join(' '))>.55));
     if(!parts.length||rep1(parts)){
       const msgs=buildMessages(kind,lu);
-      msgs[msgs.length-1].content+='\n\n[Your last replies were too similar. Say something completely different, short and natural.]';
+      msgs[msgs.length-1].content+='\n\n[Do not repeat what they said or what you said before. Say something new about yourself, short and natural.]';
       try{const p2=splitReply(await Engine.complete(kind,msgs,{lastUser:lu}));if(p2.length&&!rep1(p2))parts=p2}catch(e){}
     }
     if(!parts.length)throw Error('empty reply');

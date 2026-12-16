@@ -46,7 +46,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     implementation 'com.google.mediapipe:tasks-genai:0.10.27'
-    implementation 'com.google.mediapipe:tasks-vision:0.10.27'
+    implementation 'com.google.mediapipe:tasks-vision:0.10.26.1'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

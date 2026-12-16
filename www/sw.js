@@ -1,6 +1,6 @@
 // Companion service worker: caches the app shell and the web-llm code so it opens offline.
 // Model weights are cached by web-llm itself (Cache Storage), so they are not duplicated here.
-const CACHE = 'companion-v4';
+const CACHE = 'companion-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const RUNTIME_HOSTS = ['cdn.jsdelivr.net', 'raw.githubusercontent.com'];
 

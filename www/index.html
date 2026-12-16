@@ -106,8 +106,42 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
 #vcap{position:absolute;left:0;right:0;top:66%;background:rgba(0,0,0,.55);color:#fff;text-align:center;padding:8px 14px;font-size:1.05rem}
 #vwho{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;color:#fff;font-weight:700;text-shadow:0 1px 4px #000}
 #vhint{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff9;font-size:.78rem}
+
+/* discord x snap redesign */
+:root{--r:18px}
+header{background:linear-gradient(180deg,var(--panel),var(--bg));border-bottom:0;padding-bottom:12px}
+.hbtn .av{width:46px;height:46px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.ib{background:var(--bg);color:var(--ink);border-radius:14px;width:42px;height:42px}
+#bar{background:var(--bg);border-top:0;padding-top:6px}
+#msg{border-radius:22px !important}
+.cbtn{background:var(--panel);border-radius:16px;width:44px;height:44px;color:var(--ink)}
+#send{border-radius:16px;width:46px;height:46px;background:linear-gradient(135deg,var(--accent),#7b5cff)}
+.btn{border-radius:14px}.btn.p{background:linear-gradient(135deg,var(--accent),#7b5cff)}
+.card{border-radius:16px}
+#home{display:none;flex-direction:column;flex:1;min-height:0;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 20px;gap:14px;background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--accent) 26%,var(--bg)),var(--bg))}
+body.home #home{display:flex}
+body.home header,body.home #notice,body.home #chatwrap,body.home #bar,body.home #pend{display:none}
+.hm-top{display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:.02em;font-size:1.1rem}
+.hm-hero{background:var(--panel);border-radius:26px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.hm-hero .av{width:92px;height:92px;font-size:2.4rem;box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--accent)}
+.hm-hero b{font-size:1.4rem;margin-top:8px}.hm-hero small{color:var(--muted)}
+.hm-chip{display:inline-flex;gap:6px;align-items:center;background:var(--bg);padding:5px 12px;border-radius:99px;font-size:.82rem;margin-top:4px}
+.hm-go{border:0;border-radius:20px;padding:16px;font-weight:800;font-size:1.05rem;color:#fff;background:linear-gradient(135deg,var(--accent),#7b5cff);box-shadow:0 6px 18px rgba(80,60,200,.35);display:flex;align-items:center;justify-content:center;gap:10px}
+.hm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hm-tile{border:0;background:var(--panel);border-radius:20px;padding:16px 12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left}
+.hm-tile span{font-size:1.5rem}.hm-tile b{font-size:.95rem}.hm-tile small{color:var(--muted);font-size:.75rem;line-height:1.2}
+.hm-mem{background:var(--panel);border-radius:20px;padding:14px 16px;font-size:.9rem}
+.hm-mem h4{margin:0 0 6px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--panel);border-radius:18px;padding:14px;margin-bottom:8px;text-align:left}
+.mrow i{font-style:normal;font-size:1.4rem;width:44px;height:44px;border-radius:14px;background:var(--bg);display:grid;place-items:center;flex:none}
+.mrow div{flex:1;min-width:0}.mrow b{display:block}.mrow small{color:var(--muted)}
+.mrow:after{content:"›";font-size:1.5rem;color:var(--muted)}
+.mgrp{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 4px 8px;font-weight:700}
+#tabs{display:none !important}
+#shb{display:none}#shb.on{display:grid}
 </style>
 <header>
+  <button class="ib" id="hback" aria-label="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button type="button" class="hbtn" id="prof" aria-label="Character profile"><div class="av" id="av"></div><div class="who"><b id="nm"></b><small id="st">online</small><span id="streak"></span></div></button>
   <button class="ib" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
 </header>
@@ -122,6 +156,18 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
   <input type="file" id="pcam" accept="image/*" capture="environment" hidden>
   <input type="file" id="ppick" accept="image/*" hidden>
 </form>
+<div id="home">
+  <div class="hm-top"><span>Companion</span><button class="ib" id="hgear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button></div>
+  <div class="hm-hero"><div class="av" id="hav"></div><b id="hnm"></b><small id="hst"></small><span class="hm-chip" id="hstreak"></span></div>
+  <button class="hm-go" id="hgo">💬 Open chat</button>
+  <div class="hm-grid">
+    <button class="hm-tile" id="hsnap"><span>📷</span><b>Send a snap</b><small>Share a photo with them</small></button>
+    <button class="hm-tile" id="hprof"><span>👤</span><b>Their profile</b><small>Voice, mood, plans</small></button>
+    <button class="hm-tile" id="hmem"><span>🧠</span><b>Memory</b><small>What they remember</small></button>
+    <button class="hm-tile" id="hset"><span>⚙️</span><b>Settings</b><small>Look, AI brain, data</small></button>
+  </div>
+  <div class="hm-mem" id="hmemo"></div>
+</div>
 <div id="viewer" hidden><img id="vimg" alt=""><div id="vwho"></div><div id="vcap"></div><div id="vhint">Tap anywhere to close</div></div>
 
 <div id="sheet" hidden>
@@ -167,7 +213,7 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
 .wz-foot{display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
 .wz-foot .btn{flex:1;text-align:center}
 </style>
-  <div class="sh-top"><h2 id="sht">Settings</h2><button class="ib" id="shx" aria-label="Close settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="sh-top"><button class="ib" id="shb" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="sht">Settings</h2><button class="ib" id="shx" aria-label="Close settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="pane"></div>
 </div>
@@ -257,7 +303,7 @@ const fresh=()=>({v:1,
   look:{theme:'teal',mode:'auto',meColor:'',themColor:'',shape:'snap',snapped:false,density:'comfy',fontSize:16,font:'system',stamps:'gaps',anim:'pop',typing:'dots',showAvatar:true,bgType:'none',bgColor:'#dfe7e3',bgGrad:'dusk',bgPattern:'dots',bgImage:'',dim:35,blur:0,avatar:'',emoji:'',color:''},
   plans:[],pings:[],nidSeq:1000,archive:[],
   notif:{enabled:true,quietFrom:'23:00',quietTo:'08:00',checkins:true},
-  mood:{...BASE_MOOD},base:{...BASE_MOOD},
+  topics:{},mood:{...BASE_MOOD},base:{...BASE_MOOD},
   feelings:{trust:45,closeness:35,attraction:25,respect:55,resentment:0},
   traits:{...BASE_TRAITS},anchors:{...BASE_TRAITS},
   thought:'',thoughts:[],log:[],
@@ -320,6 +366,36 @@ function behavior(){
 }
 const you=()=>S.persona.userNick||S.persona.userName||'them';
 
+
+/* ---------- topic memory: remembers what you talked about and when ---------- */
+const STOPW=new Set('that this with have what your from they them then than when were been just like know about really would could should there their going gonna want need make made thing things some more much very also only even still well yeah okay lol haha because think said says doing does done into over after before again here where which while being cant dont didnt isnt wasnt youre thats whats hey right back good time something anything nothing everything someone people got get getting goes come came take took tell told ask asked feel felt look looks looked its mine yours ours love hate kinda sorta pretty especially actually maybe probably always never every they\'re'.split(' '));
+function topicWords(t){const w=(String(t).toLowerCase().match(/[a-z][a-z']{3,}/g)||[]).map(x=>x.replace(/'s$/,''));const out=[];for(const x of w)if(!STOPW.has(x)&&!out.includes(x))out.push(x);return out.slice(0,6)}
+function noteTopics(text){
+  if(!text||text.length<4)return;S.topics=S.topics||{};const now=Date.now(),snip=text.slice(0,110);
+  for(const w of topicWords(text)){const t=S.topics[w];
+    if(t){t.prevLast=t.last;t.prevSnip=t.snip;t.last=now;t.count++;t.snip=snip}
+    else S.topics[w]={first:now,last:now,prevLast:0,count:1,snip,prevSnip:''};}
+  const ks=Object.keys(S.topics);if(ks.length>220){ks.sort((a,b)=>S.topics[a].last-S.topics[b].last).slice(0,ks.length-200).forEach(k=>delete S.topics[k])}
+  const nm=String(text).match(/\b(?:my name is|call me|name\'?s)\s+([A-Za-z][a-z]{1,14})\b/i);
+  if(nm){const n=nm[1][0].toUpperCase()+nm[1].slice(1).toLowerCase();if(!/^(not|just|so|the|a)$/i.test(n))S.persona.userName=n}
+}
+function topicCue(text){
+  const now=Date.now(),hits=[];
+  for(const w of topicWords(text)){const t=(S.topics||{})[w];if(t&&t.prevLast&&now-t.prevLast>30*6e4&&t.prevSnip)hits.push([w,t])}
+  hits.sort((a,b)=>a[1].count-b[1].count);
+  return hits.slice(0,2).map(([w,t])=>`They talked about "${w}" before, ${ago(now-t.prevLast)} ago, and said: "${t.prevSnip}". Show that you remember this (for example "oh wait, didn't you say..." or "last time you told me...").`).join(' ');
+}
+function oldTopic(){
+  const now=Date.now(),seen=new Set(),c=[];
+  Object.entries(S.topics||{}).sort((a,b)=>b[1].last-a[1].last).forEach(([w,t])=>{
+    const age=now-t.last;if(age<3*36e5||age>21*864e5||seen.has(t.snip))return;seen.add(t.snip);c.push([w,t,age])});
+  if(!c.length)return null;const[w,t,age]=pick(c.slice(0,10));return{w,snip:t.snip,age:ago(age)};
+}
+function recap(){
+  const u=S.messages.filter(m=>m.role==='user'&&!m.img).slice(-4).map(m=>'"'+m.text.slice(0,70)+'"');
+  return u.length?`What they said most recently: ${u.join(', ')}.`:'';
+}
+
 /* ---------- their own life: what they are doing, what is on their mind, how they answer ---------- */
 const DOING={
  morning:['just woke up and making coffee','getting ready for the day','eating breakfast and scrolling my phone','stuck in a slow morning, cant get moving'],
@@ -349,13 +425,16 @@ function turnDirective(kind,lu){
     o.push(`Open by sharing something about your own day, for example that you are ${L.doing}.`);
     if(L.topic)o.push(`Or tell them: ${L.topic}.`);
     if(L.mealQ)o.push(`You could casually ask if they have eaten yet.`);
+    const ot=oldTopic();if(ot)o.push(`Strongly consider bringing up something from ${ot.age} ago: they said "${ot.snip}".`);
     return o.join(' ')+' Do not just say hi or ask how they are.';
   }
   const r=Math.random();
+  const cue=topicCue(lu);if(cue)bits.push(cue);
   if(SORRY.test(lu||''))bits.push('They seem confused or annoyed with your last message. Apologize briefly and sincerely in your own way, then answer properly.');
   if(/^\s*(hey|hi|hello|yo|sup|hiya)\b|what.?s up|wyd|whatcha|what are you (up to|doing)|how.?s your day|how are you/i.test(lu||''))
     bits.push(`They asked what you are up to or how you are. Answer for real: you are ${L.doing}. Add one more personal detail. Do not ask a question back.`);
   else if(r<.5)bits.push('Answer what they said, then add something of your own: a thought, an opinion, or a small detail about your day. End the message with a statement. Do NOT ask a question.');
+  else if(r<.6&&!cue&&oldTopic()){const o=oldTopic();bits.push(`After answering, bring up something from earlier: ${o.age} ago they said "${o.snip}". Mention it naturally, like you kept thinking about it.`)}
   else if(r<.68&&L.topic)bits.push(`After answering, bring up something on your mind: ${L.topic}. Talk about it like you really want to share it.`);
   else if(r<.78)bits.push('Answer, and change the subject to something you just thought of or found interesting. Make it a statement, not a question.');
   else if(r<.9)bits.push('Just react naturally to them with your own opinion or a short story. No questions.');
@@ -368,9 +447,9 @@ const STYLE_GUIDE=`How real people text: they answer the question, then keep goi
 function sysPrompt(query){
   const p=S.persona,now=new Date(),gap=Date.now()-(S.messages.length?lastTime():Date.now());
   const cp=S.settings.engine==='llm';
-  const facts=relevantFacts(query).slice(0,cp?5:8).map(f=>'- '+f.text).join('\n')||'(nothing yet)';
-  const sums=S.summaries.slice(cp?-2:-5).map(s=>'- '+(cp?s.text.slice(0,220):s.text)).join('\n')||'(none yet)';
-  return `You are ${p.name}, ${p.age?p.age+' years old, ':''}${p.gender||'a person'}, texting with ${p.userName||'someone'}. You are a real person living a real life. You are not an AI or assistant and never say or hint that you are. Stay in character.
+  const facts=relevantFacts(query).slice(0,cp?8:8).map(f=>'- '+f.text).join('\n')||'(nothing yet)';
+  const sums=S.summaries.slice(cp?-4:-5).map(s=>'- '+(cp?s.text.slice(0,200):s.text)).join('\n')||'(none yet)';
+  return `Your name is ${p.name}. The person you are texting is ${p.userName||'someone you are getting to know'}; never call them ${p.name} and never mix up your name with theirs. You are ${p.name}, ${p.age?p.age+' years old, ':''}${p.gender||'a person'}. You are a real person living a real life. You are not an AI or assistant and never say or hint that you are. Stay in character.
 Personality: ${p.personality}
 How you text: ${p.style}
 ${voiceText()}
@@ -387,8 +466,10 @@ ${S.thought?'Your private thought after the last exchange: '+S.thought:''}
 Things you remember about ${you()}:
 ${facts}
 
-Earlier conversations:
+Earlier conversations (older first):
 ${sums}
+${recap()}
+When they mention something from before, remember it and refer back to it. Stay on the topic they are on unless you have a reason to switch.
 
 ${plansPrompt()}It is ${now.toLocaleDateString([],{weekday:'long'})} ${hm(now)}. ${gap>6e4?'Your last message in this chat was '+ago(gap)+' ago.':''}
 ${STYLE_GUIDE}\nRight now you are ${lifeNow().doing}.\nRules: write like real text messages. If they send a photo, react to what it likely shows and to their caption; if the recognition guess looks off, just ask about it. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
@@ -396,9 +477,9 @@ ${STYLE_GUIDE}\nRight now you are ${lifeNow().doing}.\nRules: write like real te
 function buildMessages(kind,query){
   const turns=[];
   const small=S.settings.engine==='llm';
-  for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(small?-10:-18)){const r=m.role==='user'?'user':'assistant';
+  for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(small?-14:-18)){const r=m.role==='user'?'user':'assistant';
     const tx0=msgText(m);if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+tx0;else turns.push({role:r,content:tx0})}
-  let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>(small?1600:3200)&&turns.length>2)tot-=turns.shift().content.length;
+  let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>(small?2400:3200)&&turns.length>2)tot-=turns.shift().content.length;
   if(turns.length&&turns[0].role==='assistant')turns.unshift({role:'user',content:'(earlier messages)'});
   if(small&&kind==='reply'&&turns.length&&turns[turns.length-1].role==='user')turns[turns.length-1].content+=`\n\n[Reply as ${S.persona.name} in your own style, 1 to 3 short casual texts, under 40 words in total. ${turnDirective('reply',lastUserText())} Do not repeat anything you already said.]`;
   if(kind==='initiate'){const g=Date.now()-lastTime();turns.push({role:'user',content:`[It has been ${ago(g)} since you two last talked. Text ${you()} first. ${turnDirective('initiate','')} Write only the texts themselves.]`})}
@@ -672,10 +753,10 @@ async function send(){
   msg.value='';msg.style.height='';sendB.disabled=true;
   if(pend){
     const p=pend;pend=null;showPend();const id=uid();await putImg(id,p.data);
-    const m=pushMsg('user',t,{img:id,ar:p.ar});typing(true);
+    noteTopics(t);const m=pushMsg('user',t,{img:id,ar:p.ar});typing(true);
     m.vis=await visionHint(p.data);save();runLoop('reply');return;
   }
-  pushMsg('user',t);runLoop('reply');
+  noteTopics(t);pushMsg('user',t);runLoop('reply');
 }
 $('#bar').addEventListener('submit',e=>{e.preventDefault();send()});
 msg.addEventListener('input',()=>{sendB.disabled=!msg.value.trim()&&!pend;msg.style.height='auto';msg.style.height=Math.min(120,msg.scrollHeight)+'px'});
@@ -859,6 +940,21 @@ async function onPhoto(e){
   try{pend=await photoFromFile(f);showPend();msg.focus()}catch(err){note('Could not read that photo.')}
 }
 $('#pcam').addEventListener('change',onPhoto);$('#ppick').addEventListener('change',onPhoto);
+
+/* ---------- home screen ---------- */
+function renderHome(){
+  avatarEl($('#hav'));$('#hnm').textContent=S.persona.name||'?';
+  $('#hst').textContent='Active now · '+lifeNow().doing;
+  const n=streak();$('#hstreak').textContent=n>=2?`🔥 ${n} day streak`:'✨ Start a streak: chat today';
+  const tp=Object.entries(S.topics||{}).sort((a,b)=>b[1].last-a[1].last),seen=new Set(),rows=[];
+  for(const[w,t]of tp){if(seen.has(t.snip))continue;seen.add(t.snip);rows.push(`<div>• <b>${esc(w)}</b> <small style="color:var(--muted)">${ago(Date.now()-t.last)} ago</small></div>`);if(rows.length>=4)break}
+  $('#hmemo').innerHTML=`<h4>They remember</h4>${rows.join('')||'<span style="color:var(--muted)">Nothing yet. Start chatting and they will keep track.</span>'}`;
+}
+function showHome(on){document.body.classList.toggle('home',on);if(on)renderHome();else{renderMessages();list.scrollTop=list.scrollHeight}}
+$('#hgo').onclick=()=>showHome(false);$('#hback').onclick=()=>showHome(true);
+$('#hgear').onclick=$('#hset').onclick=()=>openSheet(null,'app');
+$('#hprof').onclick=()=>openSheet(null,'char');$('#hmem').onclick=()=>openSheet('memory','char');
+$('#hsnap').onclick=()=>{showHome(false);$('#ppick').click()};
 
 /* summaries: old turns collapse into a short note from their point of view */
 async function maybeSummarize(force){
@@ -1121,9 +1217,9 @@ async function takeNotifReplies(){
 }
 
 /* ---------- settings sheet ---------- */
-const TABS_APP=[['look','🎨 Appearance'],['brain','🧠 AI brain'],['notif','🔔 Notifications'],['data','💾 Data']];
-const TABS_CHAR=[['char','👤 Profile'],['voice','🗣 Voice'],['you','🙂 You'],['plans','📅 Plans'],['inner','💭 Mood'],['memory','🧩 Memory']];
-let mode='app';const TABS=()=>mode==='char'?TABS_CHAR:TABS_APP;
+const TABS_APP=[['look','🎨 Appearance','Theme, chat style, colors'],['brain','🧠 AI brain','Model and connection'],['notif','🔔 Notifications','Pings while the app is closed'],['data','💾 Data','Backup, wipe, updates']];
+const TABS_CHAR=[['char','👤 Profile','Picture, name, personality'],['voice','🗣 Voice','How they text'],['you','🙂 You','How they see you'],['plans','📅 Plans','Things you planned together'],['inner','💭 Mood','Feelings right now'],['memory','🧩 Memory','Facts and topics they recall']];
+let mode='app',inMenu=true;const TABS=()=>mode==='char'?TABS_CHAR:TABS_APP;
 let tab='look',resetArm=false,prog={p:0,t:''},installEv=null;
 const tx=(path,label,ph)=>`<label class="f">${label}<input type="text" data-bind="${path}" value="${esc(getP(S,path)||'')}" placeholder="${esc(ph||'')}"></label>`;
 const ta=(path,label,ph)=>`<label class="f">${label}<textarea data-bind="${path}" placeholder="${esc(ph||'')}">${esc(getP(S,path)||'')}</textarea></label>`;
@@ -1316,7 +1412,7 @@ const Wiz={step:0,names:['AI brain','Character','Voice','Look','You','Notificati
   }
 };
 function resetChat(){
-  S.messages=[];S.sumUpTo=0;S.summaries=[];S.facts=[];S.plans=[];S.pings=[];S.thought='';S.thoughts=[];S.log=[];
+  S.messages=[];S.topics={};S.life=null;S.sumUpTo=0;S.summaries=[];S.facts=[];S.plans=[];S.pings=[];S.thought='';S.thoughts=[];S.log=[];
   S.mood={...S.base};S.feelings=fresh().feelings;S.traits={...S.anchors};S.setup.fresh=false;queueSync();
 }
 function archiveCurrent(){
@@ -1327,7 +1423,7 @@ async function finishSetup(){
   if(S.setup.fresh)resetChat();
   S.setup.done=true;save();
   if(!S.messages.length)seed();
-  $('#wiz').hidden=true;header();applyLook();renderMessages();showNotice();
+  $('#wiz').hidden=true;header();applyLook();showHome(false);showNotice();
   if(S.notif.enabled&&Notifier.ok)await Notifier.perm();
   queueSync();
 }
@@ -1462,17 +1558,21 @@ function pane(){
     <div class="rowb"><button class="btn d" data-act="wipe">${resetArm?'Tap again to erase everything':'Erase everything'}</button></div>`;
 }
 function renderPane(){
-  $('#sht').textContent=mode==='char'?(S.persona.name||'Character'):'Settings';
-  $('#tabs').innerHTML=TABS().map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join('');
+  {const nm=mode==='char'?(S.persona.name||'Character'):'Settings',cur=TABS().find(x=>x[0]===tab);$('#sht').textContent=inMenu?nm:cur[1].replace(/^\S+\s*/,'')}
+  $('#shb').classList.toggle('on',!inMenu);
+  if(inMenu){$('#pane').innerHTML=`<div class="mgrp">${mode==='char'?'Their character':'The app'}</div>`+TABS().map(([k,l,d])=>{const e=[...l][0],n=l.slice(e.length).trim();return `<button type="button" class="mrow" data-menu="${k}"><i>${e}</i><div><b>${n}</b><small>${d}</small></div></button>`}).join('');return}
   $('#pane').innerHTML=pane();
 }
 function syncBindings(){
   if($('#sheet').hidden)return;
+  if(inMenu)return;
   if(tab==='inner'){const a=document.activeElement;if(!(a&&a.type==='range')){renderPane()}}
   else if(tab==='memory'&&!(document.activeElement&&document.activeElement.id==='nf'))renderPane();
 }
-function openSheet(t,m){if(m)mode=m;else if(t)mode=TABS_CHAR.some(x=>x[0]===t)?'char':'app';tab=t||TABS()[0][0];resetArm=false;$('#sheet').hidden=false;renderPane();$('#shx').focus()}
-function closeSheet(){$('#sheet').hidden=true;header();showNotice();save()}
+function openSheet(t,m){if(m)mode=m;else if(t)mode=TABS_CHAR.some(x=>x[0]===t)?'char':'app';inMenu=!t;tab=t||TABS()[0][0];resetArm=false;$('#sheet').hidden=false;renderPane();$('#shx').focus()}
+$('#shb').onclick=()=>{inMenu=true;renderPane()};
+$('#pane').addEventListener('click',e=>{const b=e.target.closest('[data-menu]');if(b){tab=b.dataset.menu;inMenu=false;renderPane();$('#pane').scrollTop=0}});
+function closeSheet(){$('#sheet').hidden=true;header();showNotice();save();if(document.body.classList.contains('home'))renderHome()}
 $('#gear').onclick=()=>openSheet(null,'app');$('#prof').onclick=()=>openSheet(null,'char');$('#shx').onclick=closeSheet;
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;resetArm=false;renderPane()}});
 document.addEventListener('input',e=>{
@@ -1583,7 +1683,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)store.set('
   const saved=await store.get('state');if(saved){S=merge(fresh(),saved);if(!saved.setup)S.setup.done=true}
   if(!S.look.snapped){S.look.snapped=true;if(S.look.shape==='round')S.look.shape='snap'}
   if(NativeLLM.ok){if(!NATIVE.some(m=>m.id===S.settings.model))S.settings.model=NATIVE[0].id}else if(!MODELS.some(m=>m[0]===S.settings.model))S.settings.model=MODELS[0][0];
-  tick();applyLook();header();if(S.setup.done)seed();else Wiz.open();renderMessages();status();showNotice();
+  tick();applyLook();header();if(S.setup.done){seed();showHome(true)}else Wiz.open();renderMessages();status();showNotice();
   list.scrollTop=list.scrollHeight;
   setInterval(()=>{status();proactive()},60000);
   setInterval(()=>{if(S.setup.done)deliverDue()},20000);

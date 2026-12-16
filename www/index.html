@@ -171,6 +171,14 @@ const NATIVE=[
 ];
 const NativeLLM={get ok(){return !!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalLlm)},p(){return Capacitor.Plugins.LocalLlm}};
 const modelList=()=>NativeLLM.ok?NATIVE.map(m=>[m.id,m.label]):MODELS;
+const U2B=(()=>{const bs=[];for(let i=33;i<127;i++)bs.push(i);for(let i=161;i<173;i++)bs.push(i);for(let i=174;i<256;i++)bs.push(i);const cs=bs.slice();let n=0;for(let b=0;b<256;b++)if(!bs.includes(b)){bs.push(b);cs.push(256+n++)}const m={};bs.forEach((b,i)=>m[String.fromCharCode(cs[i])]=b);return m})();
+function fixBytes(t){
+  return t.replace(/[\u00A1-\u0143]+/g,run=>{
+    const by=[];for(const c of run){if(!(c in U2B))return run;by.push(U2B[c])}
+    const d=new TextDecoder('utf-8').decode(new Uint8Array(by));
+    return d.includes('\uFFFD')?run:d;
+  });
+}
 function nativeShim(){
   const fmt=ms=>ms.map(x=>`<|im_start|>${x.role}\n${x.content}<|im_end|>\n`).join('')+'<|im_start|>assistant\n';
   return{
@@ -179,8 +187,8 @@ function nativeShim(){
       if(o.response_format&&ms.length)ms[ms.length-1].content+='\n\nRespond with only the JSON object.';
       let prompt=fmt(ms);
       while(prompt.length>3200&&ms.length>2){ms.splice(1,1);prompt=fmt(ms)}
-      const r=await NativeLLM.p().generate({prompt,temperature:o.temperature??.8,topP:o.top_p??.95,topK:40,maxChars:(o.max_tokens||170)*4});
-      const t=String(r.text||'').split('<|im_end|>')[0].split('<|endoftext|>')[0].replace(/\\n/g,'\n').trim();
+      const r=await NativeLLM.p().generate({prompt,temperature:Math.min(o.temperature??.7,.7),topP:.9,topK:30,maxChars:(o.max_tokens||170)*4});
+      const t=fixBytes(String(r.text||'').split('<|im_end|>')[0].split('<|endoftext|>')[0]).replace(/\\n/g,'\n').trim();
       return{choices:[{message:{content:t}}]};
     }}},
     unload:async()=>{try{await NativeLLM.p().unload()}catch(e){}},

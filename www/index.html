@@ -377,7 +377,7 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
         if(!ad.features.has('shader-f16'))id=id.replace('q4f16_1','q4f32_1');
         let w;try{w=await import('./webllm.js')}catch(e1){try{w=await import(WEBLLM)}catch(e2){throw Error('Could not load the AI runtime ('+(e1.message||e1)+' / '+(e2.message||e2)+')')}}
         try{navigator.storage?.persist?.()}catch(e){}
-        const mk=async idb=>{const cfg={appConfig:{...w.prebuiltAppConfig,useIndexedDBCache:idb},initProgressCallback:r=>onp&&onp(r.progress,r.text)};try{return await w.CreateMLCEngine(id,cfg,{prefill_chunk_size:128})}catch(e){if(!/prefill|chunk/i.test(String(e&&e.message)))throw e;return await w.CreateMLCEngine(id,cfg)}};
+        const mk=async idb=>{const cfg={appConfig:{...w.prebuiltAppConfig,useIndexedDBCache:idb},initProgressCallback:r=>onp&&onp(r.progress,r.text)};return await w.CreateMLCEngine(id,cfg)};
         try{this.llm=await mk(true)}
         catch(e1){
           onp&&onp(0,'Retrying with the other download method…');
@@ -1036,6 +1036,7 @@ async function extraAct(a,b){
         ['filler 600 chars',mk(filler(600))],
         ['filler 1500 chars',mk(filler(1500))],
         ['filler 3000 chars',mk(filler(3000))],
+        ['filler 6000 chars (needs 2 passes)',mk(filler(6000))],
         ['real prompt ('+real.map(m=>m.content).join('').length+' chars, '+real.length+' msgs)',real],
         ['real prompt, no emoji',real.map(m=>({...m,content:noEmoji(m.content)}))],
         ['real system only + hey',mk(real[0].content)]

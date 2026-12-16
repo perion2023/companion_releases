@@ -613,8 +613,11 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
             const h=await P.addListener('dlProgress',e=>{if(e.total>0&&onp)onp(e.received/e.total,`Downloading… ${Math.round(e.received/e.total*100)}% (${Math.round(e.received/1048576)} of ${Math.round(e.total/1048576)} MB)`)});
             try{await P.download({url:m.url,file:m.file})}finally{h.remove()}
           }
+          const t0=Date.now(),big=m.id==='phi4-mini';
+          const iv=setInterval(()=>onp&&onp(1,`Starting the model… ${Math.round((Date.now()-t0)/1000)}s. ${big?'This big one can take a few minutes the first time.':'The first start can take about a minute.'}`),1500);
           onp&&onp(1,'Starting the model…');
-          await P.load({file:m.file,maxTokens:1280});
+          try{await Promise.race([P.load({file:m.file,maxTokens:1280}),new Promise((_,no)=>setTimeout(()=>no(Error('The model did not start after 5 minutes. The phone may not have enough free memory for it.')),300000))])}
+          finally{clearInterval(iv)}
           this.llm=nativeShim(m);this.mode='llm';this.modelId=m.id;this.err='';
           return;
         }
@@ -1660,7 +1663,10 @@ async function loadBrain(){
   prog={p:0,t:'Starting…'};refreshUI();
   const upd=(p,t)=>{prog={p,t};const b=$('#pbar'),x=$('#ptxt');if(b)b.style.width=Math.round(p*100)+'%';if(x)x.textContent=t};
   try{await Engine.load(S.settings.model,upd);S.settings.lastError='';note('On-device brain loaded.')}
-  catch(e){S.settings.lastError=String(e.message||e).slice(0,300);note('Could not load the model: '+(e.message||e)+' Using the demo brain.');S.settings.engine='demo'}
+  catch(e){
+    S.settings.lastError=String(e.message||e).slice(0,300);
+    if(NativeLLM.ok&&S.settings.model==='phi4-mini'){S.settings.model='qwen2.5-1.5b';note('Phi-4 mini would not start ('+(e.message||e)+'). Switching to Qwen 1.5B.');save();return loadBrain()}
+    note('Could not load the model: '+(e.message||e)+' Using the demo brain.');S.settings.engine='demo'}
   save();refreshUI();showNotice();
 }
 

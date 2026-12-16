@@ -403,6 +403,7 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
         const r=await Promise.race([this.llm.chat.completions.create(opts),new Promise((_,no)=>setTimeout(()=>no(Error('the model took over 2 minutes to answer')),120000))]);
         return r.choices[0].message.content;
       };
+      if(ctx&&ctx.raw)return await call(o);
       try{return await call(o)}
       catch(e1){
         try{
@@ -1024,11 +1025,29 @@ async function extraAct(a,b){
       pushMsg('sys','📅 Plan saved: '+p.what+' · '+whenText(p.when),{planId:p.id});
       await genPings();queueSync();refreshUI();return true}
     case'testchat':{
-      b.disabled=true;const pre=$('#diag');if(pre)pre.textContent='Asking the model to say hi… ('+Engine.mode+' mode)';const t0=Date.now();
-      try{const r=await Engine.complete('reply',[{role:'system',content:'You are a friendly person texting a friend. Reply in one short text.'},{role:'user',content:'hey, how are you?'}],{lastUser:'hey'});
-        if(pre)pre.textContent=`OK after ${((Date.now()-t0)/1000).toFixed(1)}s (${Engine.mode} mode):\n${String(r).slice(0,300)}`}
-      catch(err){S.settings.lastError='Test chat failed: '+(err.message||err);save();if(pre)pre.textContent='FAILED: '+(err.message||err)}
-      b.disabled=false;return true}
+      b.disabled=true;const pre=$('#diag'),log=[];const show=()=>{if(pre)pre.textContent=log.join('\n')};
+      const real=buildMessages('reply','hey');
+      const sysLen=real[0].content.length;
+      const filler=n=>'You are a friendly person texting a friend. '+'The sky is blue and the grass is green. '.repeat(Math.ceil(n/38)).slice(0,n);
+      const mk=(sys,turns)=>[{role:'system',content:sys},...(turns||[{role:'user',content:'hey, how are you?'}])];
+      const noEmoji=t=>t.replace(/\p{Extended_Pictographic}\uFE0F?/gu,'');
+      const tests=[
+        ['short',mk('You are a friendly person texting a friend. Reply in one short text.')],
+        ['filler 600 chars',mk(filler(600))],
+        ['filler 1500 chars',mk(filler(1500))],
+        ['filler 3000 chars',mk(filler(3000))],
+        ['real prompt ('+real.map(m=>m.content).join('').length+' chars, '+real.length+' msgs)',real],
+        ['real prompt, no emoji',real.map(m=>({...m,content:noEmoji(m.content)}))],
+        ['real system only + hey',mk(real[0].content)]
+      ];
+      log.push('Engine: '+Engine.mode+(Engine.mode!=='llm'?' (load the model first)':''));show();
+      for(const[name,msgs]of tests){
+        const t0=Date.now();log.push('… '+name);show();
+        try{const r=await Engine.complete('reply',msgs,{lastUser:'hey',raw:true});log[log.length-1]=`OK   ${name} (${((Date.now()-t0)/1000).toFixed(1)}s): ${String(r).slice(0,40).replace(/\n/g,' ')}`}
+        catch(err){log[log.length-1]=`FAIL ${name}: ${String(err.message||err).slice(0,80)}`;try{await Engine.llm.unload()}catch(x){}Engine.llm=null;Engine.mode='demo';try{await Engine.load(S.settings.model);log.push('     (engine rebuilt)')}catch(e2){log.push('     rebuild failed: '+(e2.message||e2));show();break}}
+        show();
+      }
+      log.push('Done.');show();b.disabled=false;return true}
     case'diag':b.disabled=true;await runDiag();b.disabled=false;return true;
     case'newchar':{
       if(newArm!=='n'){newArm='n';b.textContent='Tap again to save this one and start a new character';setTimeout(()=>{newArm='';if(b.isConnected)b.textContent='Save this character and start a new one'},4000);return true}

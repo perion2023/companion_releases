@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Companion</title>
-<meta name="claude:search" content="A texting-style chat app with an AI character that runs on the phone. You edit who she is and how she sees you, and her mood, feelings and personality shift as you talk. She keeps facts and conversation summaries as memory. Works offline once installed. Similar to a companion chatbot or messaging app.">
+<meta name="claude:search" content="A texting-style chat app with an AI character that runs on the phone. You edit who they are and how they see you, and their mood, feelings and personality shift as you talk. They keep facts and conversation summaries as memory. Works offline once installed. Similar to a companion chatbot or messaging app.">
 <meta name="theme-color" content="#2f6f5e">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="config.js"></script>
@@ -180,8 +180,8 @@ const BASE_MOOD={happy:55,affectionate:40,stressed:25,annoyed:10,bored:25};
 const BASE_TRAITS={humor:60,bluntness:40,openness:55,warmth:65,energy:55};
 const fresh=()=>({v:1,
   persona:{name:'Mia',gender:'Female',age:'24',relation:'A new friend who is slowly getting close to you',
-    personality:'Curious, a little sarcastic, loyal once she trusts you. Overthinks things. Loves music and late-night talks.',
-    style:'Texts in short casual messages, mostly lowercase, an occasional emoji. Sometimes sends two or three messages in a row. Teases people she likes.',
+    personality:'Curious, a little sarcastic, loyal once they trust you. Overthinks things. Loves music and late-night talks.',
+    style:'Texts in short casual messages, mostly lowercase, an occasional emoji. Sometimes sends two or three messages in a row. Teases people they like.',
     herStats:'Job: barista and part-time illustrator\nLives: small apartment with a cat named Pickle',
     firstMessage:'',source:'',userName:'',userNick:'',userAbout:'',userStats:''},
   setup:{done:false,fresh:false},
@@ -389,6 +389,7 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
   },
   async ready(){
     if(this.loading){try{await this.loading}catch(e){}}
+    if(S.settings.engine==='llm'&&this.mode!=='llm'&&!this.loading){try{await loadBrain()}catch(e){}}
     if(S.settings.engine==='llm'&&this.mode!=='llm')throw Error('the on-device brain is not loaded. Open Settings > Brain.');
   },
   complete(kind,messages,ctx){
@@ -397,7 +398,16 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
       const o={messages,temperature:kind==='update'?.3:kind==='summary'?.4:kind==='character'?.7:kind==='pings'?.8:.9,top_p:.95,max_tokens:kind==='update'?330:kind==='summary'?220:kind==='character'?480:kind==='pings'?280:170};
       if(kind==='reply'||kind==='initiate')o.presence_penalty=.3;
       if(kind==='update'||kind==='pings'||kind==='character'){try{const r=await this.llm.chat.completions.create({...o,response_format:{type:'json_object'}});return r.choices[0].message.content}catch(e){}}
-      const r=await this.llm.chat.completions.create(o);return r.choices[0].message.content;
+      const call=async opts=>{
+        const r=await Promise.race([this.llm.chat.completions.create(opts),new Promise((_,no)=>setTimeout(()=>no(Error('the model took over 2 minutes to answer')),120000))]);
+        return r.choices[0].message.content;
+      };
+      try{return await call(o)}
+      catch(e1){
+        try{await this.llm.resetChat()}catch(x){}
+        try{const o2={...o,max_tokens:Math.min(o.max_tokens,140)};delete o2.presence_penalty;return await call(o2)}
+        catch(e2){throw Error((e1&&e1.message||e1)+(e2&&e2.message!==(e1&&e1.message)?' / retry: '+e2.message:''))}
+      }
     };
     const p=this.q.then(run,run);this.q=p.catch(()=>{});return p;
   }
@@ -483,7 +493,8 @@ async function doReply(kind){
     save();syncBindings();header();
     if(plan||S.pings.some(p=>p.status==='pending')){try{await genPings();queueSync();renderMessages()}catch(e){}}
     maybeSummarize(false);
-  }catch(e){justPlanned='';typing(false);note('Couldn\'t reply: '+(e.message||e))}
+  }catch(e){justPlanned='';typing(false);const m=String(e.message||e).slice(0,300);S.settings.lastError='Reply failed: '+m;save();note('Couldn\'t reply: '+m);
+    const el=$('#notice');el.innerHTML=`<div class="notice"><span>Couldn't reply: ${esc(m)}</span><button id="n4">Details</button><button id="n5" aria-label="Dismiss">✕</button></div>`;$('#n4').onclick=()=>openSheet('brain');$('#n5').onclick=()=>showNotice()}
 }
 async function runLoop(kind){
   if(replying){again=true;return}
@@ -500,7 +511,7 @@ msg.addEventListener('input',()=>{sendB.disabled=!msg.value.trim();msg.style.hei
 msg.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();send()}});
 sendB.disabled=true;
 
-/* summaries: old turns collapse into a short note from her point of view */
+/* summaries: old turns collapse into a short note from their point of view */
 async function maybeSummarize(force){
   const unsum=S.messages.length-S.sumUpTo,take=force?unsum-6:unsum-10;
   if((!force&&unsum<30)||take<4)return false;
@@ -516,7 +527,7 @@ async function maybeSummarize(force){
     save();if(!$('#sheet').hidden)renderPane();return true;
   }catch(e){return false}
 }
-/* she may text first, only while the app is open */
+/* they may text first, only while the app is open */
 async function proactive(){
   if(!S.settings.proactive||replying||!S.messages.length||document.hidden)return;
   const idle=Date.now()-lastTime();
@@ -831,10 +842,10 @@ function brainBlock(wiz){
   <label class="chk"><input type="radio" name="eng" value="demo" ${S.settings.engine==='demo'?'checked':''}> Demo brain (scripted, no download)</label>
   <label class="chk"><input type="radio" name="eng" value="llm" ${S.settings.engine==='llm'?'checked':''}> On-device AI model</label>
   <label class="f">Model<select data-bind="settings.model">${MODELS.map(m=>`<option value="${m[0]}" ${S.settings.model===m[0]?'selected':''}>${esc(m[1])}</option>`).join('')}</select></label>
-  <div class="rowb"><button type="button" class="btn p" data-act="loadmodel" ${Engine.loading?'disabled':''}>${loaded?'Reload model':'Download and load'}</button>${wiz?'':'<button type="button" class="btn" data-act="diag">Test connection</button>'}</div>
+  <div class="rowb"><button type="button" class="btn p" data-act="loadmodel" ${Engine.loading?'disabled':''}>${loaded?'Reload model':'Download and load'}</button>${wiz?'':'<button type="button" class="btn" data-act="diag">Test connection</button><button type="button" class="btn" data-act="testchat">Test chat</button>'}</div>
   <div class="bar"><i id="pbar" style="width:${Math.round(prog.p*100)}%"></i></div>
   <p class="hint" id="ptxt">${esc(Engine.err?'Error: '+Engine.err:loaded?'Loaded: '+Engine.modelId:prog.t||(gpu?'WebGPU is available. The first download needs Wi-Fi.':'WebGPU is not available in this browser.'))}</p>
-  ${!wiz&&S.settings.lastError?`<p class="hint">Last load error: ${esc(S.settings.lastError)}</p>`:''}
+  ${!wiz&&S.settings.lastError?`<p class="hint">Last error: ${esc(S.settings.lastError)}</p>`:''}
   ${wiz?'':'<pre id="diag" class="card" style="white-space:pre-wrap;font-size:.78rem;overflow-x:auto;margin:0"></pre>'}`;
 }
 let genMsg='',newArm='',loadArm='';
@@ -851,7 +862,7 @@ const charTab=()=>`<p class="hint">Who they are. Changes apply to their very nex
 
 /* ---------- characters: presets, AI fill-in, card import ---------- */
 const PRESETS=[
- {n:'Best friend',p:{name:'Riley',gender:'Female',age:'25',relation:'Your best friend who always has your back',personality:'Warm, funny and loyal. Roasts you with love and remembers everything you tell her.',style:'Texts fast in short messages with lots of jokes. Sends two or three in a row.',herStats:'Job: nurse\nLikes: bad movies, iced coffee',firstMessage:'okay finally, i have so much to tell you'},v:{preset:'casual',emoji:55,slang:60,length:30},ex:'wait. WAIT. tell me everything\nokay but you are not allowed to cancel again\nthat is the funniest thing i have heard all week'},
+ {n:'Best friend',p:{name:'Riley',gender:'Female',age:'25',relation:'Your best friend who always has your back',personality:'Warm, funny and loyal. Roasts you with love and remembers everything you tell them.',style:'Texts fast in short messages with lots of jokes. Sends two or three in a row.',herStats:'Job: nurse\nLikes: bad movies, iced coffee',firstMessage:'okay finally, i have so much to tell you'},v:{preset:'casual',emoji:55,slang:60,length:30},ex:'wait. WAIT. tell me everything\nokay but you are not allowed to cancel again\nthat is the funniest thing i have heard all week'},
  {n:'Rival who cares',p:{name:'Kai',gender:'Male',age:'23',relation:'Your competitive rival who secretly cares a lot',personality:'Cocky and competitive, hates losing, but shows up for you when it counts. Pretends not to care.',style:'Short, teasing, a little dry. Never admits to being worried.',herStats:'Job: esports coach\nLikes: winning, spicy food',firstMessage:'so you finally decided to show up'},v:{preset:'sarcastic',emoji:20,slang:40,length:25},ex:'oh you lost? shocking\nfine. i guess i can help\ni was not worried. i was just checking'},
  {n:'Cozy roommate',p:{name:'Jordan',gender:'Nonbinary',age:'27',relation:'Your easygoing roommate',personality:'Gentle, funny in a quiet way, loves cooking and plants. Great at noticing when you are off.',style:'Casual and relaxed, short texts, the occasional food photo joke.',herStats:'Job: baker\nLives: apartment full of plants',firstMessage:'made too much pasta again, you want some?'},v:{preset:'calm',emoji:40,slang:30,length:35},ex:'dinner is in the oven\nhow was work? you look wiped\nthe plant on the left needs a hug'},
  {n:'Calm mentor',p:{name:'Eleanor',gender:'Female',age:'52',relation:'A wise mentor who believes in you',personality:'Patient, thoughtful and warm. Asks good questions instead of giving orders. Dry sense of humor.',style:'Well-written full sentences, kind and measured.',herStats:'Job: university professor\nLikes: tea, long walks',firstMessage:'It is good to hear from you. How have you been?'},v:{preset:'calm',formality:70,emoji:5,slang:5,length:60},ex:'That sounds like a hard week. What part is weighing on you most?\nYou are more capable than you give yourself credit for.'},
@@ -1008,6 +1019,12 @@ async function extraAct(a,b){
       if(!p){msg.textContent='That plan already exists.';return true}
       pushMsg('sys','📅 Plan saved: '+p.what+' · '+whenText(p.when),{planId:p.id});
       await genPings();queueSync();refreshUI();return true}
+    case'testchat':{
+      b.disabled=true;const pre=$('#diag');if(pre)pre.textContent='Asking the model to say hi… ('+Engine.mode+' mode)';const t0=Date.now();
+      try{const r=await Engine.complete('reply',[{role:'system',content:'You are a friendly person texting a friend. Reply in one short text.'},{role:'user',content:'hey, how are you?'}],{lastUser:'hey'});
+        if(pre)pre.textContent=`OK after ${((Date.now()-t0)/1000).toFixed(1)}s (${Engine.mode} mode):\n${String(r).slice(0,300)}`}
+      catch(err){S.settings.lastError='Test chat failed: '+(err.message||err);save();if(pre)pre.textContent='FAILED: '+(err.message||err)}
+      b.disabled=false;return true}
     case'diag':b.disabled=true;await runDiag();b.disabled=false;return true;
     case'newchar':{
       if(newArm!=='n'){newArm='n';b.textContent='Tap again to save this one and start a new character';setTimeout(()=>{newArm='';if(b.isConnected)b.textContent='Save this character and start a new one'},4000);return true}
@@ -1033,24 +1050,24 @@ function pane(){
   if(tab==='you')return youHTML();
   if(tab==='look')return lookHTML();
   if(tab==='plans')return notifHTML(true);
-  if(tab==='inner')return `<p class="hint">Her live state. The model updates it after every exchange, and you can edit it by hand.</p>
+  if(tab==='inner')return `<p class="hint">Their live state. The model updates it after every exchange, and you can edit it by hand.</p>
     <h3>Mood (shifts fast, settles over hours)</h3>${MOODS.map(k=>sl('mood.'+k,k)).join('')}
     <h3>Feelings about you (move slowly)</h3>${FEELS.map(k=>sl('feelings.'+k,k)).join('')}
     <h3>Traits (drift very slowly)</h3>${TRAITS.map(k=>sl('traits.'+k,k)).join('')}
     <h3>Last private thought</h3><div class="card" id="thought">${esc(S.thought||'Nothing yet.')}</div>
     <h3>What changed and why</h3>${S.log.slice(0,12).map(l=>`<div class="card">${esc(l.text)}${l.why?` <span class="m">${esc(l.why)}</span>`:''}<span class="m">${hm(l.time)}${l.event&&l.event!=='none'?' · '+esc(l.event):''}${l.facts?' · +'+l.facts+' memory':''}</span></div>`).join('')||'<p class="hint">No changes yet. Send a message.</p>'}
     <div class="rowb"><button class="btn" data-act="resetstate">Reset mood, feelings and traits</button></div>`;
-  if(tab==='memory')return `<p class="hint">Facts she keeps about you, and short notes from older chats. She picks the facts that fit what you are talking about.</p>
+  if(tab==='memory')return `<p class="hint">Facts they keep about you, and short notes from older chats. They pick the facts that fit what you are talking about.</p>
     <h3>Facts (${S.facts.length})</h3>
     <div class="rowb"><input type="text" id="nf" placeholder="Add a fact, like Hates cilantro" style="flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px"><button class="btn p" data-act="addfact">Add</button></div>
-    ${S.facts.slice().sort((a,b)=>b.time-a.time).map(f=>`<div class="card li"><div>${esc(f.text)}<span class="m">${ago(Date.now()-f.time)}${Date.now()-f.time>6e4?' ago':''}${f.weight>1?' · seen '+f.weight+'x':''}</span></div><button class="x" data-act="delfact" data-id="${f.id}" aria-label="Delete fact">✕</button></div>`).join('')||'<p class="hint">Nothing yet. She learns facts as you talk.</p>'}
+    ${S.facts.slice().sort((a,b)=>b.time-a.time).map(f=>`<div class="card li"><div>${esc(f.text)}<span class="m">${ago(Date.now()-f.time)}${Date.now()-f.time>6e4?' ago':''}${f.weight>1?' · seen '+f.weight+'x':''}</span></div><button class="x" data-act="delfact" data-id="${f.id}" aria-label="Delete fact">✕</button></div>`).join('')||'<p class="hint">Nothing yet. They learn facts as you talk.</p>'}
     <h3>Conversation summaries (${S.summaries.length})</h3>
     ${S.summaries.slice().reverse().map(s=>`<div class="card li"><div>${esc(s.text)}<span class="m">${new Date(s.from).toLocaleDateString()} · ${s.count} messages</span></div><button class="x" data-act="delsum" data-id="${s.id}" aria-label="Delete summary">✕</button></div>`).join('')||'<p class="hint">None yet. Chats are summarized after about 30 messages, or after 20 minutes of quiet.</p>'}
     <div class="rowb"><button class="btn" data-act="sumnow">Summarize now</button></div><p class="hint" id="sumstat"></p>`;
   if(tab==='brain'){
     return brainBlock(false)+`<h3>Behavior</h3>
     <label class="chk"><input type="checkbox" data-bind="settings.delays" ${S.settings.delays?'checked':''}> Typing delays and typing dots</label>
-    <label class="chk"><input type="checkbox" data-bind="settings.proactive" ${S.settings.proactive?'checked':''}> She can text first while the app is open</label>
+    <label class="chk"><input type="checkbox" data-bind="settings.proactive" ${S.settings.proactive?'checked':''}> They can text first while the app is open</label>
     ${'Notification'in window?`<div class="rowb"><button class="btn" data-act="notify">${Notification.permission==='granted'?'Notifications on':'Allow notifications'}</button></div>`:''}
     ${installEv?'<div class="rowb"><button class="btn p" data-act="install">Install app</button></div>':''}`;
   }

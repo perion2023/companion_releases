@@ -187,7 +187,7 @@ public class LocalLlmPlugin extends Plugin {
             final boolean[] stopped = {false};
             var fut = s.generateResponseAsync((part, fin) -> {
                 if (part != null) sb.append(part);
-                if (!stopped[0] && (sb.length() >= maxChars || sb.indexOf("<|im_end|>") >= 0 || sb.indexOf("<|endoftext|>") >= 0)) {
+                if (!stopped[0] && (sb.length() >= maxChars || sb.indexOf("<|im_end|>") >= 0 || sb.indexOf("<|end|>") >= 0 || sb.indexOf("<|endoftext|>") >= 0)) {
                     stopped[0] = true;
                     try { ss.cancelGenerateResponseAsync(); } catch (Throwable x) { }
                 }

@@ -167,6 +167,7 @@ const MODELS=[
 const HF='https://huggingface.co/litert-community/';
 const NATIVE=[
   {id:'qwen2.5-1.5b',label:'Qwen 2.5 1.5B · better, about 1.6 GB',file:'Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task',url:HF+'Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task'},
+  {id:'phi4-mini',label:'Phi-4 mini 3.8B · most natural, about 3.9 GB, slower',tmpl:'phi',file:'Phi-4-mini-instruct_multi-prefill-seq_q8_ekv1280.task',url:HF+'Phi-4-mini-instruct/resolve/main/Phi-4-mini-instruct_multi-prefill-seq_q8_ekv1280.task'},
   {id:'qwen2.5-0.5b',label:'Qwen 2.5 0.5B · fastest, about 0.55 GB',file:'Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task',url:HF+'Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task'}
 ];
 const NativeLLM={get ok(){return !!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalLlm)},p(){return Capacitor.Plugins.LocalLlm}};
@@ -179,8 +180,9 @@ function fixBytes(t){
     return d.includes('\uFFFD')?run:d;
   });
 }
-function nativeShim(){
-  const fmt=ms=>ms.map(x=>`<|im_start|>${x.role}\n${x.content}<|im_end|>\n`).join('')+'<|im_start|>assistant\n';
+function nativeShim(m){
+  const phi=m&&m.tmpl==='phi';
+  const fmt=ms=>phi?ms.map(x=>`<|${x.role}|>${x.content}<|end|>`).join('')+'<|assistant|>':ms.map(x=>`<|im_start|>${x.role}\n${x.content}<|im_end|>\n`).join('')+'<|im_start|>assistant\n';
   return{
     chat:{completions:{create:async o=>{
       const ms=o.messages.map(x=>({role:x.role,content:x.content}));
@@ -188,7 +190,7 @@ function nativeShim(){
       let prompt=fmt(ms);
       while(prompt.length>3200&&ms.length>2){ms.splice(1,1);prompt=fmt(ms)}
       const r=await NativeLLM.p().generate({prompt,temperature:Math.min(o.temperature??.7,.7),topP:.9,topK:30,maxChars:(o.max_tokens||170)*4});
-      const t=fixBytes(String(r.text||'').split('<|im_end|>')[0].split('<|endoftext|>')[0]).replace(/\\n/g,'\n').trim();
+      const t=fixBytes(String(r.text||'').split('<|im_end|>')[0].split('<|end|>')[0].split('<|endoftext|>')[0]).replace(/\\n/g,'\n').trim();
       return{choices:[{message:{content:t}}]};
     }}},
     unload:async()=>{try{await NativeLLM.p().unload()}catch(e){}},
@@ -414,7 +416,7 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
           }
           onp&&onp(1,'Starting the model…');
           await P.load({file:m.file,maxTokens:1280});
-          this.llm=nativeShim();this.mode='llm';this.modelId=m.id;this.err='';
+          this.llm=nativeShim(m);this.mode='llm';this.modelId=m.id;this.err='';
           return;
         }
         if(!navigator.gpu)throw Error('This browser has no WebGPU. Use a recent Chrome on a newer Android phone.');

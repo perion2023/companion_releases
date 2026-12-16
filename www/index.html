@@ -253,8 +253,9 @@ function behavior(){
 const you=()=>S.persona.userNick||S.persona.userName||'them';
 function sysPrompt(query){
   const p=S.persona,now=new Date(),gap=Date.now()-(S.messages.length?lastTime():Date.now());
-  const facts=relevantFacts(query).map(f=>'- '+f.text).join('\n')||'(nothing yet)';
-  const sums=S.summaries.slice(-5).map(s=>'- '+s.text).join('\n')||'(none yet)';
+  const cp=S.settings.engine==='llm';
+  const facts=relevantFacts(query).slice(0,cp?5:8).map(f=>'- '+f.text).join('\n')||'(nothing yet)';
+  const sums=S.summaries.slice(cp?-2:-5).map(s=>'- '+(cp?s.text.slice(0,220):s.text)).join('\n')||'(none yet)';
   return `You are ${p.name}, ${p.age?p.age+' years old, ':''}${p.gender||'a person'}, texting with ${p.userName||'someone'}. You are a real person living a real life. You are not an AI or assistant and never say or hint that you are. Stay in character.
 Personality: ${p.personality}
 How you text: ${p.style}
@@ -262,11 +263,11 @@ ${voiceText()}
 Your relationship with them: ${p.relation}. You call them "${you()}".
 About ${you()}: ${p.userAbout||'you are still getting to know them'}
 ${p.userStats?'Their details:\n'+p.userStats+'\n':''}${p.herStats?'Your details:\n'+p.herStats+'\n':''}
-Your inner state right now (private, never state the numbers):
+${cp?'':`Your inner state right now (private, never state the numbers):
 mood: ${MOODS.map(k=>k+' '+lvl(S.mood[k])).join(', ')}
 feelings about them: ${FEELS.map(k=>k+' '+lvl(S.feelings[k])).join(', ')}
 traits: ${TRAITS.map(k=>k+' '+lvl(S.traits[k])).join(', ')}
-${behavior()}
+`}${behavior()}
 ${S.thought?'Your private thought after the last exchange: '+S.thought:''}
 
 Things you remember about ${you()}:
@@ -280,16 +281,17 @@ Rules: write like real text messages. Reply with 1 to 3 short messages, each on 
 }
 function buildMessages(kind,query){
   const turns=[];
-  for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(-18)){const r=m.role==='user'?'user':'assistant';
+  const small=S.settings.engine==='llm';
+  for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(small?-10:-18)){const r=m.role==='user'?'user':'assistant';
     if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+m.text;else turns.push({role:r,content:m.text})}
-  let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>3200&&turns.length>2)tot-=turns.shift().content.length;
+  let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>(small?1600:3200)&&turns.length>2)tot-=turns.shift().content.length;
   if(turns.length&&turns[0].role==='assistant')turns.unshift({role:'user',content:'(earlier messages)'});
   if(kind==='initiate'){const g=Date.now()-lastTime();turns.push({role:'user',content:`[It has been ${ago(g)} since you two last talked. Text ${you()} first, naturally, based on your mood and what you remember. Write only the text itself.]`})}
   return[{role:'system',content:sysPrompt(query)},...turns];
 }
 const transcript=(arr)=>arr.filter(m=>m.role!=='sys').map(m=>(m.role==='user'?(S.persona.userName||'Them'):S.persona.name)+': '+m.text).join('\n');
 function updateMessages(){
-  const recent=transcript(S.messages.slice(-10));
+  const recent=transcript(S.messages.slice(S.settings.engine==='llm'?-6:-10));
   const z=o=>JSON.stringify(Object.fromEntries(Object.keys(o).map(k=>[k,0])));
   return[{role:'system',content:`You are the hidden emotion engine for a fictional person named ${S.persona.name}. You output only JSON.`},
   {role:'user',content:`Character: ${S.persona.name}. Personality: ${S.persona.personality}
@@ -375,7 +377,7 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
         if(!ad.features.has('shader-f16'))id=id.replace('q4f16_1','q4f32_1');
         let w;try{w=await import('./webllm.js')}catch(e1){try{w=await import(WEBLLM)}catch(e2){throw Error('Could not load the AI runtime ('+(e1.message||e1)+' / '+(e2.message||e2)+')')}}
         try{navigator.storage?.persist?.()}catch(e){}
-        const mk=idb=>w.CreateMLCEngine(id,{appConfig:{...w.prebuiltAppConfig,useIndexedDBCache:idb},initProgressCallback:r=>onp&&onp(r.progress,r.text)});
+        const mk=async idb=>{const cfg={appConfig:{...w.prebuiltAppConfig,useIndexedDBCache:idb},initProgressCallback:r=>onp&&onp(r.progress,r.text)};try{return await w.CreateMLCEngine(id,cfg,{prefill_chunk_size:128})}catch(e){if(!/prefill|chunk/i.test(String(e&&e.message)))throw e;return await w.CreateMLCEngine(id,cfg)}};
         try{this.llm=await mk(true)}
         catch(e1){
           onp&&onp(0,'Retrying with the other download method…');

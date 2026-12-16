@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <style>
 #app{height:100%;display:flex;flex-direction:column;max-width:720px;margin:0 auto;background:var(--bg);position:relative}
 header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
-.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:650;color:#fff;flex:none}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:650;color:#fff;flex:none;background-size:cover}
 .who{flex:1;min-width:0}
 .who b{display:block;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who small{color:var(--muted);font-size:.8rem}
@@ -46,12 +46,28 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
 .notice{display:flex;gap:10px;align-items:center;margin:8px 12px 0;padding:9px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:.84rem;color:var(--muted)}
 .notice span{flex:1}
 .notice button{border:0;background:transparent;color:var(--accent);font-weight:600;padding:4px 6px}
-#list{flex:1;overflow-y:auto;padding:12px 12px 4px;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain}
-.sep{align-self:center;color:var(--muted);font-size:.75rem;margin:10px 0 4px}
-.row{display:flex}.row.user{justify-content:flex-end}
+#chatwrap{flex:1;position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+#bg{position:absolute;inset:-14px}
+#dim{position:absolute;inset:0;pointer-events:none}
+#list{position:absolute;inset:0;overflow-y:auto;padding:12px 12px 4px;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain;font-family:var(--chatfont,inherit);font-size:var(--fs,16px)}
+.sep{align-self:center;color:var(--muted);font-size:.75rem;margin:10px 0 4px;padding:2px 10px;border-radius:10px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.row{display:flex;align-items:flex-end;gap:6px}.row.user{justify-content:flex-end}
 .row.grp{margin-top:0}.row:not(.grp){margin-top:6px}
-.bub{max-width:78%;padding:8px 12px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--them);color:var(--them-ink);border:1px solid var(--line)}
+.slot{width:28px;height:28px;flex:none}
+.mini{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:.8rem;color:#fff}
+.col{display:flex;flex-direction:column;max-width:78%;min-width:0}.row.user .col{align-items:flex-end}
+.bub{padding:var(--py,8px) var(--px,12px);border-radius:var(--r,18px);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--them);color:var(--them-ink);border:1px solid var(--line)}
 .row.user .bub{background:var(--me);color:var(--me-ink);border-color:transparent}
+.ts{font-size:.68rem;color:var(--muted);margin:2px 4px 0;padding:0 5px;border-radius:6px;background:color-mix(in srgb,var(--bg) 65%,transparent)}
+.shape-square{--r:6px}.shape-soft{--r:24px;--px:15px;--py:10px}
+.shape-tail .row.her .bub.last{border-bottom-left-radius:4px}.shape-tail .row.user .bub.last{border-bottom-right-radius:4px}
+.dense{--py:4px;--px:10px}.dense .row:not(.grp){margin-top:3px}
+.bub.fresh{animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.anim-fade .bub.fresh{animation:fadein .25s ease-out}.anim-none .bub.fresh{animation:none}
+.plan{align-self:center;display:flex;gap:10px;align-items:center;max-width:92%;margin:8px 0;padding:8px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:.85rem}
+.plan button{border:0;background:transparent;color:var(--danger);padding:4px 6px}
 .note{align-self:center;color:var(--muted);font-size:.78rem;text-align:center;margin:8px 20px;max-width:90%}
 .typing .bub{display:flex;gap:4px;padding:12px 14px}
 .typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1.1s infinite ease-in-out}
@@ -68,7 +84,7 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
   <button class="ib" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
 </header>
 <div id="notice"></div>
-<div id="list" role="log" aria-live="polite"></div>
+<div id="chatwrap"><div id="bg"></div><div id="dim"></div><div id="list" role="log" aria-live="polite"></div></div>
 <form id="bar" autocomplete="off">
   <textarea id="msg" rows="1" placeholder="Message" aria-label="Message"></textarea>
   <button id="send" type="submit" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12 2-12 2z"/></svg></button>
@@ -84,10 +100,10 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
 .tabs button{border:0;background:transparent;padding:12px 12px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
 .tabs button[aria-selected="true"]{color:var(--accent);border-color:var(--accent);font-weight:600}
 #pane{flex:1;overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
-#pane label.f{display:flex;flex-direction:column;gap:5px;font-size:.82rem;color:var(--muted)}
-#pane input[type=text],#pane textarea,#pane select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
-#pane textarea{min-height:84px;resize:vertical}
-#pane h3{margin:6px 0 0;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+:is(#pane,#wzbody) label.f{display:flex;flex-direction:column;gap:5px;font-size:.82rem;color:var(--muted)}
+:is(#pane,#wzbody) input[type=text],:is(#pane,#wzbody) textarea,:is(#pane,#wzbody) select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+:is(#pane,#wzbody) textarea{min-height:84px;resize:vertical}
+:is(#pane,#wzbody) h3{margin:6px 0 0;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .hint{font-size:.82rem;color:var(--muted);margin:0}
 .sl{display:grid;grid-template-columns:96px 1fr 30px;align-items:center;gap:10px;font-size:.9rem}
 .sl input{width:100%;accent-color:var(--accent)}
@@ -102,10 +118,29 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
 .rowb{display:flex;gap:8px;flex-wrap:wrap}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 .chk{display:flex;gap:10px;align-items:center;font-size:.95rem}
+
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.swb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:1px solid var(--line);background:var(--panel);border-radius:12px;font-size:.8rem;text-transform:capitalize}
+.swb.on{outline:2px solid var(--accent)}
+.swb i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a,#888) 50%,var(--b,#222) 50%);border:1px solid var(--line)}
+.swb i.g{background:var(--g)}
+#wiz{position:absolute;inset:0;background:var(--bg);z-index:7;display:flex;flex-direction:column}
+#wiz[hidden]{display:none}
+.wz-top{padding:calc(14px + env(safe-area-inset-top)) 18px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.wz-top small{color:var(--muted)}
+.dots{display:flex;gap:6px;margin-top:10px}.dots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--accent)}
+#wzbody{flex:1;overflow-y:auto;padding:18px 18px 24px;display:flex;flex-direction:column;gap:14px}
+.wz-foot{display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.wz-foot .btn{flex:1;text-align:center}
 </style>
   <div class="sh-top"><h2 id="sht">Settings</h2><button class="ib" id="shx" aria-label="Close settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="pane"></div>
+</div>
+<div id="wiz" hidden>
+  <div class="wz-top"><div id="wzt"></div><div class="dots" id="wzd"></div></div>
+  <div id="wzbody"></div>
+  <div class="wz-foot" id="wzf"></div>
 </div>
 </div>
 
@@ -148,13 +183,18 @@ const fresh=()=>({v:1,
     personality:'Curious, a little sarcastic, loyal once she trusts you. Overthinks things. Loves music and late-night talks.',
     style:'Texts in short casual messages, mostly lowercase, an occasional emoji. Sometimes sends two or three messages in a row. Teases people she likes.',
     herStats:'Job: barista and part-time illustrator\nLives: small apartment with a cat named Pickle',
-    userName:'',userNick:'',userAbout:'',userStats:''},
+    firstMessage:'',source:'',userName:'',userNick:'',userAbout:'',userStats:''},
+  setup:{done:false,fresh:false},
+  voice:{preset:'casual',formality:30,emoji:40,length:35,slang:40,lower:false,noPeriod:false,stretch:false,catchphrases:'',samples:''},
+  look:{theme:'teal',mode:'auto',meColor:'',themColor:'',shape:'round',density:'comfy',fontSize:16,font:'system',stamps:'gaps',anim:'pop',typing:'dots',showAvatar:true,bgType:'none',bgColor:'#dfe7e3',bgGrad:'dusk',bgPattern:'dots',bgImage:'',dim:35,blur:0,avatar:'',emoji:'',color:''},
+  plans:[],pings:[],nidSeq:1000,archive:[],
+  notif:{enabled:true,quietFrom:'23:00',quietTo:'08:00',checkins:true},
   mood:{...BASE_MOOD},base:{...BASE_MOOD},
   feelings:{trust:45,closeness:35,attraction:25,respect:55,resentment:0},
   traits:{...BASE_TRAITS},anchors:{...BASE_TRAITS},
   thought:'',thoughts:[],log:[],
   messages:[],sumUpTo:0,summaries:[],facts:[],
-  settings:{engine:'demo',model:MODELS[3][0],proactive:true,delays:true,noticeOff:false,updateRepo:'',lastCheck:0},
+  settings:{engine:'demo',model:MODELS[0][0],proactive:true,delays:true,noticeOff:false,updateRepo:'',lastCheck:0,lastError:''},
   lastTick:Date.now()});
 let S=fresh();
 const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')merge(a[k],b[k]);else a[k]=b[k]}return a};
@@ -218,6 +258,7 @@ function sysPrompt(query){
   return `You are ${p.name}, ${p.age?p.age+' years old, ':''}${p.gender||'a person'}, texting with ${p.userName||'someone'}. You are a real person living a real life. You are not an AI or assistant and never say or hint that you are. Stay in character.
 Personality: ${p.personality}
 How you text: ${p.style}
+${voiceText()}
 Your relationship with them: ${p.relation}. You call them "${you()}".
 About ${you()}: ${p.userAbout||'you are still getting to know them'}
 ${p.userStats?'Their details:\n'+p.userStats+'\n':''}${p.herStats?'Your details:\n'+p.herStats+'\n':''}
@@ -234,19 +275,19 @@ ${facts}
 Earlier conversations:
 ${sums}
 
-It is ${now.toLocaleDateString([],{weekday:'long'})} ${hm(now)}. ${gap>6e4?'Your last message in this chat was '+ago(gap)+' ago.':''}
+${plansPrompt()}It is ${now.toLocaleDateString([],{weekday:'long'})} ${hm(now)}. ${gap>6e4?'Your last message in this chat was '+ago(gap)+' ago.':''}
 Rules: write like real text messages. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
 }
 function buildMessages(kind,query){
   const turns=[];
-  for(const m of S.messages.slice(S.sumUpTo).slice(-18)){const r=m.role==='user'?'user':'assistant';
+  for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(-18)){const r=m.role==='user'?'user':'assistant';
     if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+m.text;else turns.push({role:r,content:m.text})}
   let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>3200&&turns.length>2)tot-=turns.shift().content.length;
   if(turns.length&&turns[0].role==='assistant')turns.unshift({role:'user',content:'(earlier messages)'});
   if(kind==='initiate'){const g=Date.now()-lastTime();turns.push({role:'user',content:`[It has been ${ago(g)} since you two last talked. Text ${you()} first, naturally, based on your mood and what you remember. Write only the text itself.]`})}
   return[{role:'system',content:sysPrompt(query)},...turns];
 }
-const transcript=(arr)=>arr.map(m=>(m.role==='user'?(S.persona.userName||'Them'):S.persona.name)+': '+m.text).join('\n');
+const transcript=(arr)=>arr.filter(m=>m.role!=='sys').map(m=>(m.role==='user'?(S.persona.userName||'Them'):S.persona.name)+': '+m.text).join('\n');
 function updateMessages(){
   const recent=transcript(S.messages.slice(-10));
   const z=o=>JSON.stringify(Object.fromEntries(Object.keys(o).map(k=>[k,0])));
@@ -259,9 +300,9 @@ Traits: ${JSON.stringify(Object.fromEntries(TRAITS.map(k=>[k,lvl(S.traits[k])]))
 Conversation:
 ${recent}
 
-Decide how ${S.persona.name}'s inner state changed because of this latest exchange. Output integer CHANGES (not new values). Most fields should stay 0. Mood may move up to 20, feelings up to 3, traits up to 1. Set event to "major" only for something big (a confession, a fight, betrayal, big news), otherwise "minor" or "none". "thought" is one private first-person sentence about ${you()} or this moment. "facts" lists up to 3 lasting facts ${you()} stated about themselves (empty if none). "why" is a short reason.
+Decide how ${S.persona.name}'s inner state changed because of this latest exchange. Output integer CHANGES (not new values). Most fields should stay 0. Mood may move up to 20, feelings up to 3, traits up to 1. Set event to "major" only for something big (a confession, a fight, betrayal, big news), otherwise "minor" or "none". "thought" is one private first-person sentence about ${you()} or this moment. "facts" lists up to 3 lasting facts ${you()} stated about themselves (empty if none). "plan" is a 2 to 4 word label only if ${you()}'s latest message makes a plan with a specific day or time (like "movie night"), otherwise empty. "why" is a short reason.
 Output exactly this shape:
-{"mood":${z(S.mood)},"feelings":${z(S.feelings)},"traits":${z(S.traits)},"event":"none","thought":"","facts":[],"why":""}`}];
+{"mood":${z(S.mood)},"feelings":${z(S.feelings)},"traits":${z(S.traits)},"event":"none","thought":"","facts":[],"plan":"","why":""}`}];
 }
 const parseJSON=t=>{try{return JSON.parse(t)}catch(e){}const m=String(t).match(/\{[\s\S]*\}/);if(m){try{return JSON.parse(m[0])}catch(e){}}return null};
 function applyUpdate(j){
@@ -294,7 +335,7 @@ const Demo={
     return[pick(['hm okay','oh really?','interesting','tell me more','wait go on','mhm']),pick(['and then?','what made you think of that?','how do you feel about it?','i like hearing you talk about this'])].slice(0,Math.random()<.6?2:1);
   },
   update(c){
-    const t=c.lastUser.toLowerCase(),o={mood:{},feelings:{},traits:{},facts:[],event:'none',thought:'',why:''};
+    const t=c.lastUser.toLowerCase(),o={mood:{},feelings:{},traits:{},facts:[],event:'none',thought:'',plan:'',why:''};
     const pos=/\b(love|miss|thank|thanks|great|awesome|happy|proud|cute|amazing|like you|appreciate|haha|lol|lmao)\b/.test(t);
     const neg=/\b(hate|stupid|shut up|annoying|ugly|worthless|whatever|leave me alone|idiot|boring)\b/.test(t);
     const sad=/\b(sad|tired|stressed|anxious|bad day|lonely|rough|exhausted|upset)\b/.test(t);
@@ -312,6 +353,9 @@ const Demo={
     if(m=c.lastUser.match(/my birthday is ([^.,!?]{2,30})/i))o.facts.push('Birthday: '+m[1].trim());
     return JSON.stringify(o);
   },
+  pingText(kind,plan){const w=plan?plan.what:'';const T={daybefore:[`we still on for ${w} tomorrow?`,`still doing ${w} tomorrow, right?`],morning:[`${w} is today, you ready?`,`good morning. ${w} today!`],soon:[`${w} is coming up soon`,`heads up, ${w} in a bit`],after:[`so how did ${w} go?`,`okay tell me how ${w} went`],checkin:['hey, what are you up to?','random thought, how is your day going?','you around later?','thinking of you, how are you?']};return pick(T[kind]||T.checkin)},
+  pings(c){return JSON.stringify(Object.fromEntries(c.keys.map(k=>[k.key,Demo.pingText(k.kind,c.plan)])))},
+  character(c){const d=String(c.desc||'').trim(),m=d.match(/^[A-Z][\w'-]*(?: [A-Z][\w'-]*)?/);return JSON.stringify({name:m&&d.split(/\s+/).length<=3?m[0]:'',personality:d.slice(0,300)})},
   summary(c){const u=c.chunk.filter(x=>x.role==='user').map(x=>x.text.replace(/\s+/g,' ').slice(0,60));
     return `We talked for a while. They mentioned: ${u.slice(0,4).join(' / ')}${u.length>4?' and more':''}.`},
   initiate(){const m=S.mood,f=S.feelings;
@@ -329,9 +373,9 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
         if(!navigator.gpu)throw Error('This browser has no WebGPU. Use a recent Chrome on a newer Android phone.');
         const ad=await navigator.gpu.requestAdapter();if(!ad)throw Error('No GPU adapter available.');
         if(!ad.features.has('shader-f16'))id=id.replace('q4f16_1','q4f32_1');
-        let w;try{w=await import('./webllm.js')}catch(e){w=await import(WEBLLM)}
+        let w;try{w=await import('./webllm.js')}catch(e1){try{w=await import(WEBLLM)}catch(e2){throw Error('Could not load the AI runtime ('+(e1.message||e1)+' / '+(e2.message||e2)+')')}}
         try{navigator.storage?.persist?.()}catch(e){}
-        this.llm=await w.CreateMLCEngine(id,{initProgressCallback:r=>onp&&onp(r.progress,r.text)});
+        try{this.llm=await w.CreateMLCEngine(id,{initProgressCallback:r=>onp&&onp(r.progress,r.text)})}catch(e){throw Error('Model files could not be fetched or started: '+((e&&e.message)||e))}
         this.mode='llm';this.modelId=id;this.err='';
       }catch(e){this.llm=null;this.mode='demo';this.err=e.message||String(e);throw e}
       finally{this.loading=null}
@@ -344,9 +388,9 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
   complete(kind,messages,ctx){
     const run=async()=>{
       if(this.mode!=='llm'||S.settings.engine!=='llm'){const d=Demo[kind](ctx||{});return Array.isArray(d)?d.join('\n'):d}
-      const o={messages,temperature:kind==='update'?.3:kind==='summary'?.4:.9,top_p:.95,max_tokens:kind==='update'?300:kind==='summary'?220:170};
+      const o={messages,temperature:kind==='update'?.3:kind==='summary'?.4:kind==='character'?.7:kind==='pings'?.8:.9,top_p:.95,max_tokens:kind==='update'?330:kind==='summary'?220:kind==='character'?480:kind==='pings'?280:170};
       if(kind==='reply'||kind==='initiate')o.presence_penalty=.3;
-      if(kind==='update'){try{const r=await this.llm.chat.completions.create({...o,response_format:{type:'json_object'}});return r.choices[0].message.content}catch(e){}}
+      if(kind==='update'||kind==='pings'||kind==='character'){try{const r=await this.llm.chat.completions.create({...o,response_format:{type:'json_object'}});return r.choices[0].message.content}catch(e){}}
       const r=await this.llm.chat.completions.create(o);return r.choices[0].message.content;
     };
     const p=this.q.then(run,run);this.q=p.catch(()=>{});return p;
@@ -360,35 +404,40 @@ const delayFor=t=>S.settings.delays?Math.min(3200,450+t.length*38):0;
 function splitReply(raw){
   let t=String(raw||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*[^*\n]{1,60}\*/g,'').trim();
   const nm=S.persona.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  return t.split(/\n+/).map(l=>l.replace(new RegExp('^\\s*'+nm+'\\s*:\\s*','i'),'').replace(/^["“]|["”]$/g,'').trim()).filter(Boolean).slice(0,4);
+  return t.split(/\n+/).map(l=>polish(l.replace(new RegExp('^\\s*'+nm+'\\s*:\\s*','i'),'').replace(/^["“]|["”]$/g,'').trim())).filter(Boolean).slice(0,4);
 }
 function lastUserText(){let a=[];for(let i=S.messages.length-1;i>=0;i--){if(S.messages[i].role!=='user')break;a.unshift(S.messages[i].text)}return a.join('\n')||''}
-function pushMsg(role,text,extra){const m={id:uid(),role,text,time:Date.now(),...extra};S.messages.push(m);S.lastTick=Date.now();save();renderMessages();return m}
-function renderMessages(){
-  const near=list.scrollHeight-list.scrollTop-list.clientHeight<140;
+function pushMsg(role,text,extra){const m={id:uid(),role,text,time:Date.now(),...extra};S.messages.push(m);S.lastTick=Date.now();save();renderMessages(m.id);return m}
+function renderMessages(freshId){
+  const near=list.scrollHeight-list.scrollTop-list.clientHeight<140,L=S.look,av=avBits();
+  const mini=`<div class="mini" style="background:var(--avbg)">${esc(av.t)}</div>`;
   let h='',prev=null,day='';
   const msgs=S.messages.slice(-300);
   if(S.messages.length>300)h+='<div class="note">Earlier messages are kept in memory but hidden here.</div>';
-  for(const m of msgs){
-    const d=dayLabel(m.time);
+  for(let i=0;i<msgs.length;i++){
+    const m=msgs[i],d=dayLabel(m.time);
     if(d!==day){h+=`<div class="sep">${esc(d)}</div>`;day=d}
     else if(prev&&m.time-prev.time>9e5)h+=`<div class="sep">${hm(m.time)}</div>`;
-    const grp=prev&&prev.role===m.role&&m.time-prev.time<12e4;
-    h+=`<div class="row ${m.role}${grp?' grp':''}"><div class="bub">${esc(m.text)}</div></div>`;prev=m;
+    if(m.role==='sys'){
+      const pl=S.plans.find(x=>x.id===m.planId);
+      h+=`<div class="plan"><span>${esc(m.text)}</span>${pl&&pl.status==='active'?`<button type="button" data-plan="${pl.id}">Cancel</button>`:pl&&pl.status==='cancelled'?'<span style="color:var(--muted)">cancelled</span>':''}</div>`;prev=m;continue;
+    }
+    const nx=msgs[i+1],grp=prev&&prev.role===m.role&&m.time-prev.time<12e4,last=!(nx&&nx.role===m.role&&nx.time-m.time<12e4);
+    const a=m.role==='her'&&L.showAvatar?(last?mini:'<div class="slot"></div>'):'';
+    const ts=L.stamps==='groups'&&last?`<div class="ts">${hm(m.time)}</div>`:'';
+    h+=`<div class="row ${m.role}${grp?' grp':''}">${a}<div class="col"><div class="bub${last?' last':''}${m.id===freshId?' fresh':''}">${esc(m.text)}</div>${ts}</div></div>`;prev=m;
   }
-  if(typingOn)h+=`<div class="row her typing"><div class="bub" aria-label="typing"><i></i><i></i><i></i></div></div>`;
+  if(typingOn&&L.typing!=='status')h+=`<div class="row her typing">${L.showAvatar?mini:''}<div class="bub" aria-label="typing"><i></i><i></i><i></i></div></div>`;
   list.innerHTML=h;
-  if(near||typingOn)list.scrollTop=list.scrollHeight;
+  if(near||typingOn||freshId)list.scrollTop=list.scrollHeight;
 }
+list.addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(b)cancelPlan(b.dataset.plan)});
 function note(t){const d=document.createElement('div');d.className='note';d.textContent=t;list.appendChild(d);list.scrollTop=list.scrollHeight}
 function typing(on){typingOn=on;renderMessages();status()}
 function status(){
   $('#st').textContent=typingOn?'typing…':(Date.now()-lastTime()<6e5||!S.messages.length?'online':'last seen '+ago(Date.now()-lastTime())+' ago');
 }
-function header(){
-  const n=S.persona.name||'?';$('#nm').textContent=n;const a=$('#av');a.textContent=n[0].toUpperCase();
-  let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;a.style.background=`hsl(${h} 38% 42%)`;document.title=n;
-}
+function header(){$('#nm').textContent=S.persona.name||'?';avatarEl($('#av'));document.title=S.persona.name||'Companion'}
 function showNotice(){
   const el=$('#notice');
   if(typeof Upd!=='undefined'&&Upd.latest&&Upd.latest.n>Upd.build){
@@ -399,25 +448,36 @@ function showNotice(){
     $('#n1').onclick=()=>openSheet('brain');$('#n2').onclick=()=>{S.settings.noticeOff=true;save();showNotice()};
   }else el.innerHTML='';
 }
+const planCard=p=>pushMsg('sys','📅 Plan saved: '+p.what+' · '+whenText(p.when),{planId:p.id});
 async function doReply(kind){
   try{
     tick();
+    let plan=null;const lu=lastUserText();
+    if(kind==='reply'){const w=detectPlan(lu);if(w){plan=createPlan(w);if(plan)justPlanned=plan.what+', '+whenText(plan.when)}}
     if(kind==='reply')await sleep(S.settings.delays?900:80);
     typing(true);
     await Engine.ready();
-    const lu=lastUserText();
-    const raw=await Engine.complete(kind,buildMessages(kind,lu+' '+S.messages.slice(-4).map(m=>m.text).join(' ')),{lastUser:lu});
+    const raw=await Engine.complete(kind,buildMessages(kind,lu+' '+S.messages.slice(-4).filter(m=>m.role!=='sys').map(m=>m.text).join(' ')),{lastUser:lu});
+    justPlanned='';
     const parts=splitReply(raw);if(!parts.length)throw Error('empty reply');
     await sleep(Math.min(delayFor(parts[0]),1800));
     for(let i=0;i<parts.length;i++){
       if(i>0){typing(true);await sleep(delayFor(parts[i]))}
       typingOn=false;pushMsg('her',parts[i],kind==='initiate'?{init:1}:undefined);status();
     }
-    if(document.hidden&&'Notification'in window&&Notification.permission==='granted'){try{new Notification(S.persona.name,{body:parts[0],icon:'icon-192.png'})}catch(e){}}
+    if(plan)planCard(plan);
+    if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&!isNative()){try{new Notification(S.persona.name,{body:parts[0],icon:'icon-192.png'})}catch(e){}}
     const upd=await Engine.complete('update',updateMessages(),{lastUser:lu||'',reply:parts.join(' ')});
-    applyUpdate(parseJSON(upd));save();syncBindings();header();
+    const uj=parseJSON(upd);applyUpdate(uj);
+    const lp=uj&&typeof uj.plan==='string'?uj.plan.trim().slice(0,40):'';
+    if(kind==='reply'&&lp){
+      if(plan)plan.what=lp;
+      else{const w=detectPlan(lu,lp);if(w){plan=createPlan(w);if(plan)planCard(plan)}}
+    }
+    save();syncBindings();header();
+    if(plan||S.pings.some(p=>p.status==='pending')){try{await genPings();queueSync();renderMessages()}catch(e){}}
     maybeSummarize(false);
-  }catch(e){typing(false);note('Couldn\'t reply: '+(e.message||e))}
+  }catch(e){justPlanned='';typing(false);note('Couldn\'t reply: '+(e.message||e))}
 }
 async function runLoop(kind){
   if(replying){again=true;return}
@@ -462,22 +522,511 @@ async function proactive(){
   if(Math.random()<p)runLoop('initiate');
 }
 
+let justPlanned='';
+/* ---------- looks: themes, background, bubbles ---------- */
+const THEMES={
+ teal:{n:'Teal',l:{bg:'#eef1f4',panel:'#ffffff',ink:'#15202b',accent:'#2f6f5e',me:'#2f6f5e',them:'#ffffff'},d:{bg:'#0e1418',panel:'#161e24',ink:'#e6edf2',accent:'#5fc0a5',me:'#3f8f7a',them:'#1f2a32'}},
+ midnight:{n:'Midnight',l:{bg:'#eceefb',panel:'#ffffff',ink:'#171a33',accent:'#4a56d6',me:'#4a56d6',them:'#ffffff'},d:{bg:'#0b0d1f',panel:'#12152c',ink:'#e8eaff',accent:'#8c96ff',me:'#4f5bd9',them:'#1c2040'}},
+ sakura:{n:'Sakura',l:{bg:'#fbeff3',panel:'#ffffff',ink:'#3a1f2b',accent:'#d6527f',me:'#d6527f',them:'#ffffff'},d:{bg:'#1c1015',panel:'#26161d',ink:'#fbe8ef',accent:'#f08cae',me:'#c24a74',them:'#33202a'}},
+ ocean:{n:'Ocean',l:{bg:'#e9f3fa',panel:'#ffffff',ink:'#10283a',accent:'#1b79b8',me:'#1b79b8',them:'#ffffff'},d:{bg:'#08141d',panel:'#0e1f2c',ink:'#e3f1fb',accent:'#5bb6ee',me:'#2a86c2',them:'#16303f'}},
+ forest:{n:'Forest',l:{bg:'#eef3ea',panel:'#ffffff',ink:'#1b2a1a',accent:'#3f7d3a',me:'#3f7d3a',them:'#ffffff'},d:{bg:'#0d150c',panel:'#142112',ink:'#e6f2e3',accent:'#85cc7d',me:'#4b8c45',them:'#1d301b'}},
+ sunset:{n:'Sunset',l:{bg:'#fcefe6',panel:'#ffffff',ink:'#33201a',accent:'#d9642b',me:'#d9642b',them:'#ffffff'},d:{bg:'#1a0f14',panel:'#25151b',ink:'#fde9df',accent:'#ff9a63',me:'#c4562a',them:'#33202a'}},
+ lavender:{n:'Lavender',l:{bg:'#f3eefb',panel:'#ffffff',ink:'#271b3a',accent:'#7a4fd1',me:'#7a4fd1',them:'#ffffff'},d:{bg:'#130d1f',panel:'#1b1330',ink:'#eee6ff',accent:'#b497ff',me:'#7f55d6',them:'#2a2044'}},
+ mono:{n:'Mono',l:{bg:'#f2f2f2',panel:'#ffffff',ink:'#111111',accent:'#111111',me:'#111111',them:'#ffffff'},d:{bg:'#0a0a0a',panel:'#141414',ink:'#f2f2f2',accent:'#ffffff',me:'#e6e6e6',them:'#1f1f1f'}},
+ terminal:{n:'Terminal',l:{bg:'#e8f0e8',panel:'#f8fff8',ink:'#0c2a10',accent:'#0a7a22',me:'#0a7a22',them:'#f8fff8'},d:{bg:'#030a04',panel:'#07120a',ink:'#9dffae',accent:'#3dff6a',me:'#0f5a1f',them:'#0a1c0e'}}
+};
+const GRADS={dusk:'linear-gradient(160deg,#3a2c6b,#c2527a)',ocean:'linear-gradient(160deg,#0f4c75,#3282b8)',mint:'linear-gradient(160deg,#134e4a,#5fc0a5)',peach:'linear-gradient(160deg,#ffb88c,#de6262)',night:'linear-gradient(160deg,#0f0c29,#302b63)',paper:'linear-gradient(#f6f1e7,#e9e1d1)'};
+const PATTERNS={
+ dots:'radial-gradient(color-mix(in srgb,var(--ink) 16%,transparent) 1.5px,transparent 1.6px) 0 0/18px 18px',
+ grid:'linear-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px) 0 0/22px 22px',
+ stripes:'repeating-linear-gradient(45deg,color-mix(in srgb,var(--ink) 7%,transparent) 0 8px,transparent 8px 16px)'
+};
+const FONTS={system:'',serif:'Georgia,"Times New Roman",serif',rounded:'ui-rounded,"SF Pro Rounded",Nunito,"Varela Round",system-ui,sans-serif',mono:'ui-monospace,Menlo,Consolas,monospace',hand:'"Segoe Print","Bradley Hand","Comic Sans MS",cursive'};
+const inkOn=hex=>{const n=parseInt(String(hex).slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return(.299*r+.587*g+.114*b)>150?'#10161b':'#ffffff'};
+function applyLook(){
+  const L=S.look,t=THEMES[L.theme]||THEMES.teal;
+  const dark=L.mode==='dark'||(L.mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
+  const p={...(dark?t.d:t.l)};if(L.meColor)p.me=L.meColor;if(L.themColor)p.them=L.themColor;
+  const r=document.documentElement,st=r.style;
+  r.dataset.theme=dark?'dark':'light';st.colorScheme=dark?'dark':'light';
+  for(const k of['bg','panel','ink','accent','me','them'])st.setProperty('--'+k,p[k]);
+  st.setProperty('--me-ink',inkOn(p.me));st.setProperty('--them-ink',inkOn(p.them));
+  st.setProperty('--muted',`color-mix(in srgb,${p.ink} 55%,${p.bg})`);st.setProperty('--line',`color-mix(in srgb,${p.ink} 14%,${p.bg})`);
+  const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content=p.panel;
+  $('#app').className=['shape-'+L.shape,L.density==='compact'?'dense':'','anim-'+L.anim].join(' ');
+  st.setProperty('--fs',L.fontSize+'px');st.setProperty('--chatfont',FONTS[L.font]||'inherit');
+  const bg=$('#bg');let v='none';
+  if(L.bgType==='color')v=L.bgColor;else if(L.bgType==='gradient')v=GRADS[L.bgGrad]||GRADS.dusk;else if(L.bgType==='pattern')v=PATTERNS[L.bgPattern]||PATTERNS.dots;
+  else if(L.bgType==='image'&&L.bgImage)v=`url("${L.bgImage}") center/cover no-repeat`;
+  bg.style.background=v;bg.style.filter=L.blur?`blur(${L.blur}px)`:'';
+  $('#dim').style.background=L.bgType==='none'?'transparent':`color-mix(in srgb,${p.bg} ${L.dim}%,transparent)`;
+  st.setProperty('--avbg',avBits().bg);avatarEl($('#av'));
+}
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(S.look.mode==='auto')applyLook()})}catch(e){}
+function avBits(){
+  const L=S.look,n=S.persona.name||'?';
+  if(L.avatar)return{bg:`url("${L.avatar}") center/cover`,t:''};
+  let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;
+  return{bg:L.color||`hsl(${h} 38% 42%)`,t:L.emoji||n[0].toUpperCase()};
+}
+function avatarEl(el){if(!el)return;const b=avBits();el.style.background=b.bg;el.textContent=b.t}
+function avatarData(){
+  if(S.look.avatar)return S.look.avatar;
+  const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d'),n=S.persona.name||'?';
+  let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;
+  x.fillStyle=S.look.color||`hsl(${h} 38% 42%)`;x.fillRect(0,0,192,192);x.fillStyle='#fff';x.font='600 96px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(S.look.emoji||n[0].toUpperCase(),96,102);
+  return c.toDataURL('image/png');
+}
+function readImage(file,max,square,q){
+  return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{
+    const c=document.createElement('canvas'),x=c.getContext('2d');
+    if(square){const s=Math.min(im.width,im.height),o=Math.min(max,s);c.width=c.height=o;x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,o,o)}
+    else{const k=Math.min(1,max/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);x.drawImage(im,0,0,c.width,c.height)}
+    ok(c.toDataURL('image/jpeg',q||.85))};im.src=fr.result};fr.readAsDataURL(file)});
+}
+
+/* ---------- voice: how they speak ---------- */
+const VOICES={casual:['Casual','relaxed, everyday texting'],formal:['Formal','polite and well-spoken, proper grammar'],shy:['Shy','shy and a little hesitant, soft, trails off sometimes'],sarcastic:['Sarcastic','dry sarcastic humor, teasing'],energetic:['Energetic','high energy, enthusiastic, lots of excitement'],calm:['Calm and mature','calm, measured and warm'],oldtimey:['Old-fashioned','old-fashioned and slightly theatrical'],genz:['Gen Z','gen-z slang, abbreviations, memes'],poetic:['Poetic','thoughtful and poetic, vivid wording'],custom:['Custom','as shown in the example texts below']};
+function voiceText(){
+  const v=S.voice,lv=(x,a,b,c)=>x<33?a:x<67?b:c,q=[];
+  if(v.lower)q.push('write everything in lowercase');if(v.noPeriod)q.push('never end a message with a period');if(v.stretch)q.push('sometimes stretch words out (sooo, noooo)');
+  const ex=String(v.samples||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
+  return `Speech style: ${(VOICES[v.preset]||VOICES.casual)[1]}. Formality: ${lv(v.formality,'very casual','neutral','formal')}. Emoji: ${lv(v.emoji,'almost never','occasionally','often')}. Message length: ${lv(v.length,'very short, a few words','short, a sentence or two','longer and expressive')}. Slang: ${lv(v.slang,'none','some','a lot')}.${q.length?' Quirks: '+q.join('; ')+'.':''}${v.catchphrases?' Phrases you like: '+v.catchphrases+'.':''}${ex.length?'\nExample texts in your voice (match the tone, never copy them):\n'+ex.map(x=>'- '+x).join('\n'):''}`;
+}
+function polish(t){
+  const v=S.voice;t=String(t||'');
+  if(v.emoji<12)t=t.replace(/\p{Extended_Pictographic}️?/gu,'').replace(/\s{2,}/g,' ').trim();
+  if(v.lower)t=t.toLowerCase();
+  if(v.noPeriod)t=t.replace(/(?<!\.)\.$/,'');
+  return t;
+}
+
+/* ---------- plans: they notice plans and text ahead of time ---------- */
+const HR=36e5,DAYN=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const whenText=ts=>{const d=new Date(ts),n=new Date(),t=new Date(n);t.setDate(t.getDate()+1);const s=x=>x.toDateString();
+  return(s(d)===s(n)?'Today':s(d)===s(t)?'Tomorrow':d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'}))+' '+hm(ts)};
+function parseWhen(text,now=new Date()){
+  const t=' '+String(text).toLowerCase()+' ';let m;
+  if(m=t.match(/\bin (a|an|one|two|three|four|five|\d+)\s*(minutes?|mins?|hours?|hrs?|days?|weeks?)\b/)){
+    const n={a:1,an:1,one:1,two:2,three:3,four:4,five:5}[m[1]]??+m[1],u=m[2][0]==='m'?6e4:m[2][0]==='h'?HR:m[2][0]==='d'?864e5:6048e5;
+    const ts=now.getTime()+n*u;return ts<now.getTime()+5*6e4||ts>now.getTime()+90*864e5?null:{ts,vague:false};
+  }
+  const d=new Date(now);let dayOff=null,dateSet=false;
+  if(/\bday after tomorrow\b/.test(t))dayOff=2;
+  else if(/\btomorrow\b/.test(t))dayOff=1;
+  else if(/\b(today|tonight|this (morning|afternoon|evening))\b/.test(t))dayOff=0;
+  if(dayOff===null&&(m=t.match(/\b(?:next |this |on )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/))){
+    let diff=(DAYN.indexOf(m[1])-now.getDay()+7)%7;if(diff===0)diff=7;dayOff=diff;
+  }
+  if(dayOff===null&&/\b(this weekend|on the weekend)\b/.test(t)){const dw=now.getDay();dayOff=dw===6||dw===0?0:6-dw}
+  if(dayOff===null&&/\bnext week\b/.test(t))dayOff=7;
+  if(dayOff===null){
+    let mo=null,dd=null;
+    if(m=t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?:st|nd|rd|th)?\b/)){mo=MON.indexOf(m[1]);dd=+m[2]}
+    else if(m=t.match(/\b(\d{1,2})(?:st|nd|rd|th)? (?:of )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/)){mo=MON.indexOf(m[2]);dd=+m[1]}
+    else if(m=t.match(/\b(\d{1,2})\/(\d{1,2})\b/)){mo=+m[1]-1;dd=+m[2]}
+    if(mo!==null&&mo>=0&&mo<12&&dd>=1&&dd<=31){d.setMonth(mo,dd);d.setHours(0,0,0,0);if(d.getTime()<now.getTime()-864e5)d.setFullYear(d.getFullYear()+1);dateSet=true}
+  }
+  if(dayOff!==null)d.setDate(d.getDate()+dayOff);
+  let h=null,min=0,vague=false;
+  const eve=/\b(tonight|evening|night|dinner|movie|drinks|after work|party)\b/.test(t),morn=/\b(morning|breakfast)\b/.test(t);
+  const hasClock=/\b\d{1,2}(?::\d{2})?\s*(am|pm|a\.m\.|p\.m\.)(?!\w)|\b(at|around|@)\s*\d|\b\d{1,2}:\d{2}\b|\bnoon\b/.test(t);
+  if(/\bnoon\b/.test(t))h=12;
+  else if(m=t.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)(?!\w)/)){h=+m[1]%12;min=+(m[2]||0);if(/^p/.test(m[3]))h+=12}
+  else if(m=t.match(/\b(?:at|around|@)\s*(\d{1,2})(?::(\d{2}))?\b/)){h=+m[1];min=+(m[2]||0);if(h<12){if(morn)h=h%12;else if(h<=7||eve)h+=12}}
+  else if(m=t.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/)){h=+m[1];min=+m[2]}
+  if(h===null){
+    if(/\btonight\b/.test(t)){h=19;min=30}else if(/\bthis evening\b|\bdinner\b|\bevening\b/.test(t)){h=18;min=30}
+    else if(/\bafternoon\b/.test(t))h=15;else if(/\bmorning\b|\bbreakfast\b/.test(t))h=9;
+    else if(/\blunch\b/.test(t)){h=12;min=30}else if(/\bnight\b/.test(t)){h=20;min=30}
+    else{h=12;vague=true}
+  }
+  if(dayOff===null&&!dateSet){
+    if(!hasClock)return null;
+    d.setHours(h,min,0,0);if(d.getTime()<now.getTime()+10*6e4)d.setDate(d.getDate()+1);
+  }else d.setHours(h,min,0,0);
+  const ts=d.getTime();if(ts<now.getTime()+5*6e4||ts>now.getTime()+90*864e5)return null;
+  return{ts,vague};
+}
+const PLAN_RE=/\b(plans?|let'?s|lets|we should|wanna|want to|gonna|going to|meet|hang ?out|catch up|movie|dinner|lunch|coffee|drinks|date|call|game night|party|trip|flight|appointment|interview|exam|test|deadline|birthday|concert|visit|come over|pick you up|see you|workout|study|meeting|shift)\b/i;
+const NOUNS=[[/game night/,'game night'],[/movie/,'movie night'],[/dinner/,'dinner'],[/lunch/,'lunch'],[/breakfast/,'breakfast'],[/coffee/,'coffee'],[/drinks/,'drinks'],[/\bdate\b/,'our date'],[/party/,'the party'],[/concert/,'the concert'],[/trip|flight/,'the trip'],[/appointment/,'your appointment'],[/interview/,'your interview'],[/exam|test/,'your exam'],[/birthday/,'the birthday'],[/\bcall\b/,'our call'],[/hike/,'the hike'],[/workout/,'your workout'],[/study/,'studying'],[/meeting/,'your meeting'],[/shift/,'your shift'],[/come over|visit|meet|hang ?out|catch up|see you/,'hanging out']];
+const planLabel=t=>{const l=t.toLowerCase();for(const[r,n]of NOUNS)if(r.test(l))return n;return'our plans'};
+function detectPlan(text,llmLabel){
+  const w=parseWhen(text);if(!w)return null;
+  const label=String(llmLabel||'').trim().slice(0,60);
+  if(!label&&!PLAN_RE.test(text))return null;
+  return{ts:w.ts,vague:w.vague,what:label||planLabel(text)};
+}
+const mkPing=(kind,at,planId)=>({id:uid(),planId:planId||null,kind,at,text:null,status:'pending',nid:++S.nidSeq});
+const hm2m=s=>{const[a,b]=String(s||'0:0').split(':');return(+a||0)*60+(+b||0)};
+function inQuiet(ts){const d=new Date(ts),m=d.getHours()*60+d.getMinutes(),a=hm2m(S.notif.quietFrom),b=hm2m(S.notif.quietTo);return a===b?false:a>b?(m>=a||m<b):(m>=a&&m<b)}
+function shiftQuiet(ts){if(!inQuiet(ts))return ts;const d=new Date(ts),b=hm2m(S.notif.quietTo);d.setHours(Math.floor(b/60),b%60+Math.floor(Math.random()*30),0,0);if(d.getTime()<ts)d.setDate(d.getDate()+1);return d.getTime()}
+function buildPings(p){
+  const now=Date.now(),W=p.when,wd=new Date(W);
+  const add=(k,at)=>{at=shiftQuiet(at);if(at>now+6e4&&(k==='after'||at<W-10*6e4))S.pings.push(mkPing(k,at,p.id))};
+  if(W-now>20*HR){const d=new Date(W);d.setDate(d.getDate()-1);d.setHours(19,30,0,0);add('daybefore',d.getTime())}
+  if(W-now>4*HR&&wd.getHours()>=11){const d=new Date(W);d.setHours(9,0,0,0);add('morning',d.getTime())}
+  if(W-now>100*6e4)add('soon',W-HR);else if(W-now>40*6e4)add('soon',W-15*6e4);
+  if(wd.getHours()>=22){const d=new Date(W);d.setDate(d.getDate()+1);d.setHours(10,0,0,0);add('after',d.getTime())}else add('after',W+3*HR);
+}
+function createPlan(w){
+  const dup=S.plans.find(p=>p.status==='active'&&(Math.abs(p.when-w.ts)<20*6e4||(Math.abs(p.when-w.ts)<2*HR&&jac(p.what,w.what)>.3)));
+  if(dup)return null;
+  const p={id:uid(),what:w.what,when:w.ts,vague:!!w.vague,created:Date.now(),status:'active'};
+  S.plans.push(p);buildPings(p);save();return p;
+}
+function cancelPlan(id){
+  const p=S.plans.find(x=>x.id===id);if(!p)return;p.status='cancelled';
+  S.pings.forEach(x=>{if(x.planId===id&&(x.status==='pending'||x.status==='ready'))x.status='cancelled'});
+  save();queueSync();renderMessages();refreshUI();
+}
+function ensureCheckins(){
+  if(!S.notif.checkins)return;
+  const now=Date.now(),have=S.pings.filter(p=>p.kind==='checkin'&&(p.status==='pending'||p.status==='ready')&&p.at>now);
+  let last=Math.max(now,...have.map(p=>p.at));
+  for(let n=have.length;n<3;n++){
+    const d=new Date(last+(14+Math.random()*12)*HR);
+    if(Math.random()<.5)d.setHours(10+Math.floor(Math.random()*2),Math.floor(Math.random()*60),0,0);else d.setHours(18+Math.floor(Math.random()*3),Math.floor(Math.random()*60),0,0);
+    if(d.getTime()<=last)d.setDate(d.getDate()+1);
+    const at=shiftQuiet(d.getTime());S.pings.push(mkPing('checkin',at,null));last=at;
+  }
+  save();
+}
+async function genPings(){
+  const need=S.pings.filter(p=>p.status==='pending');if(!need.length)return;
+  const groups={};need.forEach(p=>{const k=p.planId||'checkin';(groups[k]=groups[k]||[]).push(p)});
+  for(const[pid,ps]of Object.entries(groups)){
+    const plan=S.plans.find(x=>x.id===pid)||null;
+    const keys=ps.map((p,i)=>({key:ps.filter(x=>x.kind===p.kind).length>1?p.kind+'_'+(ps.filter((x,j)=>x.kind===p.kind&&j<i).length+1):p.kind,kind:p.kind}));
+    let j=null;
+    try{
+      await Engine.ready();
+      const ask=plan?`[Write texts you will send ${you()} ahead of time about this plan: "${plan.what}" on ${whenText(plan.when)}. Output only JSON with exactly these keys: ${keys.map(k=>k.key).join(', ')}. Each value is one short text message in your voice, under 20 words. Meanings: daybefore = check it is still on, morning = heads-up that it is today, soon = a nudge shortly before, after = ask how it went.]`
+        :`[Write casual texts you will send ${you()} out of the blue. Output only JSON with exactly these keys: ${keys.map(k=>k.key).join(', ')}. Each value is one short natural text in your voice, under 20 words, all different.]`;
+      const raw=await Engine.complete('pings',[{role:'system',content:sysPrompt(plan?plan.what:'')},{role:'user',content:ask}],{plan,keys});
+      j=parseJSON(raw);
+    }catch(e){j=null}
+    ps.forEach((p,i)=>{const v=j&&typeof j[keys[i].key]==='string'?j[keys[i].key].trim().split('\n')[0]:'';p.text=polish(v||Demo.pingText(p.kind,plan));p.status='ready'});
+  }
+  save();
+}
+function insertMsg(m){let i=S.messages.length;while(i>S.sumUpTo&&S.messages[i-1].time>m.time)i--;S.messages.splice(i,0,m)}
+function deliverDue(){
+  const now=Date.now();let n=0;
+  S.pings.filter(p=>p.status==='ready'&&p.text&&p.at<=now).sort((a,b)=>a.at-b.at).forEach(p=>{p.status='delivered';insertMsg({id:uid(),role:'her',text:p.text,time:p.at,init:1,ping:p.id});n++});
+  S.plans.forEach(pl=>{if(pl.status==='active'&&pl.when+6*HR<now)pl.status='past'});
+  S.pings=S.pings.filter(p=>p.status!=='delivered'&&p.status!=='cancelled'||now-p.at<3*864e5);
+  if(n){save();renderMessages();status();if(!$('#sheet').hidden&&tab==='plans')renderPane()}
+  return n;
+}
+function plansPrompt(){
+  const up=S.plans.filter(p=>p.status==='active'&&p.when>Date.now()-2*HR).sort((a,b)=>a.when-b.when).slice(0,5);
+  let t=up.length?'Plans you two have:\n'+up.map(p=>`- ${p.what}, ${whenText(p.when)}`).join('\n')+'\n':'';
+  if(justPlanned)t+=`They just made a plan with you: ${justPlanned}. React to it naturally in your own way, and look forward to it.\n`;
+  return t;
+}
+
+/* ---------- real notifications (Android app only) ---------- */
+const Notifier={
+  get ok(){return isNative()&&!!(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ChatNotifier)},
+  p(){return Capacitor.Plugins.ChatNotifier},
+  async perm(){try{return(await this.p().requestPermission()).granted}catch(e){return false}},
+  async sync(){
+    if(!this.ok)return;
+    try{
+      await this.p().setAvatar({data:avatarData()});
+      await this.p().cancelAll();
+      if(!S.notif.enabled)return;
+      const now=Date.now();
+      for(const p of S.pings)if(p.status==='ready'&&p.text&&p.at>now+15000)await this.p().schedule({id:p.nid,at:p.at,name:S.persona.name,text:p.text});
+    }catch(e){}
+  }
+};
+let syncT;const queueSync=()=>{clearTimeout(syncT);syncT=setTimeout(()=>Notifier.sync(),800)};
+async function takeNotifReplies(){
+  if(!Notifier.ok)return;
+  try{
+    await Notifier.p().clear();
+    const r=await Notifier.p().takeReplies();const rs=r.replies||[];
+    rs.forEach(x=>pushMsg('user',x.text,{time:x.time||Date.now()}));
+    if(rs.length)runLoop('reply');
+  }catch(e){}
+}
+
 /* ---------- settings sheet ---------- */
-const TABS=[['her','Her'],['you','You'],['inner','Inner'],['memory','Memory'],['brain','Brain'],['data','Data']];
-let tab='her',resetArm=false,prog={p:0,t:''},installEv=null;
+const TABS=[['char','Character'],['voice','Voice'],['you','You'],['look','Look'],['plans','Plans'],['inner','Inner'],['memory','Memory'],['brain','Brain'],['data','Data']];
+let tab='char',resetArm=false,prog={p:0,t:''},installEv=null;
 const tx=(path,label,ph)=>`<label class="f">${label}<input type="text" data-bind="${path}" value="${esc(getP(S,path)||'')}" placeholder="${esc(ph||'')}"></label>`;
 const ta=(path,label,ph)=>`<label class="f">${label}<textarea data-bind="${path}" placeholder="${esc(ph||'')}">${esc(getP(S,path)||'')}</textarea></label>`;
 const sl=(path,label)=>`<label class="sl"><span>${label}</span><input type="range" min="0" max="100" data-bind="${path}" value="${Math.round(getP(S,path))}"><output>${Math.round(getP(S,path))}</output></label>`;
+/* ---------- shared form pieces (settings tabs and setup wizard) ---------- */
+const sel=(path,label,opts)=>`<label class="f">${label}<select data-bind="${path}">${opts.map(([v,l])=>`<option value="${v}" ${getP(S,path)===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+const rng=(path,label,min,max)=>`<label class="sl"><span>${label}</span><input type="range" min="${min}" max="${max}" data-bind="${path}" value="${getP(S,path)}"><output>${getP(S,path)}</output></label>`;
+const chk=(path,label)=>`<label class="chk"><input type="checkbox" data-bind="${path}" ${getP(S,path)?'checked':''}> ${label}</label>`;
+const colr=(path,label,reset)=>`<label class="f">${label}<span class="rowb"><input type="color" data-bind="${path}" value="${getP(S,path)||'#888888'}" style="width:56px;height:36px;padding:2px">${reset?`<button type="button" class="btn" data-act="clr" data-path="${path}">Default</button>`:''}</span></label>`;
+const tmi=(path,label)=>`<label class="f">${label}<input type="time" data-bind="${path}" value="${getP(S,path)}"></label>`;
+const herHTML=()=>`${tx('persona.name','Name')}${tx('persona.gender','Gender','Female, male, nonbinary, anything')}${tx('persona.age','Age')}${tx('persona.relation','Their relationship to you','Best friend, crush, rival, roommate')}${ta('persona.personality','Personality')}${ta('persona.style','How they text')}${ta('persona.herStats','Their stats and details','One per line, like Job: nurse')}${ta('persona.firstMessage','First message (optional)','What they say when the chat starts')}`;
+const youHTML=()=>`<p class="hint">How they see you. They only know what you put here, plus what they learn in chat.</p>${tx('persona.userName','Your name')}${tx('persona.userNick','What they call you','Nickname')}${ta('persona.userAbout','About you','Personality, what they think of you, anything you want them to believe')}${ta('persona.userStats','Your stats','One per line, like Age: 29 or Job: drone pilot')}`;
+const voiceHTML=()=>`<p class="hint">How they speak. A few example texts have the strongest effect.</p>
+  ${sel('voice.preset','Speech style',Object.entries(VOICES).map(([k,v])=>[k,v[0]]))}
+  ${rng('voice.formality','Formality',0,100)}${rng('voice.emoji','Emoji',0,100)}${rng('voice.length','Length',0,100)}${rng('voice.slang','Slang',0,100)}
+  <h3>Quirks</h3>${chk('voice.lower','All lowercase')}${chk('voice.noPeriod','No period at the end')}${chk('voice.stretch','Stretch out words (sooo)')}
+  ${tx('voice.catchphrases','Catchphrases','Comma separated')}${ta('voice.samples','Example texts in their voice','One per line')}`;
+function lookHTML(){
+  const L=S.look;
+  return `<h3>Profile picture</h3>
+  <div class="rowb" style="align-items:center"><div class="av" id="avp" style="width:64px;height:64px;font-size:1.6rem"></div>
+    <label class="btn">Upload<input type="file" accept="image/*" data-file="avatar" hidden></label>${L.avatar?'<button type="button" class="btn" data-act="noavatar">Remove</button>':''}</div>
+  ${tx('look.emoji','Or an emoji or letter instead','🙂')}${colr('look.color','Picture color',true)}
+  <h3>Theme</h3>
+  <div class="sw">${Object.entries(THEMES).map(([k,t])=>`<button type="button" class="swb${L.theme===k?' on':''}" data-act="theme" data-v="${k}" style="--a:${t.l.accent};--b:${t.d.bg}"><i></i>${t.n}</button>`).join('')}</div>
+  ${sel('look.mode','Light or dark',[['auto','Follow phone'],['light','Light'],['dark','Dark']])}
+  <h3>Chat colors</h3>${colr('look.meColor','Your bubbles',true)}${colr('look.themColor','Their bubbles',true)}
+  <h3>Chat style</h3>
+  ${sel('look.shape','Bubble shape',[['round','Round'],['soft','Extra round'],['square','Square'],['tail','Round with tail']])}
+  ${sel('look.density','Spacing',[['comfy','Comfortable'],['compact','Compact']])}
+  ${rng('look.fontSize','Text size',13,22)}
+  ${sel('look.font','Font',[['system','Default'],['rounded','Rounded'],['serif','Serif'],['mono','Typewriter'],['hand','Handwritten']])}
+  ${sel('look.stamps','Times',[['gaps','After long gaps'],['groups','Under each group']])}
+  ${sel('look.anim','New message animation',[['pop','Pop'],['fade','Fade'],['none','None']])}
+  ${sel('look.typing','Typing indicator',[['dots','Dots in the chat'],['status','Header only']])}
+  ${chk('look.showAvatar','Show their picture next to messages')}
+  <h3>Chat background</h3>
+  ${sel('look.bgType','Type',[['none','None'],['color','Solid color'],['gradient','Gradient'],['pattern','Pattern'],['image','Your photo']])}
+  ${L.bgType==='color'?colr('look.bgColor','Color'):''}
+  ${L.bgType==='gradient'?`<div class="sw">${Object.keys(GRADS).map(k=>`<button type="button" class="swb${L.bgGrad===k?' on':''}" data-act="grad" data-v="${k}" style="--g:${GRADS[k]}"><i class="g"></i>${k}</button>`).join('')}</div>`:''}
+  ${L.bgType==='pattern'?sel('look.bgPattern','Pattern',[['dots','Dots'],['grid','Grid'],['stripes','Stripes']]):''}
+  ${L.bgType==='image'?`<div class="rowb"><label class="btn">${L.bgImage?'Change photo':'Choose photo'}<input type="file" accept="image/*" data-file="bg" hidden></label></div>`:''}
+  ${L.bgType!=='none'?rng('look.dim','Fade into theme',0,80)+rng('look.blur','Blur',0,12):''}`;
+}
+function plansList(){
+  const up=S.plans.filter(p=>p.status==='active').sort((a,b)=>a.when-b.when);
+  const st={pending:'writing…',ready:'queued',delivered:'sent',cancelled:'cancelled'};
+  return `<h3>Upcoming plans</h3>
+  ${up.map(p=>`<div class="card"><div class="li"><div><b>${esc(p.what)}</b><span class="m">${esc(whenText(p.when))}</span></div><button type="button" class="btn d" data-act="cancelplan" data-id="${p.id}">Cancel</button></div>
+    ${S.pings.filter(x=>x.planId===p.id&&x.status!=='cancelled').sort((a,b)=>a.at-b.at).map(x=>`<span class="m">${esc(x.kind)} · ${esc(whenText(x.at))} · ${st[x.status]||''}${x.text?': “'+esc(x.text)+'”':''}</span>`).join('')}</div>`).join('')||'<p class="hint">No plans yet. Say something like “let’s get dinner tomorrow at 7” in the chat and they will remember it.</p>'}
+  <h3>Add a plan by hand</h3>
+  <label class="f">What<input type="text" id="np-what" placeholder="Movie night"></label>
+  <label class="f">When<input type="datetime-local" id="np-when" style="font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%"></label>
+  <div class="rowb"><button type="button" class="btn p" data-act="addplan">Add plan</button></div><p class="hint" id="np-msg"></p>`;
+}
+function notifHTML(full){
+  const nat=isNative();
+  return `<p class="hint">${nat?'When you make a plan in the chat, they can text you ahead of time as real notifications, even with the app closed. Texts are written while the app is open, so they cannot react to your reply until you open the app.':'Closed-app notifications only work in the Android app. In the browser, texts arrive while the page is open.'}</p>
+  ${chk('notif.enabled','Send notifications')}
+  ${nat?`<div class="rowb"><button type="button" class="btn" data-act="notifperm">Allow notifications</button><button type="button" class="btn" data-act="notiftest">Send a test</button></div><p class="hint" id="nstat"></p>`:''}
+  <div class="rowb" style="gap:12px"><div style="flex:1">${tmi('notif.quietFrom','Quiet from')}</div><div style="flex:1">${tmi('notif.quietTo','Quiet until')}</div></div>
+  ${chk('notif.checkins','Casual check-in texts every day or so')}
+  ${full?plansList():''}`;
+}
+function brainBlock(wiz){
+  const loaded=Engine.mode==='llm',gpu=!!navigator.gpu;
+  return `${wiz?'<h2 style="margin:0">Welcome</h2><p class="hint">Let’s set up your companion. First, the AI brain. After a one-time download it runs fully on your phone, offline. You can keep going while it downloads.</p>':'<p class="hint">The demo brain gives scripted replies for testing. The on-device model gives real conversation and runs fully on your phone once downloaded.</p>'}
+  <label class="chk"><input type="radio" name="eng" value="demo" ${S.settings.engine==='demo'?'checked':''}> Demo brain (scripted, no download)</label>
+  <label class="chk"><input type="radio" name="eng" value="llm" ${S.settings.engine==='llm'?'checked':''}> On-device AI model</label>
+  <label class="f">Model<select data-bind="settings.model">${MODELS.map(m=>`<option value="${m[0]}" ${S.settings.model===m[0]?'selected':''}>${esc(m[1])}</option>`).join('')}</select></label>
+  <div class="rowb"><button type="button" class="btn p" data-act="loadmodel" ${Engine.loading?'disabled':''}>${loaded?'Reload model':'Download and load'}</button>${wiz?'':'<button type="button" class="btn" data-act="diag">Test connection</button>'}</div>
+  <div class="bar"><i id="pbar" style="width:${Math.round(prog.p*100)}%"></i></div>
+  <p class="hint" id="ptxt">${esc(Engine.err?'Error: '+Engine.err:loaded?'Loaded: '+Engine.modelId:prog.t||(gpu?'WebGPU is available. The first download needs Wi-Fi.':'WebGPU is not available in this browser.'))}</p>
+  ${!wiz&&S.settings.lastError?`<p class="hint">Last load error: ${esc(S.settings.lastError)}</p>`:''}
+  ${wiz?'':'<pre id="diag" class="card" style="white-space:pre-wrap;font-size:.78rem;overflow-x:auto;margin:0"></pre>'}`;
+}
+let genMsg='',newArm='',loadArm='';
+const charBlock=()=>`<p class="hint">Who should they be? Type a name from a show, game or book, or describe your own character. The AI fills in the rest and you can edit everything.</p>
+  ${ta('persona.source','Who should they be?','A cheerful pirate captain who loves cooking / a detective from a novel / my friend Sam, loves skateboarding')}
+  <div class="rowb"><button type="button" class="btn p" data-act="gen">Fill it in for me</button><label class="btn">Import character card<input type="file" accept=".png,.json,image/png,application/json" data-file="card" hidden></label></div>
+  <p class="hint" id="genstat">${esc(genMsg)}</p>
+  <h3>Or start from a preset</h3><div class="sw">${PRESETS.map((p,i)=>`<button type="button" class="swb" data-act="preset" data-v="${i}">${esc(p.n)}</button>`).join('')}</div>
+  <h3>Details</h3>${herHTML()}
+  ${S.messages.length>1?chk('setup.fresh','Start a fresh chat with this character'):''}`;
+const charTab=()=>`<p class="hint">Who they are. Changes apply to their very next message.</p>${herHTML()}
+  <h3>Character</h3><div class="rowb"><button type="button" class="btn" data-act="newchar">Save this character and start a new one</button></div>
+  ${S.archive.length?`<h3>Saved characters</h3>${S.archive.map(c=>`<div class="card li"><div>${esc(c.name)}<span class="m">saved ${new Date(c.time).toLocaleDateString()}</span></div><button type="button" class="btn" data-act="loadchar" data-id="${c.id}">Switch</button></div>`).join('')}`:''}`;
+
+/* ---------- characters: presets, AI fill-in, card import ---------- */
+const PRESETS=[
+ {n:'Best friend',p:{name:'Riley',gender:'Female',age:'25',relation:'Your best friend who always has your back',personality:'Warm, funny and loyal. Roasts you with love and remembers everything you tell her.',style:'Texts fast in short messages with lots of jokes. Sends two or three in a row.',herStats:'Job: nurse\nLikes: bad movies, iced coffee',firstMessage:'okay finally, i have so much to tell you'},v:{preset:'casual',emoji:55,slang:60,length:30},ex:'wait. WAIT. tell me everything\nokay but you are not allowed to cancel again\nthat is the funniest thing i have heard all week'},
+ {n:'Rival who cares',p:{name:'Kai',gender:'Male',age:'23',relation:'Your competitive rival who secretly cares a lot',personality:'Cocky and competitive, hates losing, but shows up for you when it counts. Pretends not to care.',style:'Short, teasing, a little dry. Never admits to being worried.',herStats:'Job: esports coach\nLikes: winning, spicy food',firstMessage:'so you finally decided to show up'},v:{preset:'sarcastic',emoji:20,slang:40,length:25},ex:'oh you lost? shocking\nfine. i guess i can help\ni was not worried. i was just checking'},
+ {n:'Cozy roommate',p:{name:'Jordan',gender:'Nonbinary',age:'27',relation:'Your easygoing roommate',personality:'Gentle, funny in a quiet way, loves cooking and plants. Great at noticing when you are off.',style:'Casual and relaxed, short texts, the occasional food photo joke.',herStats:'Job: baker\nLives: apartment full of plants',firstMessage:'made too much pasta again, you want some?'},v:{preset:'calm',emoji:40,slang:30,length:35},ex:'dinner is in the oven\nhow was work? you look wiped\nthe plant on the left needs a hug'},
+ {n:'Calm mentor',p:{name:'Eleanor',gender:'Female',age:'52',relation:'A wise mentor who believes in you',personality:'Patient, thoughtful and warm. Asks good questions instead of giving orders. Dry sense of humor.',style:'Well-written full sentences, kind and measured.',herStats:'Job: university professor\nLikes: tea, long walks',firstMessage:'It is good to hear from you. How have you been?'},v:{preset:'calm',formality:70,emoji:5,slang:5,length:60},ex:'That sounds like a hard week. What part is weighing on you most?\nYou are more capable than you give yourself credit for.'},
+ {n:'Chaotic gamer',p:{name:'Zed',gender:'Male',age:'21',relation:'Your online gaming buddy',personality:'Hyper, loud, loyal, always has a plan that goes wrong. Obsessed with games and snacks.',style:'Fast, lowercase, memes and gaming slang, many exclamation marks.',herStats:'Job: streamer\nLikes: co-op games, energy drinks',firstMessage:'YOOO are you online?? i have a terrible idea'},v:{preset:'genz',emoji:60,slang:90,length:20,lower:true},ex:'bro get on right now\nno way that actually worked lmaooo\nokay one more round i swear'},
+ {n:'Shy bookworm',p:{name:'Nora',gender:'Female',age:'22',relation:'A shy new friend who is warming up to you',personality:'Quiet, thoughtful and kind. Opens up slowly. Loves books and tiny details.',style:'Soft, hesitant, trails off with ... sometimes. Longer once comfortable.',herStats:'Job: library assistant\nLikes: fantasy novels, rainy days',firstMessage:'hi... sorry, i was not sure if i should text first'},v:{preset:'shy',emoji:25,slang:10,length:35},ex:'oh, um. thank you... that is really nice of you\ni read the whole thing last night\nis it okay if i ask you something?'}
+];
+function applyGen(j){
+  const P=S.persona,s=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+  P.name=s(j.name,40)||P.name;P.gender=s(j.gender,30)||P.gender;P.age=j.age?String(j.age).slice(0,10):P.age;
+  P.personality=s(j.personality,600)||P.personality;P.style=s(j.style,300)||P.style;P.relation=s(j.relation,160)||P.relation;
+  P.herStats=Array.isArray(j.herStats)?j.herStats.map(x=>String(x)).join('\n').slice(0,400):(s(j.herStats,400)||P.herStats);
+  P.firstMessage=s(j.first_message,160)||P.firstMessage;
+  const ex=Array.isArray(j.speech_examples)?j.speech_examples.map(x=>String(x).trim()).filter(Boolean).slice(0,6):[];
+  if(ex.length)S.voice.samples=ex.join('\n');
+  if(j.speech_preset&&VOICES[j.speech_preset])S.voice.preset=j.speech_preset;
+}
+async function genCharacter(desc){
+  const demo=!(S.settings.engine==='llm'&&Engine.mode==='llm');
+  const msgs=[{role:'system',content:'You create profiles for a fictional texting partner. You output only JSON.'},
+  {role:'user',content:`The user wants to text with this character: "${desc.slice(0,500)}"
+It may be a well-known fictional character from anime, games, film, TV or books, or an original one. If you recognise it, use what you know about their personality and way of speaking. If you do not, build the character only from the description. Write everything in your own words and do not quote copyrighted dialogue.
+Output JSON with these keys: name (string), gender (string), age (string), personality (2 to 3 sentences), style (1 to 2 sentences on how they text), relation (how they relate to the user, one sentence), herStats (array of 3 to 5 strings like "Job: ..."), first_message (a short opening text in their voice), speech_examples (array of 4 short new example texts in their voice), speech_preset (one of: ${Object.keys(VOICES).join(', ')}).`}];
+  const j=parseJSON(await Engine.complete('character',msgs,{desc}));
+  if(!j)throw Error('The model did not return a usable profile. Try again, or fill the fields by hand.');
+  return{j,demo};
+}
+function pngText(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf),out={};let o=8;
+  while(o+12<=u.length){const len=dv.getUint32(o),type=String.fromCharCode(u[o+4],u[o+5],u[o+6],u[o+7]);
+    if(type==='tEXt'){const d=u.subarray(o+8,o+8+len),z=d.indexOf(0),dec=new TextDecoder('latin1');out[dec.decode(d.subarray(0,z))]=dec.decode(d.subarray(z+1))}
+    o+=12+len;if(type==='IEND')break}
+  return out;
+}
+const b64json=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));
+async function importCard(file){
+  let card,img='';
+  if(/\.png$/i.test(file.name)||file.type==='image/png'){
+    const t=pngText(await file.arrayBuffer()),raw=t.chara||t.ccv3;
+    if(!raw)throw Error('This PNG has no character data inside it.');
+    card=b64json(raw);img=await readImage(file,256,true,.85);
+  }else card=JSON.parse(await file.text());
+  const c=card.data||card,P=S.persona,name=String(c.name||'').trim().slice(0,40);
+  if(!name)throw Error('This file does not look like a character card.');
+  const fix=t=>String(t||'').replace(/\{\{char\}\}/gi,name).replace(/\{\{user\}\}/gi,P.userName||'you');
+  P.name=name;
+  P.personality=fix([c.description,c.personality].filter(Boolean).join(' ')).replace(/\s+/g,' ').slice(0,700)||P.personality;
+  P.relation=fix(c.scenario).slice(0,160)||'Someone you chat with';
+  P.firstMessage=fix(c.first_mes).replace(/\*[^*]*\*/g,'').trim().slice(0,200);
+  P.style='Texts the way the example messages show.';P.source=name;
+  const lines=[...fix(c.mes_example).matchAll(new RegExp('^'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+':\\s*(.+)$','gim'))].map(m=>m[1].replace(/\*[^*]*\*/g,'').trim()).filter(Boolean).slice(0,6);
+  if(lines.length){S.voice.samples=lines.join('\n');S.voice.preset='custom'}
+  if(img)S.look.avatar=img;
+}
+
+/* ---------- connection test ---------- */
+async function runDiag(){
+  const out=[],pre=$('#diag'),show=()=>{if(pre)pre.textContent=out.join('\n')};
+  out.push('Android app: '+isNative());
+  out.push('WebGPU object: '+(navigator.gpu?'yes':'NO'));show();
+  if(navigator.gpu){try{const a=await navigator.gpu.requestAdapter();if(a){const i=a.info||{};out.push(`GPU adapter: yes (${i.vendor||'?'} ${i.architecture||''}), f16: ${a.features.has('shader-f16')}, max buffer ${Math.round((a.limits.maxBufferSize||0)/1048576)} MB`)}else out.push('GPU adapter: NONE')}catch(e){out.push('GPU adapter error: '+e.message)}}
+  try{const e=await navigator.storage.estimate();out.push(`Storage: ${Math.round(e.usage/1048576)} MB used, quota ${Math.round(e.quota/1048576)} MB`)}catch(e){out.push('Storage estimate unavailable')}
+  out.push('Cache API: '+('caches'in window)+', IndexedDB: '+('indexedDB'in window));show();
+  let w=null;
+  try{w=await import('./webllm.js');out.push('AI runtime: bundled copy loaded')}catch(e){try{w=await import(WEBLLM);out.push('AI runtime: loaded from the internet')}catch(e2){out.push('AI runtime: FAILED to load ('+(e2.message||e2)+')')}}
+  show();
+  if(w){
+    const rec=w.prebuiltAppConfig.model_list.find(m=>m.model_id===S.settings.model);
+    if(!rec)out.push('Model id not found in the runtime: '+S.settings.model);
+    else{
+      const tests=[[rec.model+'/resolve/main/mlc-chat-config.json','GET'],[rec.model_lib,'HEAD']];
+      for(const[u,m]of tests){
+        const label=u.replace(/^https:\/\//,'').slice(0,64);
+        try{const r=await fetch(u,{method:m});out.push((r.ok?'OK ':'HTTP '+r.status+' ')+label)}catch(e){out.push('BLOCKED ('+(e.message||e)+') '+label)}
+        show();
+      }
+    }
+  }
+  out.push('Done.');show();
+}
+
+/* ---------- first-run setup wizard ---------- */
+const Wiz={step:0,names:['AI brain','Character','Voice','Look','You','Notifications'],
+  open(){this.step=0;$('#wiz').hidden=false;this.render()},
+  render(){
+    const s=this.step,n=this.names.length;
+    $('#wzt').innerHTML=`<small>Step ${s+1} of ${n}</small><br><b style="font-size:1.15rem">${this.names[s]}</b>`;
+    $('#wzd').innerHTML=this.names.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('');
+    const last=`<div class="card">All set. When you tap Start chatting, ${esc(S.persona.name)} sends the first message. You can change anything later in Settings.</div>`;
+    const body=[brainBlock(true),charBlock(),voiceHTML(),lookHTML(),youHTML(),notifHTML(false)+last][s];
+    const el=$('#wzbody'),st=el.scrollTop;el.innerHTML=body;el.scrollTop=st;
+    avatarEl($('#avp'));
+    $('#wzf').innerHTML=`${s>0?'<button type="button" class="btn" data-act="wzback">Back</button>':''}<button type="button" class="btn p" data-act="wznext">${s===n-1?'Start chatting':'Next'}</button>`;
+  }
+};
+function resetChat(){
+  S.messages=[];S.sumUpTo=0;S.summaries=[];S.facts=[];S.plans=[];S.pings=[];S.thought='';S.thoughts=[];S.log=[];
+  S.mood={...S.base};S.feelings=fresh().feelings;S.traits={...S.anchors};S.setup.fresh=false;queueSync();
+}
+function archiveCurrent(){
+  S.archive.unshift({id:uid(),name:S.persona.name,time:Date.now(),persona:JSON.parse(JSON.stringify(S.persona)),voice:{...S.voice},look:JSON.parse(JSON.stringify(S.look))});
+  S.archive.length=Math.min(S.archive.length,8);
+}
+async function finishSetup(){
+  if(S.setup.fresh)resetChat();
+  S.setup.done=true;save();
+  if(!S.messages.length)seed();
+  $('#wiz').hidden=true;header();applyLook();renderMessages();showNotice();
+  if(S.notif.enabled&&Notifier.ok)await Notifier.perm();
+  queueSync();
+}
+function refreshUI(){
+  if(!$('#wiz').hidden)Wiz.render();
+  if(!$('#sheet').hidden)renderPane();
+  avatarEl($('#avp'));
+}
+function afterBind(b){
+  if(b==='persona.name'||b==='look.emoji'||b==='look.color')header();
+  if(b.startsWith('look.')){applyLook();renderMessages();if(b==='look.bgType')refreshUI();if(b==='look.emoji'||b==='look.color')queueSync()}
+  if(b==='persona.name')queueSync();
+  if(b.startsWith('notif.')){
+    if(b==='notif.checkins'){if(S.notif.checkins){ensureCheckins();genPings().then(queueSync)}else S.pings.forEach(p=>{if(p.kind==='checkin'&&(p.status==='pending'||p.status==='ready'))p.status='cancelled'})}
+    queueSync();
+  }
+}
+async function extraAct(a,b){
+  switch(a){
+    case'theme':S.look.theme=b.dataset.v;save();applyLook();refreshUI();return true;
+    case'grad':S.look.bgGrad=b.dataset.v;save();applyLook();refreshUI();return true;
+    case'noavatar':S.look.avatar='';save();applyLook();refreshUI();queueSync();return true;
+    case'clr':{const[x,y]=b.dataset.path.split('.');S[x][y]='';save();applyLook();refreshUI();if(y==='color')queueSync();return true}
+    case'wzback':Wiz.step=Math.max(0,Wiz.step-1);Wiz.render();$('#wzbody').scrollTop=0;return true;
+    case'wznext':if(Wiz.step>=Wiz.names.length-1)await finishSetup();else{Wiz.step++;Wiz.render();$('#wzbody').scrollTop=0}return true;
+    case'preset':{const p=PRESETS[+b.dataset.v];Object.assign(S.persona,p.p);Object.assign(S.voice,fresh().voice,p.v||{});S.voice.samples=p.ex||'';S.persona.source=p.n;genMsg='Preset loaded. Edit anything below.';save();refreshUI();return true}
+    case'gen':{
+      const d=(S.persona.source||'').trim();
+      if(!d){genMsg='Type a name or a description first.';refreshUI();return true}
+      b.disabled=true;const gs=$('#genstat');if(gs)gs.textContent='Thinking…';
+      try{await Engine.ready().catch(()=>{});const r=await genCharacter(d);applyGen(r.j);genMsg=r.demo?'The demo brain cannot recognise characters, so your description became the personality. Load an AI model in step 1 for real character knowledge.':'Done. Check the details below and change anything you like.'}
+      catch(err){genMsg='Could not fill it in: '+(err.message||err)}
+      save();refreshUI();return true}
+    case'notifperm':{const g=await Notifier.perm();const el=$('#nstat');if(el)el.textContent=g?'Notifications are on.':'Notifications are blocked. Turn them on for this app in Android settings.';return true}
+    case'notiftest':{
+      const el=$('#nstat');
+      try{await Notifier.p().setAvatar({data:avatarData()});if(!(await Notifier.perm())){if(el)el.textContent='Notifications are blocked. Turn them on for this app in Android settings.';return true}
+        await Notifier.p().showNow({name:S.persona.name,text:'hey, this is what my texts will look like'});if(el)el.textContent='Sent. Pull down your notification shade. It is hidden while the app is open on some phones, so leave the app to see it.'}
+      catch(err){if(el)el.textContent='Test failed: '+(err.message||err)}
+      return true}
+    case'cancelplan':cancelPlan(b.dataset.id);return true;
+    case'addplan':{
+      const w=$('#np-what').value.trim(),t=$('#np-when').value,msg=$('#np-msg');
+      const ts=t?new Date(t).getTime():0;
+      if(!w||!(ts>Date.now()+5*6e4)){msg.textContent='Add a name and a time at least 5 minutes from now.';return true}
+      const p=createPlan({ts,what:w,vague:false});
+      if(!p){msg.textContent='That plan already exists.';return true}
+      pushMsg('sys','📅 Plan saved: '+p.what+' · '+whenText(p.when),{planId:p.id});
+      await genPings();queueSync();refreshUI();return true}
+    case'diag':b.disabled=true;await runDiag();b.disabled=false;return true;
+    case'newchar':{
+      if(newArm!=='n'){newArm='n';b.textContent='Tap again to save this one and start a new character';setTimeout(()=>{newArm='';if(b.isConnected)b.textContent='Save this character and start a new one'},4000);return true}
+      newArm='';archiveCurrent();resetChat();
+      const keep={userName:S.persona.userName,userNick:S.persona.userNick,userAbout:S.persona.userAbout,userStats:S.persona.userStats};
+      S.persona={...fresh().persona,...keep};S.voice=fresh().voice;S.look.avatar='';S.look.emoji='';S.look.color='';S.setup.done=false;
+      save();closeSheet();header();applyLook();renderMessages();Wiz.open();return true}
+    case'loadchar':{
+      if(loadArm!==b.dataset.id){loadArm=b.dataset.id;b.textContent='Tap again to switch';setTimeout(()=>{loadArm='';if(b.isConnected)b.textContent='Switch'},4000);return true}
+      loadArm='';const c=S.archive.find(x=>x.id===b.dataset.id);if(!c)return true;
+      archiveCurrent();S.archive=S.archive.filter(x=>x.id!==c.id);resetChat();
+      const keep={userName:S.persona.userName,userNick:S.persona.userNick,userAbout:S.persona.userAbout,userStats:S.persona.userStats};
+      S.persona=Object.assign({},c.persona,keep);S.voice=Object.assign(fresh().voice,c.voice);S.look=Object.assign(fresh().look,c.look);S.setup.done=true;
+      seed();applyLook();header();save();queueSync();refreshUI();renderMessages();return true}
+  }
+  return false;
+}
+
 function pane(){
   const P=S.persona;
-  if(tab==='her')return `<p class="hint">Who she is. Changes apply to her very next message.</p>
-    ${tx('persona.name','Name')}${tx('persona.gender','Gender','Female, male, nonbinary, anything')}${tx('persona.age','Age')}
-    ${tx('persona.relation','Her relationship to you','Best friend, crush, ex, roommate, long-distance partner')}
-    ${ta('persona.personality','Personality')}${ta('persona.style','How she texts')}${ta('persona.herStats','Her stats and details','One per line, like Job: nurse')}`;
-  if(tab==='you')return `<p class="hint">How she sees you. She only knows what you put here, plus what she learns in chat.</p>
-    ${tx('persona.userName','Your name')}${tx('persona.userNick','What she calls you','Nickname')}
-    ${ta('persona.userAbout','About you','Personality, what she thinks of you, anything you want her to believe')}
-    ${ta('persona.userStats','Your stats','One per line, like Age: 29 or Job: drone pilot')}`;
+  if(tab==='char')return charTab();
+  if(tab==='voice')return voiceHTML();
+  if(tab==='you')return youHTML();
+  if(tab==='look')return lookHTML();
+  if(tab==='plans')return notifHTML(true);
   if(tab==='inner')return `<p class="hint">Her live state. The model updates it after every exchange, and you can edit it by hand.</p>
     <h3>Mood (shifts fast, settles over hours)</h3>${MOODS.map(k=>sl('mood.'+k,k)).join('')}
     <h3>Feelings about you (move slowly)</h3>${FEELS.map(k=>sl('feelings.'+k,k)).join('')}
@@ -493,15 +1042,7 @@ function pane(){
     ${S.summaries.slice().reverse().map(s=>`<div class="card li"><div>${esc(s.text)}<span class="m">${new Date(s.from).toLocaleDateString()} · ${s.count} messages</span></div><button class="x" data-act="delsum" data-id="${s.id}" aria-label="Delete summary">✕</button></div>`).join('')||'<p class="hint">None yet. Chats are summarized after about 30 messages, or after 20 minutes of quiet.</p>'}
     <div class="rowb"><button class="btn" data-act="sumnow">Summarize now</button></div><p class="hint" id="sumstat"></p>`;
   if(tab==='brain'){
-    const gpu=!!navigator.gpu,loaded=Engine.mode==='llm';
-    return `<p class="hint">Demo brain gives scripted replies so you can test the app. The on-device model gives real conversation and runs fully on your phone once downloaded.</p>
-    <label class="chk"><input type="radio" name="eng" value="demo" ${S.settings.engine==='demo'?'checked':''}> Demo brain</label>
-    <label class="chk"><input type="radio" name="eng" value="llm" ${S.settings.engine==='llm'?'checked':''}> On-device model</label>
-    <label class="f">Model<select data-bind="settings.model">${MODELS.map(m=>`<option value="${m[0]}" ${S.settings.model===m[0]?'selected':''}>${esc(m[1])}</option>`).join('')}</select></label>
-    <div class="rowb"><button class="btn p" data-act="loadmodel" ${Engine.loading?'disabled':''}>${loaded?'Reload model':'Download and load'}</button></div>
-    <div class="bar"><i id="pbar" style="width:${Math.round(prog.p*100)}%"></i></div>
-    <p class="hint" id="ptxt">${esc(Engine.err?'Error: '+Engine.err:loaded?'Loaded: '+Engine.modelId:prog.t||(gpu?'WebGPU is available. The first download needs Wi-Fi.':'WebGPU is not available in this browser.'))}</p>
-    <h3>Behavior</h3>
+    return brainBlock(false)+`<h3>Behavior</h3>
     <label class="chk"><input type="checkbox" data-bind="settings.delays" ${S.settings.delays?'checked':''}> Typing delays and typing dots</label>
     <label class="chk"><input type="checkbox" data-bind="settings.proactive" ${S.settings.proactive?'checked':''}> She can text first while the app is open</label>
     ${'Notification'in window?`<div class="rowb"><button class="btn" data-act="notify">${Notification.permission==='granted'?'Notifications on':'Allow notifications'}</button></div>`:''}
@@ -531,16 +1072,27 @@ document.addEventListener('input',e=>{
   const v=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value;
   const a=b.split('.'),l=a.pop();getP(S,a.join('.'))[l]=v;
   if(e.target.type==='range')e.target.nextElementSibling.textContent=v;
-  save();if(b==='persona.name')header();
+  save();afterBind(b);
 });
-document.addEventListener('change',e=>{
-  if(e.target.name==='eng'){S.settings.engine=e.target.value;save();if(e.target.value==='llm'&&Engine.mode!=='llm'&&!Engine.loading)loadBrain();renderPane();showNotice()}
+document.addEventListener('change',async e=>{
+  const df=e.target.dataset&&e.target.dataset.file;
+  if(df&&e.target.files[0]){
+    const f=e.target.files[0];e.target.value='';
+    try{
+      if(df==='avatar'){S.look.avatar=await readImage(f,256,true,.85);queueSync()}
+      else if(df==='bg'){S.look.bgImage=await readImage(f,1280,false,.8)}
+      else if(df==='card'){await importCard(f);genMsg='Imported '+S.persona.name+'. Check the details below.';queueSync()}
+    }catch(err){if(df==='card')genMsg='Could not import: '+(err.message||err)}
+    save();applyLook();header();renderMessages();refreshUI();return;
+  }
+  if(e.target.name==='eng'){S.settings.engine=e.target.value;save();if(e.target.value==='llm'&&Engine.mode!=='llm'&&!Engine.loading)loadBrain();refreshUI();showNotice()}
   if(e.target.id==='imp'&&e.target.files[0]){
     const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!o.persona||!Array.isArray(o.messages))throw Error('not a Companion backup');S=merge(fresh(),o);save();header();renderMessages();renderPane();$('#dstat').textContent='Imported.'}catch(err){$('#dstat').textContent='Import failed: '+err.message}};r.readAsText(e.target.files[0]);
   }
 });
-$('#pane').addEventListener('click',async e=>{
+const onAct=async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(await extraAct(a,b))return;
   if(a==='addfact'){const i=$('#nf');if(i.value.trim()){addFact(i.value);save();renderPane()}}
   if(a==='delfact'){S.facts=S.facts.filter(f=>f.id!==b.dataset.id);save();renderPane()}
   if(a==='delsum'){S.summaries=S.summaries.filter(f=>f.id!==b.dataset.id);save();renderPane()}
@@ -557,14 +1109,15 @@ $('#pane').addEventListener('click',async e=>{
     else{const u=URL.createObjectURL(new Blob([j],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='companion-backup.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#dstat').textContent='If nothing downloaded, use Copy JSON.'}
   }
   if(a==='wipe'){if(!resetArm){resetArm=true;renderPane();setTimeout(()=>{resetArm=false},4000);return}
-    S=fresh();await store.set('state',S);header();renderMessages();seed();closeSheet()}
-});
+    S=fresh();await store.set('state',S);queueSync();header();applyLook();renderMessages();closeSheet();Wiz.open()}
+};
+$('#pane').addEventListener('click',onAct);$('#wiz').addEventListener('click',onAct);
 async function loadBrain(){
-  prog={p:0,t:'Starting…'};if(!$('#sheet').hidden&&tab==='brain')renderPane();
+  prog={p:0,t:'Starting…'};refreshUI();
   const upd=(p,t)=>{prog={p,t};const b=$('#pbar'),x=$('#ptxt');if(b)b.style.width=Math.round(p*100)+'%';if(x)x.textContent=t};
-  try{await Engine.load(S.settings.model,upd);note('On-device brain loaded.');}
-  catch(e){note('Could not load the model: '+e.message+' Using the demo brain.');S.settings.engine='demo';save()}
-  if(!$('#sheet').hidden&&tab==='brain')renderPane();showNotice();
+  try{await Engine.load(S.settings.model,upd);S.settings.lastError='';note('On-device brain loaded.')}
+  catch(e){S.settings.lastError=String(e.message||e).slice(0,300);note('Could not load the model: '+(e.message||e)+' Using the demo brain.');S.settings.engine='demo'}
+  save();refreshUI();showNotice();
 }
 
 /* ---------- in-app updates (Android app only): checks GitHub Releases, installs the new APK ---------- */
@@ -612,23 +1165,25 @@ function updHTML(){
 /* ---------- boot ---------- */
 function seed(){
   if(S.messages.length)return;
-  S.messages.push({id:uid(),role:'her',text:`hey 🙂 so you finally texted me`,time:Date.now()});S.lastTick=Date.now();save();renderMessages();
+  S.messages.push({id:uid(),role:'her',text:S.persona.firstMessage||`hey 🙂 so you finally texted me`,time:Date.now()});S.lastTick=Date.now();save();renderMessages();
 }
 window.addEventListener('pagehide',()=>{store.set('state',S)});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)store.set('state',S);if(!document.hidden){tick();status();setTimeout(proactive,1500)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)store.set('state',S);if(!document.hidden){tick();status();if(S.setup.done){deliverDue();takeNotifReplies()}setTimeout(proactive,1500)}});
 (async()=>{
   await store.open();
-  const saved=await store.get('state');if(saved)S=merge(fresh(),saved);
-  tick();header();seed();renderMessages();status();showNotice();
+  const saved=await store.get('state');if(saved){S=merge(fresh(),saved);if(!saved.setup)S.setup.done=true}
+  tick();applyLook();header();if(S.setup.done)seed();else Wiz.open();renderMessages();status();showNotice();
   list.scrollTop=list.scrollHeight;
   setInterval(()=>{status();proactive()},60000);
+  setInterval(()=>{if(S.setup.done)deliverDue()},20000);
   if(isNative()){
     await Upd.init();
     try{Capacitor.Plugins.App.addListener('backButton',()=>{if(!$('#sheet').hidden)closeSheet();else Capacitor.Plugins.App.minimizeApp()})}catch(e){}
     if(Upd.repo()&&Date.now()-(S.settings.lastCheck||0)>864e5)Upd.check().then(f=>{if(f)showNotice()});
   }
   if(S.settings.engine==='llm')loadBrain();
+  if(S.setup.done){deliverDue();ensureCheckins();genPings().then(()=>{deliverDue();queueSync()}).catch(()=>{});takeNotifReplies()}
   if('serviceWorker'in navigator&&!isNative()){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 })();
 })();

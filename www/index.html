@@ -396,7 +396,6 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
     const run=async()=>{
       if(this.mode!=='llm'||S.settings.engine!=='llm'){const d=Demo[kind](ctx||{});return Array.isArray(d)?d.join('\n'):d}
       const o={messages,temperature:kind==='update'?.3:kind==='summary'?.4:kind==='character'?.7:kind==='pings'?.8:.9,top_p:.95,max_tokens:kind==='update'?330:kind==='summary'?220:kind==='character'?480:kind==='pings'?280:170};
-      if(kind==='reply'||kind==='initiate')o.presence_penalty=.3;
       if(kind==='update'||kind==='pings'||kind==='character'){try{const r=await this.llm.chat.completions.create({...o,response_format:{type:'json_object'}});return r.choices[0].message.content}catch(e){}}
       const call=async opts=>{
         const r=await Promise.race([this.llm.chat.completions.create(opts),new Promise((_,no)=>setTimeout(()=>no(Error('the model took over 2 minutes to answer')),120000))]);
@@ -404,9 +403,13 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
       };
       try{return await call(o)}
       catch(e1){
-        try{await this.llm.resetChat()}catch(x){}
-        try{const o2={...o,max_tokens:Math.min(o.max_tokens,140)};delete o2.presence_penalty;return await call(o2)}
-        catch(e2){throw Error((e1&&e1.message||e1)+(e2&&e2.message!==(e1&&e1.message)?' / retry: '+e2.message:''))}
+        try{
+          try{await this.llm.unload()}catch(x){}
+          this.llm=null;this.mode='demo';
+          await this.load(S.settings.model);
+          const o2={...o,max_tokens:Math.min(o.max_tokens,140)};delete o2.response_format;
+          return await call(o2);
+        }catch(e2){throw Error((e1&&e1.message||e1)+(e2&&e2.message!==(e1&&e1.message)?' / retry: '+e2.message:''))}
       }
     };
     const p=this.q.then(run,run);this.q=p.catch(()=>{});return p;
@@ -483,8 +486,7 @@ async function doReply(kind){
     }
     if(plan)planCard(plan);
     if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&!isNative()){try{new Notification(S.persona.name,{body:parts[0],icon:'icon-192.png'})}catch(e){}}
-    const upd=await Engine.complete('update',updateMessages(),{lastUser:lu||'',reply:parts.join(' ')});
-    const uj=parseJSON(upd);applyUpdate(uj);
+    let uj=null;try{uj=parseJSON(await Engine.complete('update',updateMessages(),{lastUser:lu||'',reply:parts.join(' ')}));applyUpdate(uj)}catch(e){S.settings.lastError='Mood update failed: '+String(e.message||e).slice(0,200)}
     const lp=uj&&typeof uj.plan==='string'?uj.plan.trim().slice(0,40):'';
     if(kind==='reply'&&lp){
       if(plan)plan.what=lp;

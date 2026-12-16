@@ -555,6 +555,7 @@ const delayFor=t=>S.settings.delays?Math.min(3200,450+t.length*38):0;
 function splitReply(raw){
   let t=String(raw||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*[^*\n]{1,60}\*/g,'').trim();
   const nm=S.persona.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  t=t.replace(/\[[^\]]*(Reply as|short casual|under \d+ words|Do not repeat|in your own style|too similar|Text .{0,30} first)[^\]]*\]?/gi,'').replace(/^\s*\[?\(?(earlier messages|It has been)[^\n]*$/gim,'');
   return t.split(/\n+/).map(l=>polish(l.replace(new RegExp('^\\s*'+nm+'\\s*:\\s*','i'),'').replace(/^["“]|["”]$/g,'').trim())).filter(Boolean).slice(0,4);
 }
 function lastUserText(){let a=[];for(let i=S.messages.length-1;i>=0;i--){if(S.messages[i].role!=='user')break;a.unshift(S.messages[i].text)}return a.join('\n')||''}

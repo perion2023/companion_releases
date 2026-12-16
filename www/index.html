@@ -77,18 +77,52 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
 #msg{flex:1;resize:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:9px 14px;font:inherit;max-height:120px;min-height:40px}
 #send{border:0;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--me-ink);display:grid;place-items:center;flex:none}
 #send:disabled{opacity:.4}
+
+/* snapchat-style chat */
+.hbtn{display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:0;color:inherit}
+#streak{font-size:.8rem;margin-left:6px}
+.lbl{display:none}
+.shape-snap .lbl{display:block;font-size:.68rem;font-weight:800;letter-spacing:.07em;margin:12px 0 2px 2px;color:var(--me)}
+.shape-snap .row.her .lbl{color:#2d9cdb}
+.shape-snap .row{display:block;margin-top:0}
+.shape-snap .col{max-width:100%}.shape-snap .row.user .col{align-items:flex-start}
+.shape-snap .bub{background:transparent;border:0;border-left:3px solid var(--me);border-radius:0;padding:1px 0 1px 10px;color:var(--ink)}
+.shape-snap .row.her .bub{border-left-color:#2d9cdb}
+.shape-snap .row.user .bub{background:transparent;color:var(--ink)}
+.shape-snap .typing .bub{border-left-color:#2d9cdb;padding:6px 10px}
+.stt{font-size:.68rem;color:var(--muted);margin:2px 0 0 13px;font-style:italic}
+.snaptile{display:block;width:min(66%,270px);border:0;border-radius:16px;overflow:hidden;position:relative;padding:0;background:var(--panel);color:inherit;margin:3px 0}
+.snaptile img{width:100%;height:100%;object-fit:cover;display:block}
+.snaptile em{position:absolute;left:0;right:0;top:64%;background:rgba(0,0,0,.55);color:#fff;font-style:normal;font-size:.82rem;padding:4px 8px;text-align:center}
+.snaptile.new{aspect-ratio:1.7;background:linear-gradient(135deg,#ff3b5c,#ff8a3b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 2px 10px rgba(255,80,60,.35)}
+.snaptile.new span{font-size:1.5rem}.snaptile.new small{opacity:.85}
+.row.user .snaptile{margin-left:auto}.shape-snap .row.user .snaptile{margin-left:0}
+#pend{display:flex;align-items:center;gap:10px;padding:6px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+#pend[hidden]{display:none}#pend img{width:44px;height:44px;border-radius:8px;object-fit:cover}#pend span{flex:1}#pend button{border:0;background:transparent;color:var(--muted);font-size:1rem}
+.cbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none;cursor:pointer}
+.cbtn:active{background:var(--bg)}
+#viewer{position:absolute;inset:0;background:#000;z-index:9;display:flex;align-items:center;justify-content:center}
+#viewer[hidden]{display:none}#vimg{max-width:100%;max-height:100%;object-fit:contain}
+#vcap{position:absolute;left:0;right:0;top:66%;background:rgba(0,0,0,.55);color:#fff;text-align:center;padding:8px 14px;font-size:1.05rem}
+#vwho{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;color:#fff;font-weight:700;text-shadow:0 1px 4px #000}
+#vhint{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff9;font-size:.78rem}
 </style>
 <header>
-  <div class="av" id="av"></div>
-  <div class="who"><b id="nm"></b><small id="st">online</small></div>
+  <button type="button" class="hbtn" id="prof" aria-label="Character profile"><div class="av" id="av"></div><div class="who"><b id="nm"></b><small id="st">online</small><span id="streak"></span></div></button>
   <button class="ib" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
 </header>
 <div id="notice"></div>
 <div id="chatwrap"><div id="bg"></div><div id="dim"></div><div id="list" role="log" aria-live="polite"></div></div>
+<div id="pend" hidden></div>
 <form id="bar" autocomplete="off">
-  <textarea id="msg" rows="1" placeholder="Message" aria-label="Message"></textarea>
+  <label class="cbtn" for="pcam" aria-label="Take a photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></label>
+  <textarea id="msg" rows="1" placeholder="Send a chat" aria-label="Message"></textarea>
+  <label class="cbtn" for="ppick" aria-label="Choose a photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></label>
   <button id="send" type="submit" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12 2-12 2z"/></svg></button>
+  <input type="file" id="pcam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="ppick" accept="image/*" hidden>
 </form>
+<div id="viewer" hidden><img id="vimg" alt=""><div id="vwho"></div><div id="vcap"></div><div id="vhint">Tap anywhere to close</div></div>
 
 <div id="sheet" hidden>
 <style>
@@ -205,6 +239,7 @@ const dayLabel=t=>{const d=new Date(t),n=new Date(),y=new Date(n-864e5);const s=
 const store={db:null,mem:{},
   async open(){try{this.db=await new Promise((ok,no)=>{const r=indexedDB.open('companion',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(e){this.db=null}},
   async get(k){if(!this.db)return this.mem[k];return new Promise(ok=>{try{const r=this.db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(undefined)}catch(e){ok(undefined)}})},
+  async del(k){if(!this.db){delete this.mem[k];return}return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>ok();t.onerror=()=>ok()}catch(e){ok()}})},
   async set(k,v){if(!this.db){this.mem[k]=JSON.parse(JSON.stringify(v));return}return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(JSON.parse(JSON.stringify(v)),k);t.oncomplete=()=>ok();t.onerror=()=>ok()}catch(e){ok()}})}
 };
 
@@ -219,7 +254,7 @@ const fresh=()=>({v:1,
     firstMessage:'',source:'',userName:'',userNick:'',userAbout:'',userStats:''},
   setup:{done:false,fresh:false},
   voice:{preset:'casual',formality:30,emoji:40,length:35,slang:40,lower:false,noPeriod:false,stretch:false,catchphrases:'',samples:''},
-  look:{theme:'teal',mode:'auto',meColor:'',themColor:'',shape:'round',density:'comfy',fontSize:16,font:'system',stamps:'gaps',anim:'pop',typing:'dots',showAvatar:true,bgType:'none',bgColor:'#dfe7e3',bgGrad:'dusk',bgPattern:'dots',bgImage:'',dim:35,blur:0,avatar:'',emoji:'',color:''},
+  look:{theme:'teal',mode:'auto',meColor:'',themColor:'',shape:'snap',snapped:false,density:'comfy',fontSize:16,font:'system',stamps:'gaps',anim:'pop',typing:'dots',showAvatar:true,bgType:'none',bgColor:'#dfe7e3',bgGrad:'dusk',bgPattern:'dots',bgImage:'',dim:35,blur:0,avatar:'',emoji:'',color:''},
   plans:[],pings:[],nidSeq:1000,archive:[],
   notif:{enabled:true,quietFrom:'23:00',quietTo:'08:00',checkins:true},
   mood:{...BASE_MOOD},base:{...BASE_MOOD},
@@ -310,20 +345,20 @@ Earlier conversations:
 ${sums}
 
 ${plansPrompt()}It is ${now.toLocaleDateString([],{weekday:'long'})} ${hm(now)}. ${gap>6e4?'Your last message in this chat was '+ago(gap)+' ago.':''}
-Rules: write like real text messages. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
+Rules: write like real text messages. If they send a photo, react to what it likely shows and to their caption; if the recognition guess looks off, just ask about it. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
 }
 function buildMessages(kind,query){
   const turns=[];
   const small=S.settings.engine==='llm';
   for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(small?-10:-18)){const r=m.role==='user'?'user':'assistant';
-    if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+m.text;else turns.push({role:r,content:m.text})}
+    const tx0=msgText(m);if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+tx0;else turns.push({role:r,content:tx0})}
   let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>(small?1600:3200)&&turns.length>2)tot-=turns.shift().content.length;
   if(turns.length&&turns[0].role==='assistant')turns.unshift({role:'user',content:'(earlier messages)'});
   if(small&&kind==='reply'&&turns.length&&turns[turns.length-1].role==='user')turns[turns.length-1].content+=`\n\n[Reply as ${S.persona.name}: one or two short casual texts, under 25 words in total, in your own style. React to what they just said. Do not repeat anything you already said.]`;
   if(kind==='initiate'){const g=Date.now()-lastTime();turns.push({role:'user',content:`[It has been ${ago(g)} since you two last talked. Text ${you()} first, naturally, based on your mood and what you remember. Write only the text itself.]`})}
   return[{role:'system',content:sysPrompt(query)},...turns];
 }
-const transcript=(arr)=>arr.filter(m=>m.role!=='sys').map(m=>(m.role==='user'?(S.persona.userName||'Them'):S.persona.name)+': '+m.text).join('\n');
+const transcript=(arr)=>arr.filter(m=>m.role!=='sys').map(m=>(m.role==='user'?(S.persona.userName||'Them'):S.persona.name)+': '+msgText(m)).join('\n');
 function updateMessages(){
   const recent=transcript(S.messages.slice(S.settings.engine==='llm'?-6:-10));
   const z=o=>JSON.stringify(Object.fromEntries(Object.keys(o).map(k=>[k,0])));
@@ -358,6 +393,7 @@ function applyUpdate(j){
 const Demo={
   reply(c){
     const t=c.lastUser.toLowerCase(),m=S.mood,n=S.persona.userNick||S.persona.userName||'you';
+    if(c.photo)return[pick(['wait that is actually so cool','ooh where was this taken?','okay i love this']),pick(['send more','tell me the story behind it','you have good taste'])];
     const cold=m.annoyed>55,warm=m.happy>60&&S.feelings.closeness>45;
     if(/\b(hate you|shut up|stupid|idiot|ugly|annoying|leave me alone)\b/.test(t))return cold?['ok.','noted.']:['wow','that was kind of harsh','…'];
     if(/\b(love you|miss you|adore|you mean a lot)\b/.test(t))return S.feelings.trust>40?['okay that made me smile way more than it should have','stop 🥹']:['…that\'s a lot to say this fast','give me a sec to process that'];
@@ -478,10 +514,12 @@ function splitReply(raw){
 function lastUserText(){let a=[];for(let i=S.messages.length-1;i>=0;i--){if(S.messages[i].role!=='user')break;a.unshift(S.messages[i].text)}return a.join('\n')||''}
 function pushMsg(role,text,extra){const m={id:uid(),role,text,time:Date.now(),...extra};S.messages.push(m);S.lastTick=Date.now();save();renderMessages(m.id);return m}
 function renderMessages(freshId){
-  const near=list.scrollHeight-list.scrollTop-list.clientHeight<140,L=S.look,av=avBits();
+  const near=list.scrollHeight-list.scrollTop-list.clientHeight<140,L=S.look,av=avBits(),snapStyle=L.shape==='snap';
   const mini=`<div class="mini" style="background:var(--avbg)">${esc(av.t)}</div>`;
   let h='',prev=null,day='';
   const msgs=S.messages.slice(-300);
+  let lastUserIdx=-1,herAfter=false;
+  msgs.forEach((m,i)=>{if(m.role==='user'){lastUserIdx=i;herAfter=false}else if(m.role==='her')herAfter=true});
   if(S.messages.length>300)h+='<div class="note">Earlier messages are kept in memory but hidden here.</div>';
   for(let i=0;i<msgs.length;i++){
     const m=msgs[i],d=dayLabel(m.time);
@@ -492,12 +530,20 @@ function renderMessages(freshId){
       h+=`<div class="plan"><span>${esc(m.text)}</span>${pl&&pl.status==='active'?`<button type="button" data-plan="${pl.id}">Cancel</button>`:pl&&pl.status==='cancelled'?'<span style="color:var(--muted)">cancelled</span>':''}</div>`;prev=m;continue;
     }
     const nx=msgs[i+1],grp=prev&&prev.role===m.role&&m.time-prev.time<12e4,last=!(nx&&nx.role===m.role&&nx.time-m.time<12e4);
-    const a=m.role==='her'&&L.showAvatar?(last?mini:'<div class="slot"></div>'):'';
-    const ts=L.stamps==='groups'&&last?`<div class="ts">${hm(m.time)}</div>`:'';
-    h+=`<div class="row ${m.role}${grp?' grp':''}">${a}<div class="col"><div class="bub${last?' last':''}${m.id===freshId?' fresh':''}">${esc(m.text)}</div>${ts}</div></div>`;prev=m;
+    const a=!snapStyle&&m.role==='her'&&L.showAvatar?(last?mini:'<div class="slot"></div>'):'';
+    const ts=L.stamps==='groups'&&last&&!snapStyle?`<div class="ts">${hm(m.time)}</div>`:'';
+    const lbl=!grp?`<div class="lbl">${m.role==='user'?'ME':esc((S.persona.name||'?').toUpperCase())}</div>`:'';
+    let body;
+    if(m.img){
+      body=m.role==='her'&&!m.opened
+        ?`<button type="button" class="snaptile new" data-open="${m.id}"><span>📷</span><b>New Snap</b><small>Tap to view</small></button>`
+        :`<button type="button" class="snaptile" data-open="${m.id}" style="aspect-ratio:${m.ar||.75}"><img data-img="${m.img}" alt="photo">${m.text?`<em>${esc(m.text)}</em>`:''}</button>${m.role==='her'?'<div class="stt">Opened</div>':''}`;
+    }else body=`<div class="bub${last?' last':''}${m.id===freshId?' fresh':''}">${esc(m.text)}</div>`;
+    const stt=snapStyle&&i===lastUserIdx?`<div class="stt">${herAfter?'Opened':'Delivered'}</div>`:'';
+    h+=`<div class="row ${m.role}${grp?' grp':''}">${a}<div class="col">${lbl}${body}${ts}${stt}</div></div>`;prev=m;
   }
-  if(typingOn&&L.typing!=='status')h+=`<div class="row her typing">${L.showAvatar?mini:''}<div class="bub" aria-label="typing"><i></i><i></i><i></i></div></div>`;
-  list.innerHTML=h;
+  if(typingOn&&L.typing!=='status')h+=`<div class="row her typing">${!snapStyle&&L.showAvatar?mini:''}<div class="col">${snapStyle?`<div class="lbl">${esc((S.persona.name||'?').toUpperCase())}</div>`:''}<div class="bub" aria-label="typing"><i></i><i></i><i></i></div></div></div>`;
+  list.innerHTML=h;hydrateImgs(list);
   if(near||typingOn||freshId)list.scrollTop=list.scrollHeight;
 }
 list.addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(b)cancelPlan(b.dataset.plan)});
@@ -506,7 +552,7 @@ function typing(on){typingOn=on;renderMessages();status()}
 function status(){
   $('#st').textContent=typingOn?'typing…':(Date.now()-lastTime()<6e5||!S.messages.length?'online':'last seen '+ago(Date.now()-lastTime())+' ago');
 }
-function header(){$('#nm').textContent=S.persona.name||'?';avatarEl($('#av'));document.title=S.persona.name||'Companion'}
+function header(){$('#nm').textContent=S.persona.name||'?';avatarEl($('#av'));document.title=S.persona.name||'Companion';const n=streak();$('#streak').textContent=n>=2?'🔥 '+n:''}
 function showNotice(){
   const el=$('#notice');
   if(typeof Upd!=='undefined'&&Upd.latest&&Upd.latest.n>Upd.build){
@@ -522,11 +568,14 @@ async function doReply(kind){
   try{
     tick();
     let plan=null;const lu=lastUserText();
+    let hasPhoto=false;for(let i=S.messages.length-1;i>=0&&S.messages[i].role==='user';i--)if(S.messages[i].img)hasPhoto=true;
+    let snapKind=null;
+    if(kind==='reply'&&!hasPhoto&&SNAP_ASK.test(lu)){snapKind=snapKindFor(lu)||snapKindByTime();snapNote=SNAP[snapKind].desc}
     if(kind==='reply'){const w=detectPlan(lu);if(w){plan=createPlan(w);if(plan)justPlanned=plan.what+', '+whenText(plan.when)}}
     if(kind==='reply')await sleep(S.settings.delays?900:80);
     typing(true);
     await Engine.ready();
-    const raw=await Engine.complete(kind,buildMessages(kind,lu+' '+S.messages.slice(-4).filter(m=>m.role!=='sys').map(m=>m.text).join(' ')),{lastUser:lu});
+    const raw=await Engine.complete(kind,buildMessages(kind,lu+' '+S.messages.slice(-4).filter(m=>m.role!=='sys').map(m=>m.text).join(' ')),{lastUser:lu,photo:hasPhoto});
     justPlanned='';
     let parts=splitReply(raw);
     const prevHer=S.messages.filter(m=>m.role==='her').slice(-3).map(m=>m.text);
@@ -542,6 +591,9 @@ async function doReply(kind){
       if(i>0){typing(true);await sleep(delayFor(parts[i]))}
       typingOn=false;pushMsg('her',parts[i],kind==='initiate'?{init:1}:undefined);status();
     }
+    if(snapKind){typing(true);await sleep(S.settings.delays?1400:100);typingOn=false;try{await sendSnap(snapKind)}catch(e){}}
+    else if(kind==='initiate'&&Math.random()<.3){try{await sendSnap()}catch(e){}}
+    snapNote='';
     if(plan)planCard(plan);
     if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&!isNative()){try{new Notification(S.persona.name,{body:parts[0],icon:'icon-192.png'})}catch(e){}}
     let uj=null;try{uj=parseJSON(await Engine.complete('update',updateMessages(),{lastUser:lu||'',reply:parts.join(' ')}));applyUpdate(uj)}catch(e){S.settings.lastError='Mood update failed: '+String(e.message||e).slice(0,200)}
@@ -553,7 +605,7 @@ async function doReply(kind){
     save();syncBindings();header();
     if(plan||S.pings.some(p=>p.status==='pending')){try{await genPings();queueSync();renderMessages()}catch(e){}}
     maybeSummarize(false);
-  }catch(e){justPlanned='';typing(false);const m=String(e.message||e).slice(0,300);S.settings.lastError='Reply failed: '+m;save();note('Couldn\'t reply: '+m);
+  }catch(e){justPlanned='';snapNote='';typing(false);const m=String(e.message||e).slice(0,300);S.settings.lastError='Reply failed: '+m;save();note('Couldn\'t reply: '+m);
     const el=$('#notice');el.innerHTML=`<div class="notice"><span>Couldn't reply: ${esc(m)}</span><button id="n4">Details</button><button id="n5" aria-label="Dismiss">✕</button></div>`;$('#n4').onclick=()=>openSheet('brain');$('#n5').onclick=()=>showNotice()}
 }
 async function runLoop(kind){
@@ -561,15 +613,198 @@ async function runLoop(kind){
   replying=true;
   try{do{again=false;await doReply(kind);kind='reply'}while(again)}finally{replying=false;typing(false)}
 }
-function send(){
-  const t=msg.value.trim();if(!t)return;
+async function send(){
+  const t=msg.value.trim();if(!t&&!pend)return;
   msg.value='';msg.style.height='';sendB.disabled=true;
+  if(pend){
+    const p=pend;pend=null;showPend();const id=uid();await putImg(id,p.data);
+    const m=pushMsg('user',t,{img:id,ar:p.ar});typing(true);
+    m.vis=await visionHint(p.data);save();runLoop('reply');return;
+  }
   pushMsg('user',t);runLoop('reply');
 }
 $('#bar').addEventListener('submit',e=>{e.preventDefault();send()});
-msg.addEventListener('input',()=>{sendB.disabled=!msg.value.trim();msg.style.height='auto';msg.style.height=Math.min(120,msg.scrollHeight)+'px'});
+msg.addEventListener('input',()=>{sendB.disabled=!msg.value.trim()&&!pend;msg.style.height='auto';msg.style.height=Math.min(120,msg.scrollHeight)+'px'});
 msg.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();send()}});
 sendB.disabled=true;
+let snapNote='';
+/* ---------- photos: yours (with a rough on-device recognition guess) and their drawn snaps ---------- */
+const IMG=new Map();
+async function putImg(id,data){IMG.set(id,data);await store.set('img:'+id,data)}
+async function getImg(id){if(IMG.has(id))return IMG.get(id);const d=await store.get('img:'+id);if(d)IMG.set(id,d);return d}
+function hydrateImgs(root){root.querySelectorAll('img[data-img]').forEach(async im=>{if(im.src&&im.dataset.ok)return;const d=await getImg(im.dataset.img);if(d){im.src=d;im.dataset.ok='1'}})}
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function photoFromFile(f){const data=await readImage(f,1024,false,.82),im=await loadImg(data);return{data,ar:Math.max(.5,Math.min(1.6,im.width/im.height))}}
+async function visionHint(data){
+  if(!NativeLLM.ok)return'';
+  try{
+    const r=await Promise.race([NativeLLM.p().classify({data:data.split(',')[1]}),new Promise((_,no)=>setTimeout(()=>no(Error('timeout')),25000))]);
+    const l=(r.labels||[]).filter(x=>x.score>.08).slice(0,3).map(x=>`${String(x.name).replace(/_/g,' ')} (${Math.round(x.score*100)}%)`);
+    return l.join(', ');
+  }catch(e){S.settings.lastError='Photo recognition: '+String(e.message||e).slice(0,160);return''}
+}
+function msgText(m){
+  if(m.img&&m.role==='user')return'[sent a photo]'+(m.text?' '+m.text:'')+(m.vis?` (automatic guess of what is in it: ${m.vis}. It can be wrong.)`:'');
+  if(m.img&&m.role==='her')return`[you sent a photo: ${(SNAP[m.snap]||{}).desc||'a picture'}]`+(m.text?' '+m.text:'');
+  return m.text;
+}
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rngFor=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
+const lg=(c,x0,y0,x1,y1,st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(([o,col])=>g.addColorStop(o,col));return g};
+const rg=(c,x,y,r0,r1,st)=>{const g=c.createRadialGradient(x,y,r0,x,y,r1);st.forEach(([o,col])=>g.addColorStop(o,col));return g};
+function hills(c,W,H,layers,r){layers.forEach(([base,col,amp])=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);const ph=r()*6;for(let x=0;x<=W+12;x+=12)c.lineTo(x,H*base+Math.sin(x/W*5+ph)*H*amp+Math.sin(x/W*13+ph*2)*H*amp*.4);c.lineTo(W,H);c.closePath();c.fill()})}
+function ridge(c,W,H,base,amp,col,r,snow){c.fillStyle=col;c.beginPath();c.moveTo(0,H);let y=H*base;const pts=[];for(let x=0;x<=W+30;x+=30){y=H*base-Math.abs(Math.sin(x/W*3+r()*.6))*H*amp-r()*H*amp*.25;pts.push([x,y]);c.lineTo(x,y)}c.lineTo(W,H);c.closePath();c.fill();
+}
+function pines(c,W,H,y0,size,col,n,r){c.fillStyle=col;for(let i=0;i<n;i++){const x=r()*W,y=y0+r()*H*.06,s=size*(.7+r()*.6);for(let k=0;k<4;k++){const w=s*(.5+k*.22),yy=y-s*1.9+k*s*.5;c.beginPath();c.moveTo(x,yy-s*.55);c.lineTo(x-w/2,yy+s*.45);c.lineTo(x+w/2,yy+s*.45);c.closePath();c.fill()}c.fillRect(x-s*.06,y-s*.15,s*.12,s*.4)}}
+function glowDot(c,x,y,rad,col){c.fillStyle=rg(c,x,y,0,rad,[[0,col],[1,'rgba(255,255,255,0)']]);c.fillRect(x-rad,y-rad,rad*2,rad*2)}
+const SCENES={
+ sunset(c,W,H,r){
+  c.fillStyle=lg(c,0,0,0,H*.72,[[0,'#2b1b5e'],[.35,'#a3367a'],[.65,'#ff7a59'],[1,'#ffd27a']]);c.fillRect(0,0,W,H);
+  const sx=W*(.3+r()*.4),sy=H*.6;glowDot(c,sx,sy,W*.75,'rgba(255,170,100,.55)');glowDot(c,sx,sy,W*.22,'rgba(255,240,200,1)');
+  for(let i=0;i<8;i++){const y=H*(.12+r()*.4),x=r()*W,w=160+r()*260;c.save();c.translate(x,y);c.scale(1,.16);c.fillStyle=rg(c,0,0,0,w,[[0,'rgba(255,190,170,.38)'],[1,'rgba(255,190,170,0)']]);c.fillRect(-w,-w,w*2,w*2);c.restore()}
+  hills(c,W,H,[[.7,'#6a2c5c',.05],[.78,'#401e4c',.06],[.88,'#1d1030',.06]],r);
+  c.strokeStyle='#1d1030';c.lineWidth=3;for(let i=0;i<4;i++){const x=W*(.55+r()*.35),y=H*(.3+r()*.12);c.beginPath();c.moveTo(x-14,y);c.quadraticCurveTo(x-6,y-9,x,y);c.quadraticCurveTo(x+6,y-9,x+14,y);c.stroke()}
+ },
+ night(c,W,H,r){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#050a1f'],[.55,'#14224d'],[1,'#2a3b73']]);c.fillRect(0,0,W,H);
+  for(let i=0;i<260;i++){const x=r()*W,y=r()*H*.8,s=r()*1.8+.3;c.fillStyle=`rgba(255,255,${220+r()*35|0},${.3+r()*.7})`;c.beginPath();c.arc(x,y,s,0,7);c.fill();if(s>1.6)glowDot(c,x,y,10,'rgba(200,220,255,.5)')}
+  const mx=W*.7,my=H*.22;glowDot(c,mx,my,W*.4,'rgba(190,210,255,.35)');c.fillStyle='#f4f1e6';c.beginPath();c.arc(mx,my,48,0,7);c.fill();c.fillStyle='rgba(180,180,170,.35)';[[-14,-8,10],[12,10,13],[-6,20,7]].forEach(([dx,dy,rr])=>{c.beginPath();c.arc(mx+dx,my+dy,rr,0,7);c.fill()});
+  hills(c,W,H,[[.78,'#0c1230',.04],[.88,'#060a1c',.05]],r);pines(c,W,H,H*.88,60,'#04070f',9,r);
+ },
+ beach(c,W,H,r){
+  c.fillStyle=lg(c,0,0,0,H*.5,[[0,'#4aa8e8'],[1,'#bfe6ff']]);c.fillRect(0,0,W,H*.5);
+  glowDot(c,W*.72,H*.2,W*.28,'rgba(255,250,220,.9)');
+  for(let i=0;i<5;i++){const y=H*(.1+r()*.25),x=r()*W,w=120+r()*160;c.save();c.translate(x,y);c.scale(1,.2);c.fillStyle=rg(c,0,0,0,w,[[0,'rgba(255,255,255,.7)'],[1,'rgba(255,255,255,0)']]);c.fillRect(-w,-w,w*2,w*2);c.restore()}
+  c.fillStyle=lg(c,0,H*.5,0,H*.72,[[0,'#1c8fb5'],[1,'#58d0d0']]);c.fillRect(0,H*.5,W,H*.24);
+  for(let i=0;i<90;i++){c.fillStyle=`rgba(255,255,255,${.1+r()*.35})`;c.fillRect(W*.55+(r()-.5)*W*.5,H*.5+r()*H*.2,10+r()*30,2)}
+  c.fillStyle=lg(c,0,H*.7,0,H,[[0,'#f3dca0'],[1,'#d9b878']]);c.beginPath();c.moveTo(0,H*.76);c.quadraticCurveTo(W*.5,H*.68,W,H*.78);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+  for(let k=0;k<3;k++){c.strokeStyle=`rgba(255,255,255,${.7-k*.2})`;c.lineWidth=6-k*1.5;c.beginPath();c.moveTo(0,H*(.76+k*.012));c.quadraticCurveTo(W*.5,H*(.685+k*.012),W,H*(.785+k*.012));c.stroke()}
+  c.strokeStyle='#3b2a1c';c.lineWidth=10;c.beginPath();c.moveTo(W*.14,H);c.quadraticCurveTo(W*.2,H*.78,W*.17,H*.6);c.stroke();c.fillStyle='#2f7a45';for(let i=0;i<7;i++){const a=-1.2+i*.45;c.beginPath();c.moveTo(W*.17,H*.6);c.quadraticCurveTo(W*.17+Math.cos(a)*90,H*.6+Math.sin(a)*60-40,W*.17+Math.cos(a)*150,H*.6+Math.sin(a)*100);c.quadraticCurveTo(W*.17+Math.cos(a)*90,H*.6+Math.sin(a)*60-10,W*.17,H*.6);c.fill()}
+ },
+ mountain(c,W,H,r){
+  c.fillStyle=lg(c,0,0,0,H*.7,[[0,'#6fa8dc'],[1,'#f6e4cf']]);c.fillRect(0,0,W,H);glowDot(c,W*.3,H*.28,W*.4,'rgba(255,245,210,.7)');
+  const L=[[.62,.32,'#8ea3c4'],[.72,.3,'#5f7aa0'],[.82,.28,'#3d5679'],[.95,.22,'#223049']];
+  L.forEach(([b,a,col],i)=>{ridge(c,W,H,b,a,col,r);c.fillStyle=lg(c,0,H*b-H*a,0,H,[[0,'rgba(255,255,255,0)'],[1,'rgba(220,235,255,'+(.25+i*.08)+')']]);c.fillRect(0,H*(b-.25),W,H*.4)});
+  c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<5;i++){const x=W*(.15+r()*.7),y=H*(.34+r()*.1);c.beginPath();c.moveTo(x,y);c.lineTo(x-50-r()*40,y+80+r()*30);c.lineTo(x-20,y+70);c.lineTo(x,y+95);c.lineTo(x+25,y+68);c.lineTo(x+55+r()*30,y+90);c.closePath();c.fill()}
+  pines(c,W,H,H*.96,70,'#0f1b26',8,r);
+ },
+ forest(c,W,H,r){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#cfe8d4'],[.6,'#7fb28a'],[1,'#2d5a3e']]);c.fillRect(0,0,W,H);
+  c.save();c.globalAlpha=.22;c.fillStyle='#fff';for(let i=0;i<5;i++){const x=W*(.1+r()*.8);c.beginPath();c.moveTo(x,0);c.lineTo(x+60,0);c.lineTo(x-140,H);c.lineTo(x-260,H);c.fill()}c.restore();
+  pines(c,W,H,H*.6,70,'#4b8a5e',14,r);c.fillStyle='rgba(220,240,225,.35)';c.fillRect(0,H*.45,W,H*.2);
+  pines(c,W,H,H*.8,110,'#2c6040',10,r);c.fillStyle='rgba(200,230,210,.18)';c.fillRect(0,H*.62,W,H*.2);
+  pines(c,W,H,H*1.02,170,'#173a27',7,r);
+ },
+ city(c,W,H,r){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#2a2f6b'],[.5,'#c4577f'],[.85,'#ffb36b'],[1,'#ffd9a0']]);c.fillRect(0,0,W,H);
+  [['#3a3a6a',.55,.28],['#262a52',.66,.3],['#14172e',.8,.32]].forEach(([col,base,hh],li)=>{let x=-10;while(x<W){const w=50+r()*80,h=H*(hh*.4+r()*hh*.8);c.fillStyle=col;c.fillRect(x,H*base+(li?0:H*.05)-h+H*.1,w,H);const wy=H*base+(li?0:H*.05)-h+H*.1;if(li>0)for(let yy=wy+14;yy<H;yy+=22)for(let xx=x+8;xx<x+w-8;xx+=16)if(r()<.35){c.fillStyle=r()<.8?'rgba(255,214,120,.9)':'rgba(255,255,255,.8)';c.fillRect(xx,yy,7,10)}x+=w+r()*8}});
+  c.fillStyle=lg(c,0,H*.9,0,H,[[0,'rgba(255,170,90,0)'],[1,'rgba(255,170,90,.5)']]);c.fillRect(0,H*.9,W,H*.1);
+ },
+ coffee(c,W,H,r){
+  c.fillStyle=lg(c,0,0,W,H,[[0,'#8a5a36'],[1,'#5a3820']]);c.fillRect(0,0,W,H);
+  for(let i=0;i<70;i++){c.strokeStyle=`rgba(40,20,8,${.05+r()*.12})`;c.lineWidth=1+r()*2;const y=r()*H;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(W*.3,y+(r()-.5)*30,W*.6,y+(r()-.5)*30,W,y+(r()-.5)*20);c.stroke()}
+  const cx=W/2,cy=H*.5;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(cx+16,cy+26,250,238,0,0,7);c.fill();
+  c.fillStyle=rg(c,cx-40,cy-40,20,260,[[0,'#ffffff'],[1,'#d9d4cc']]);c.beginPath();c.arc(cx,cy,250,0,7);c.fill();
+  c.fillStyle=rg(c,cx-30,cy-30,10,190,[[0,'#fbfbf8'],[1,'#d6d0c6']]);c.beginPath();c.arc(cx,cy,190,0,7);c.fill();
+  c.fillStyle='#e8e4dc';c.beginPath();c.roundRect?c.roundRect(cx+170,cy-42,120,84,40):c.rect(cx+170,cy-42,120,84);c.fill();c.fillStyle='#fbfbf8';c.beginPath();c.roundRect?c.roundRect(cx+160,cy-26,100,52,26):c.rect(cx+160,cy-26,100,52);c.fill();
+  c.fillStyle=rg(c,cx,cy,10,160,[[0,'#6b3f22'],[1,'#3a1f0e']]);c.beginPath();c.arc(cx,cy,160,0,7);c.fill();
+  c.fillStyle='#f3e2c8';c.beginPath();c.moveTo(cx,cy+90);c.bezierCurveTo(cx-130,cy+10,cx-80,cy-80,cx,cy-30);c.bezierCurveTo(cx+80,cy-80,cx+130,cy+10,cx,cy+90);c.fill();
+  c.fillStyle='#6b3f22';c.beginPath();c.moveTo(cx,cy+54);c.bezierCurveTo(cx-60,cy+6,cx-40,cy-34,cx,cy-8);c.bezierCurveTo(cx+40,cy-34,cx+60,cy+6,cx,cy+54);c.fill();
+  c.fillStyle='#f3e2c8';c.beginPath();c.moveTo(cx,cy+30);c.bezierCurveTo(cx-26,cy+6,cx-18,cy-14,cx,cy-2);c.bezierCurveTo(cx+18,cy-14,cx+26,cy+6,cx,cy+30);c.fill();
+  glowDot(c,cx-70,cy-80,90,'rgba(255,255,255,.18)');
+ },
+ food(c,W,H,r){
+  c.fillStyle=lg(c,0,0,W,H,[[0,'#2a2a2e'],[1,'#141416']]);c.fillRect(0,0,W,H);
+  const cx=W/2,cy=H*.5;c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.arc(cx+14,cy+24,290,0,7);c.fill();
+  c.fillStyle='#efe9df';c.beginPath();c.arc(cx,cy,300,0,7);c.fill();
+  c.fillStyle=rg(c,cx,cy,100,270,[[0,'#e9b25a'],[1,'#b9742b']]);c.beginPath();c.arc(cx,cy,268,0,7);c.fill();
+  c.fillStyle='#c93a24';c.beginPath();c.arc(cx,cy,238,0,7);c.fill();
+  c.fillStyle=rg(c,cx,cy,20,240,[[0,'#ffd877'],[1,'#f0b13e']]);c.beginPath();c.arc(cx,cy,232,0,7);c.fill();
+  for(let i=0;i<40;i++){const a=r()*7,d=Math.sqrt(r())*215;c.fillStyle=`rgba(255,${200+r()*40|0},110,.55)`;c.beginPath();c.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,14+r()*18,0,7);c.fill()}
+  for(let i=0;i<11;i++){const a=i/11*6.283+r()*.4,d=60+r()*140,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;c.fillStyle='#a8281c';c.beginPath();c.arc(x,y,34,0,7);c.fill();c.fillStyle='#c93a2a';c.beginPath();c.arc(x-3,y-3,27,0,7);c.fill();c.fillStyle='rgba(120,20,10,.45)';for(let k=0;k<4;k++){c.beginPath();c.arc(x+(r()-.5)*30,y+(r()-.5)*30,3.5,0,7);c.fill()}}
+  c.fillStyle='#2f8a3f';for(let i=0;i<6;i++){const a=r()*7,d=40+r()*170;c.save();c.translate(cx+Math.cos(a)*d,cy+Math.sin(a)*d);c.rotate(r()*3);c.beginPath();c.ellipse(0,0,22,11,0,0,7);c.fill();c.restore()}
+  c.strokeStyle='rgba(90,50,20,.5)';c.lineWidth=3;for(let i=0;i<4;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(cx-Math.cos(a)*236,cy-Math.sin(a)*236);c.lineTo(cx+Math.cos(a)*236,cy+Math.sin(a)*236);c.stroke()}
+ },
+ flowers(c,W,H,r){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#bfe3ff'],[.45,'#e8f6d8'],[1,'#7dbb5a']]);c.fillRect(0,0,W,H);glowDot(c,W*.8,H*.1,W*.4,'rgba(255,255,220,.8)');
+  hills(c,W,H,[[.55,'#a9d68a',.03],[.66,'#7cbc5a',.04]],r);
+  const cols=['#ff6b8b','#ffd24a','#ffffff','#b58cff','#ff9a4a'];
+  for(let i=0;i<46;i++){const x=r()*W,y=H*(.62+r()*.4),s=.5+(y/H-.6)*3.2,col=cols[i%5];c.strokeStyle='#3b8a3a';c.lineWidth=3*s;c.beginPath();c.moveTo(x,H);c.quadraticCurveTo(x+(r()-.5)*40,(y+H)/2,x,y);c.stroke();
+   for(let k=0;k<7;k++){const a=k/7*6.283;c.fillStyle=col;c.beginPath();c.ellipse(x+Math.cos(a)*18*s,y+Math.sin(a)*18*s,14*s,9*s,a,0,7);c.fill()}c.fillStyle='#ffb300';c.beginPath();c.arc(x,y,8*s,0,7);c.fill()}
+  for(let i=0;i<14;i++)glowDot(c,r()*W,r()*H,20+r()*40,'rgba(255,255,255,.18)');
+ },
+ rain(c,W,H,r){
+  c.fillStyle=lg(c,0,0,0,H,[[0,'#1b2438'],[1,'#3b4c6b']]);c.fillRect(0,0,W,H);
+  for(let i=0;i<34;i++)glowDot(c,r()*W,H*(.25+r()*.6),30+r()*60,['rgba(255,190,110,.6)','rgba(120,180,255,.5)','rgba(255,120,150,.45)'][i%3]);
+  c.fillStyle='rgba(255,255,255,.06)';c.fillRect(0,0,W,H);
+  for(let i=0;i<120;i++){const x=r()*W,y=r()*H,s=3+r()*9;c.fillStyle=rg(c,x-s*.2,y-s*.3,0,s*1.4,[[0,'rgba(255,255,255,.55)'],[.5,'rgba(190,210,235,.18)'],[1,'rgba(190,210,235,0)']]);c.beginPath();c.ellipse(x,y,s*.8,s*1.2,0,0,7);c.fill();if(r()<.25){c.strokeStyle='rgba(200,220,245,.25)';c.lineWidth=2;c.beginPath();c.moveTo(x,y+s);c.lineTo(x+(r()-.5)*4,y+s+30+r()*70);c.stroke()}}
+ }
+};
+function drawSelfie(c,W,H,r,im){
+  const hue=hash(S.persona.name)%360;c.fillStyle=lg(c,0,0,W,H,[[0,`hsl(${hue} 70% 62%)`],[1,`hsl(${(hue+60)%360} 70% 42%)`]]);c.fillRect(0,0,W,H);
+  for(let i=0;i<22;i++)glowDot(c,r()*W,r()*H,40+r()*90,'rgba(255,255,255,.16)');
+  const cx=W/2,cy=H*.46,R=250;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.arc(cx+10,cy+16,R+14,0,7);c.fill();
+  c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();
+  if(im){const s=Math.min(im.width,im.height);c.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,cx-R,cy-R,R*2,R*2)}
+  else{c.fillStyle=`hsl(${hue} 40% 35%)`;c.fillRect(cx-R,cy-R,R*2,R*2);c.fillStyle='#fff';c.font=`${R*1.1}px system-ui,"Apple Color Emoji","Noto Color Emoji",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(S.look.emoji||(S.persona.name||'?')[0].toUpperCase(),cx,cy+R*.06)}
+  c.restore();c.lineWidth=14;c.strokeStyle='#fff';c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();
+  c.fillStyle='#fff';[[.2,.14,16],[.82,.2,10],[.12,.72,12],[.88,.78,18]].forEach(([x,y,s])=>{c.beginPath();c.moveTo(W*x,H*y-s);c.lineTo(W*x+s*.35,H*y-s*.35);c.lineTo(W*x+s,H*y);c.lineTo(W*x+s*.35,H*y+s*.35);c.lineTo(W*x,H*y+s);c.lineTo(W*x-s*.35,H*y+s*.35);c.lineTo(W*x-s,H*y);c.lineTo(W*x-s*.35,H*y-s*.35);c.closePath();c.fill()});
+}
+function finishImg(c,W,H,r){
+  for(let i=0;i<2600;i++){c.fillStyle=`rgba(${r()<.5?255:0},${r()<.5?255:0},${r()<.5?255:0},.035)`;c.fillRect(r()*W,r()*H,1.6,1.6)}
+  c.fillStyle=rg(c,W/2,H/2,H*.35,H*.78,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.38)']]);c.fillRect(0,0,W,H);
+}
+async function makeSnap(kind){
+  const W=720,H=960,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),r=rngFor(hash(S.persona.name+kind+Date.now()));
+  if(kind==='selfie'){let im=null;if(S.look.avatar){try{im=await loadImg(S.look.avatar)}catch(e){}}drawSelfie(c,W,H,r,im)}
+  else(SCENES[kind]||SCENES.sunset)(c,W,H,r);
+  finishImg(c,W,H,r);return cv.toDataURL('image/jpeg',.86);
+}
+const SNAP={
+ sunset:{desc:'a sunset over the hills',caps:['look at this sky','okay this view tho','golden hour hit different today']},
+ night:{desc:'a starry night sky with the moon',caps:['cant sleep, look at the stars','night sky tonight','so many stars out']},
+ beach:{desc:'a sunny beach',caps:['wish you were here','beach day','this water is unreal']},
+ mountain:{desc:'mountains in the mist',caps:['top of the world','the view up here','worth the climb']},
+ forest:{desc:'a misty pine forest',caps:['went for a walk','quiet in here','lost in the woods, in a good way']},
+ city:{desc:'a city skyline at dusk',caps:['city lights tonight','the skyline rn','walking home and this happened']},
+ coffee:{desc:'a latte with heart art',caps:['my morning fuel','coffee first','look at the foam art lol']},
+ food:{desc:'a fresh pizza',caps:['dinner is served','look what i made','im not sharing this']},
+ flowers:{desc:'a field of flowers',caps:['found this on my walk','spring mood','so pretty here']},
+ rain:{desc:'rain on a window at night',caps:['rainy night mood','listening to the rain','cozy weather']},
+ selfie:{desc:'a selfie of you',caps:['happy now?','okay here, dont laugh','selfie delivered']}
+};
+const SNAP_ASK=/\b(send|show|take|got|have|snap|share)\b[^.?!]{0,30}\b(pic|picture|photo|selfie|snap|image)\b|\b(pic|photo|selfie|snap)s?\b[^.?!]{0,12}\b(please|pls|of you|of yourself)\b|\bwhat do you look like\b/i;
+const SNAP_KW=[[/selfie|of you|yourself|your face|look like/,'selfie'],[/sunset|sky|evening/,'sunset'],[/star|moon|night/,'night'],[/beach|sea|ocean|water|swim/,'beach'],[/mountain|hike|snow|view/,'mountain'],[/forest|tree|woods|nature|park/,'forest'],[/city|street|downtown|skyline/,'city'],[/coffee|cafe|latte|drink|tea/,'coffee'],[/food|pizza|eat|dinner|lunch|snack|hungry|breakfast|cook/,'food'],[/flower|garden|spring/,'flowers'],[/rain|storm|weather|window/,'rain']];
+function snapKindFor(text){const t=String(text).toLowerCase();for(const[r,k]of SNAP_KW)if(r.test(t))return k;return null}
+function snapKindByTime(){const h=new Date().getHours();return pick(h<10?['coffee','sunset','flowers']:h<17?['food','forest','beach','city','mountain','flowers']:h<21?['sunset','city','food']:['night','rain'])}
+async function sendSnap(kind){
+  kind=kind||snapKindByTime();const data=await makeSnap(kind),id=uid();await putImg(id,data);
+  pushMsg('her',pick(SNAP[kind].caps),{img:id,ar:.75,snap:kind,opened:false});
+}
+function streak(){
+  const days=new Set(S.messages.filter(m=>m.role==='user').map(m=>new Date(m.time).toDateString()));
+  let n=0;const d=new Date();if(!days.has(d.toDateString()))d.setDate(d.getDate()-1);
+  while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n;
+}
+async function openViewer(id){
+  const m=S.messages.find(x=>x.id===id);if(!m)return;const d=await getImg(m.img);if(!d)return;
+  $('#vimg').src=d;$('#vcap').textContent=m.text||'';$('#vcap').style.display=m.text?'block':'none';
+  $('#vwho').textContent=m.role==='user'?'You':S.persona.name;$('#viewer').hidden=false;
+  if(m.role==='her'&&!m.opened){m.opened=true;save();renderMessages()}
+}
+$('#viewer').addEventListener('click',()=>{$('#viewer').hidden=true});
+list.addEventListener('click',e=>{const t=e.target.closest('[data-open]');if(t)openViewer(t.dataset.open)});
+let pend=null;
+function showPend(){
+  const el=$('#pend');if(!pend){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;el.innerHTML=`<img src="${pend.data}" alt=""><span>Photo ready. Add a caption if you like, then send.</span><button type="button" id="pendx" aria-label="Remove photo">✕</button>`;
+  $('#pendx').onclick=()=>{pend=null;showPend();sendB.disabled=!msg.value.trim()};sendB.disabled=false;
+}
+async function onPhoto(e){
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{pend=await photoFromFile(f);showPend();msg.focus()}catch(err){note('Could not read that photo.')}
+}
+$('#pcam').addEventListener('change',onPhoto);$('#ppick').addEventListener('change',onPhoto);
 
 /* summaries: old turns collapse into a short note from their point of view */
 async function maybeSummarize(force){
@@ -799,6 +1034,7 @@ function deliverDue(){
 function plansPrompt(){
   const up=S.plans.filter(p=>p.status==='active'&&p.when>Date.now()-2*HR).sort((a,b)=>a.when-b.when).slice(0,5);
   let t=up.length?'Plans you two have:\n'+up.map(p=>`- ${p.what}, ${whenText(p.when)}`).join('\n')+'\n':'';
+  if(snapNote)t+=`You are about to send them a photo (${snapNote}). Mention it briefly, like a caption.\n`;
   if(justPlanned)t+=`They just made a plan with you: ${justPlanned}. React to it naturally in your own way, and look forward to it.\n`;
   return t;
 }
@@ -831,8 +1067,10 @@ async function takeNotifReplies(){
 }
 
 /* ---------- settings sheet ---------- */
-const TABS=[['char','Character'],['voice','Voice'],['you','You'],['look','Look'],['plans','Plans'],['inner','Inner'],['memory','Memory'],['brain','Brain'],['data','Data']];
-let tab='char',resetArm=false,prog={p:0,t:''},installEv=null;
+const TABS_APP=[['look','🎨 Appearance'],['brain','🧠 AI brain'],['notif','🔔 Notifications'],['data','💾 Data']];
+const TABS_CHAR=[['char','👤 Profile'],['voice','🗣 Voice'],['you','🙂 You'],['plans','📅 Plans'],['inner','💭 Mood'],['memory','🧩 Memory']];
+let mode='app';const TABS=()=>mode==='char'?TABS_CHAR:TABS_APP;
+let tab='look',resetArm=false,prog={p:0,t:''},installEv=null;
 const tx=(path,label,ph)=>`<label class="f">${label}<input type="text" data-bind="${path}" value="${esc(getP(S,path)||'')}" placeholder="${esc(ph||'')}"></label>`;
 const ta=(path,label,ph)=>`<label class="f">${label}<textarea data-bind="${path}" placeholder="${esc(ph||'')}">${esc(getP(S,path)||'')}</textarea></label>`;
 const sl=(path,label)=>`<label class="sl"><span>${label}</span><input type="range" min="0" max="100" data-bind="${path}" value="${Math.round(getP(S,path))}"><output>${Math.round(getP(S,path))}</output></label>`;
@@ -849,18 +1087,19 @@ const voiceHTML=()=>`<p class="hint">How they speak. A few example texts have th
   ${rng('voice.formality','Formality',0,100)}${rng('voice.emoji','Emoji',0,100)}${rng('voice.length','Length',0,100)}${rng('voice.slang','Slang',0,100)}
   <h3>Quirks</h3>${chk('voice.lower','All lowercase')}${chk('voice.noPeriod','No period at the end')}${chk('voice.stretch','Stretch out words (sooo)')}
   ${tx('voice.catchphrases','Catchphrases','Comma separated')}${ta('voice.samples','Example texts in their voice','One per line')}`;
-function lookHTML(){
+const avatarHTML=()=>`<h3>Profile picture</h3>
+  <div class="rowb" style="align-items:center"><div class="av" id="avp" style="width:72px;height:72px;font-size:1.8rem"></div>
+    <label class="btn">Upload photo<input type="file" accept="image/*" data-file="avatar" hidden></label>${S.look.avatar?'<button type="button" class="btn" data-act="noavatar">Remove</button>':''}</div>
+  ${tx('look.emoji','Or an emoji or letter instead','🙂')}${colr('look.color','Picture color',true)}`;
+function lookHTML(av){
   const L=S.look;
-  return `<h3>Profile picture</h3>
-  <div class="rowb" style="align-items:center"><div class="av" id="avp" style="width:64px;height:64px;font-size:1.6rem"></div>
-    <label class="btn">Upload<input type="file" accept="image/*" data-file="avatar" hidden></label>${L.avatar?'<button type="button" class="btn" data-act="noavatar">Remove</button>':''}</div>
-  ${tx('look.emoji','Or an emoji or letter instead','🙂')}${colr('look.color','Picture color',true)}
+  return `${av?avatarHTML():''}
   <h3>Theme</h3>
   <div class="sw">${Object.entries(THEMES).map(([k,t])=>`<button type="button" class="swb${L.theme===k?' on':''}" data-act="theme" data-v="${k}" style="--a:${t.l.accent};--b:${t.d.bg}"><i></i>${t.n}</button>`).join('')}</div>
   ${sel('look.mode','Light or dark',[['auto','Follow phone'],['light','Light'],['dark','Dark']])}
   <h3>Chat colors</h3>${colr('look.meColor','Your bubbles',true)}${colr('look.themColor','Their bubbles',true)}
   <h3>Chat style</h3>
-  ${sel('look.shape','Bubble shape',[['round','Round'],['soft','Extra round'],['square','Square'],['tail','Round with tail']])}
+  ${sel('look.shape','Bubble shape',[['snap','Snapchat style'],['round','Round bubbles'],['soft','Extra round'],['square','Square'],['tail','Round with tail']])}
   ${sel('look.density','Spacing',[['comfy','Comfortable'],['compact','Compact']])}
   ${rng('look.fontSize','Text size',13,22)}
   ${sel('look.font','Font',[['system','Default'],['rounded','Rounded'],['serif','Serif'],['mono','Typewriter'],['hand','Handwritten']])}
@@ -909,7 +1148,8 @@ function brainBlock(wiz){
   ${!wiz&&S.settings.lastError?`<p class="hint">Last error: ${esc(S.settings.lastError)}</p>`:''}
   ${wiz?'':'<pre id="diag" class="card" style="white-space:pre-wrap;font-size:.78rem;overflow-x:auto;margin:0"></pre>'}`;
 }
-let genMsg='',newArm='',loadArm='';
+let genMsg='',newArm='',loadArm='',resetCharArm='';
+async function wipeImages(){for(const m of S.messages)if(m.img){IMG.delete(m.img);await store.del('img:'+m.img)}}
 const charBlock=()=>`<p class="hint">Who should they be? Type a name from a show, game or book, or describe your own character. The AI fills in the rest and you can edit everything.</p>
   ${ta('persona.source','Who should they be?','A cheerful pirate captain who loves cooking / a detective from a novel / my friend Sam, loves skateboarding')}
   <div class="rowb"><button type="button" class="btn p" data-act="gen">Fill it in for me</button><label class="btn">Import character card<input type="file" accept=".png,.json,image/png,application/json" data-file="card" hidden></label></div>
@@ -917,8 +1157,10 @@ const charBlock=()=>`<p class="hint">Who should they be? Type a name from a show
   <h3>Or start from a preset</h3><div class="sw">${PRESETS.map((p,i)=>`<button type="button" class="swb" data-act="preset" data-v="${i}">${esc(p.n)}</button>`).join('')}</div>
   <h3>Details</h3>${herHTML()}
   ${S.messages.length>1?chk('setup.fresh','Start a fresh chat with this character'):''}`;
-const charTab=()=>`<p class="hint">Who they are. Changes apply to their very next message.</p>${herHTML()}
+const charTab=()=>`${avatarHTML()}
+  <h3>Who they are</h3><p class="hint">Changes apply to their very next message.</p>${herHTML()}
   <h3>Character</h3><div class="rowb"><button type="button" class="btn" data-act="newchar">Save this character and start a new one</button></div>
+  <h3>Danger zone</h3><div class="rowb"><button type="button" class="btn d" data-act="resetchar">Reset character</button></div><p class="hint">Wipes this character completely: profile, voice, picture, chat, photos, memories, plans and feelings. Nothing is saved. Your own details and app settings stay.</p>
   ${S.archive.length?`<h3>Saved characters</h3>${S.archive.map(c=>`<div class="card li"><div>${esc(c.name)}<span class="m">saved ${new Date(c.time).toLocaleDateString()}</span></div><button type="button" class="btn" data-act="loadchar" data-id="${c.id}">Switch</button></div>`).join('')}`:''}`;
 
 /* ---------- characters: presets, AI fill-in, card import ---------- */
@@ -1013,7 +1255,7 @@ const Wiz={step:0,names:['AI brain','Character','Voice','Look','You','Notificati
     $('#wzt').innerHTML=`<small>Step ${s+1} of ${n}</small><br><b style="font-size:1.15rem">${this.names[s]}</b>`;
     $('#wzd').innerHTML=this.names.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('');
     const last=`<div class="card">All set. When you tap Start chatting, ${esc(S.persona.name)} sends the first message. You can change anything later in Settings.</div>`;
-    const body=[brainBlock(true),charBlock(),voiceHTML(),lookHTML(),youHTML(),notifHTML(false)+last][s];
+    const body=[brainBlock(true),charBlock(),voiceHTML(),lookHTML(true),youHTML(),notifHTML(false)+last][s];
     const el=$('#wzbody'),st=el.scrollTop;el.innerHTML=body;el.scrollTop=st;
     avatarEl($('#avp'));
     $('#wzf').innerHTML=`${s>0?'<button type="button" class="btn" data-act="wzback">Back</button>':''}<button type="button" class="btn p" data-act="wznext">${s===n-1?'Start chatting':'Next'}</button>`;
@@ -1107,9 +1349,15 @@ async function extraAct(a,b){
       }
       log.push('Done.');show();b.disabled=false;return true}
     case'diag':b.disabled=true;await runDiag();b.disabled=false;return true;
+    case'resetchar':{
+      if(resetCharArm!=='r'){resetCharArm='r';b.textContent='Tap again to wipe this character for good';setTimeout(()=>{resetCharArm='';if(b.isConnected)b.textContent='Reset character'},4000);return true}
+      resetCharArm='';await wipeImages();resetChat();
+      const keep={userName:S.persona.userName,userNick:S.persona.userNick,userAbout:S.persona.userAbout,userStats:S.persona.userStats};
+      S.persona={...fresh().persona,...keep};S.voice=fresh().voice;S.look.avatar='';S.look.emoji='';S.look.color='';S.setup.done=false;
+      save();closeSheet();header();applyLook();renderMessages();Wiz.open();Wiz.step=1;Wiz.render();queueSync();return true}
     case'newchar':{
       if(newArm!=='n'){newArm='n';b.textContent='Tap again to save this one and start a new character';setTimeout(()=>{newArm='';if(b.isConnected)b.textContent='Save this character and start a new one'},4000);return true}
-      newArm='';archiveCurrent();resetChat();
+      newArm='';archiveCurrent();await wipeImages();resetChat();
       const keep={userName:S.persona.userName,userNick:S.persona.userNick,userAbout:S.persona.userAbout,userStats:S.persona.userStats};
       S.persona={...fresh().persona,...keep};S.voice=fresh().voice;S.look.avatar='';S.look.emoji='';S.look.color='';S.setup.done=false;
       save();closeSheet();header();applyLook();renderMessages();Wiz.open();return true}
@@ -1129,8 +1377,9 @@ function pane(){
   if(tab==='char')return charTab();
   if(tab==='voice')return voiceHTML();
   if(tab==='you')return youHTML();
-  if(tab==='look')return lookHTML();
-  if(tab==='plans')return notifHTML(true);
+  if(tab==='look')return lookHTML(false);
+  if(tab==='plans')return plansList();
+  if(tab==='notif')return notifHTML(false);
   if(tab==='inner')return `<p class="hint">Their live state. The model updates it after every exchange, and you can edit it by hand.</p>
     <h3>Mood (shifts fast, settles over hours)</h3>${MOODS.map(k=>sl('mood.'+k,k)).join('')}
     <h3>Feelings about you (move slowly)</h3>${FEELS.map(k=>sl('feelings.'+k,k)).join('')}
@@ -1159,7 +1408,8 @@ function pane(){
     <div class="rowb"><button class="btn d" data-act="wipe">${resetArm?'Tap again to erase everything':'Erase everything'}</button></div>`;
 }
 function renderPane(){
-  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join('');
+  $('#sht').textContent=mode==='char'?(S.persona.name||'Character'):'Settings';
+  $('#tabs').innerHTML=TABS().map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join('');
   $('#pane').innerHTML=pane();
 }
 function syncBindings(){
@@ -1167,9 +1417,9 @@ function syncBindings(){
   if(tab==='inner'){const a=document.activeElement;if(!(a&&a.type==='range')){renderPane()}}
   else if(tab==='memory'&&!(document.activeElement&&document.activeElement.id==='nf'))renderPane();
 }
-function openSheet(t){tab=t||tab;resetArm=false;$('#sheet').hidden=false;renderPane();$('#shx').focus()}
+function openSheet(t,m){if(m)mode=m;else if(t)mode=TABS_CHAR.some(x=>x[0]===t)?'char':'app';tab=t||TABS()[0][0];resetArm=false;$('#sheet').hidden=false;renderPane();$('#shx').focus()}
 function closeSheet(){$('#sheet').hidden=true;header();showNotice();save()}
-$('#gear').onclick=()=>openSheet();$('#shx').onclick=closeSheet;
+$('#gear').onclick=()=>openSheet(null,'app');$('#prof').onclick=()=>openSheet(null,'char');$('#shx').onclick=closeSheet;
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;resetArm=false;renderPane()}});
 document.addEventListener('input',e=>{
   const b=e.target.dataset&&e.target.dataset.bind;if(!b)return;
@@ -1213,7 +1463,7 @@ const onAct=async e=>{
     else{const u=URL.createObjectURL(new Blob([j],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='companion-backup.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#dstat').textContent='If nothing downloaded, use Copy JSON.'}
   }
   if(a==='wipe'){if(!resetArm){resetArm=true;renderPane();setTimeout(()=>{resetArm=false},4000);return}
-    S=fresh();await store.set('state',S);queueSync();header();applyLook();renderMessages();closeSheet();Wiz.open()}
+    await wipeImages();S=fresh();await store.set('state',S);queueSync();header();applyLook();renderMessages();closeSheet();Wiz.open()}
 };
 $('#pane').addEventListener('click',onAct);$('#wiz').addEventListener('click',onAct);
 async function loadBrain(){
@@ -1277,6 +1527,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)store.set('
 (async()=>{
   await store.open();
   const saved=await store.get('state');if(saved){S=merge(fresh(),saved);if(!saved.setup)S.setup.done=true}
+  if(!S.look.snapped){S.look.snapped=true;if(S.look.shape==='round')S.look.shape='snap'}
   if(NativeLLM.ok){if(!NATIVE.some(m=>m.id===S.settings.model))S.settings.model=NATIVE[0].id}else if(!MODELS.some(m=>m[0]===S.settings.model))S.settings.model=MODELS[0][0];
   tick();applyLook();header();if(S.setup.done)seed();else Wiz.open();renderMessages();status();showNotice();
   list.scrollTop=list.scrollHeight;

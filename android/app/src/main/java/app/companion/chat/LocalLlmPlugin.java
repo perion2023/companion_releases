@@ -8,6 +8,17 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.mediapipe.tasks.genai.llminference.LlmInference;
 import com.google.mediapipe.tasks.genai.llminference.LlmInferenceSession;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.Base64;
+import com.google.mediapipe.framework.image.BitmapImageBuilder;
+import com.google.mediapipe.framework.image.MPImage;
+import com.google.mediapipe.tasks.core.BaseOptions;
+import com.google.mediapipe.tasks.vision.imageclassifier.ImageClassifier;
+import com.google.mediapipe.tasks.vision.imageclassifier.ImageClassifierResult;
+import com.google.mediapipe.tasks.components.containers.Category;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -21,6 +32,7 @@ public class LocalLlmPlugin extends Plugin {
 
     private LlmInference llm;
     private volatile boolean cancelDl = false;
+    private ImageClassifier classifier;
 
     private File dir() {
         File d = new File(getContext().getFilesDir(), "models");
@@ -158,6 +170,55 @@ public class LocalLlmPlugin extends Plugin {
             llm = null;
             call.reject("Could not start the model: " + t);
         }
+    }
+
+    private static final String CLS_URL = "https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/float32/1/efficientnet_lite0.tflite";
+
+    /** Rough on-device label guess for a photo (not real vision). */
+    @PluginMethod
+    public void classify(final PluginCall call) {
+        final String b64 = call.getString("data");
+        if (b64 == null) { call.reject("no image"); return; }
+        new Thread(() -> {
+            try {
+                File f = new File(dir(), "classifier.tflite");
+                if (!f.exists() || f.length() < 1000000) {
+                    File part = new File(dir(), "classifier.part");
+                    HttpURLConnection c = (HttpURLConnection) new URL(CLS_URL).openConnection();
+                    c.setConnectTimeout(20000); c.setReadTimeout(30000);
+                    try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(part)) {
+                        byte[] buf = new byte[65536]; int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    }
+                    if (!part.renameTo(f)) throw new Exception("could not save classifier");
+                }
+                if (classifier == null) {
+                    BaseOptions bo = BaseOptions.builder().setModelAssetPath(f.getAbsolutePath()).build();
+                    ImageClassifier.ImageClassifierOptions o = ImageClassifier.ImageClassifierOptions.builder()
+                        .setBaseOptions(bo).setMaxResults(4).build();
+                    classifier = ImageClassifier.createFromOptions(getContext(), o);
+                }
+                byte[] raw = Base64.decode(b64, Base64.DEFAULT);
+                Bitmap bmp = BitmapFactory.decodeByteArray(raw, 0, raw.length);
+                if (bmp == null) throw new Exception("bad image");
+                MPImage mp = new BitmapImageBuilder(bmp).build();
+                ImageClassifierResult r = classifier.classify(mp);
+                JSONArray arr = new JSONArray();
+                if (!r.classificationResult().classifications().isEmpty()) {
+                    for (Category cat : r.classificationResult().classifications().get(0).categories()) {
+                        JSONObject o2 = new JSONObject();
+                        o2.put("name", cat.categoryName());
+                        o2.put("score", cat.score());
+                        arr.put(o2);
+                    }
+                }
+                JSObject res = new JSObject();
+                res.put("labels", arr);
+                call.resolve(res);
+            } catch (Throwable t) {
+                call.reject(String.valueOf(t.getMessage() == null ? t : t.getMessage()));
+            }
+        }).start();
     }
 
     @PluginMethod

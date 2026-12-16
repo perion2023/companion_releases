@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ApkUpdaterPlugin.class);
         registerPlugin(ChatNotifierPlugin.class);
+        registerPlugin(LocalLlmPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

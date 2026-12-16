@@ -164,6 +164,29 @@ const MODELS=[
   ['gemma-2-2b-it-q4f16_1-MLC','Gemma 2 2B · balanced, ~1.9 GB'],
   ['Llama-3.2-3B-Instruct-q4f16_1-MLC','Llama 3.2 3B · best quality, ~2.3 GB']
 ];
+const HF='https://huggingface.co/litert-community/';
+const NATIVE=[
+  {id:'qwen2.5-1.5b',label:'Qwen 2.5 1.5B · better, about 1.6 GB',file:'Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task',url:HF+'Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task'},
+  {id:'qwen2.5-0.5b',label:'Qwen 2.5 0.5B · fastest, about 0.55 GB',file:'Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task',url:HF+'Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task'}
+];
+const NativeLLM={get ok(){return !!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalLlm)},p(){return Capacitor.Plugins.LocalLlm}};
+const modelList=()=>NativeLLM.ok?NATIVE.map(m=>[m.id,m.label]):MODELS;
+function nativeShim(){
+  const fmt=ms=>ms.map(x=>`<|im_start|>${x.role}\n${x.content}<|im_end|>\n`).join('')+'<|im_start|>assistant\n';
+  return{
+    chat:{completions:{create:async o=>{
+      const ms=o.messages.map(x=>({role:x.role,content:x.content}));
+      if(o.response_format&&ms.length)ms[ms.length-1].content+='\n\nRespond with only the JSON object.';
+      let prompt=fmt(ms);
+      while(prompt.length>3200&&ms.length>2){ms.splice(1,1);prompt=fmt(ms)}
+      const r=await NativeLLM.p().generate({prompt,temperature:o.temperature??.8,topP:o.top_p??.95,topK:40,maxChars:(o.max_tokens||170)*4});
+      const t=String(r.text||'').split('<|im_end|>')[0].split('<|endoftext|>')[0].trim();
+      return{choices:[{message:{content:t}}]};
+    }}},
+    unload:async()=>{try{await NativeLLM.p().unload()}catch(e){}},
+    resetChat:async()=>{}
+  };
+}
 const ago=ms=>{const m=Math.round(ms/6e4);if(m<1)return'just now';if(m<60)return m+' min';const h=Math.round(m/60);if(h<48)return h+' h';return Math.round(h/24)+' days'};
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const dayLabel=t=>{const d=new Date(t),n=new Date(),y=new Date(n-864e5);const s=x=>x.toDateString();return s(d)===s(n)?'Today':s(d)===s(y)?'Yesterday':d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})};
@@ -372,6 +395,19 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
     if(this.loading)return this.loading;
     this.loading=(async()=>{
       try{
+        if(NativeLLM.ok){
+          const m=NATIVE.find(x=>x.id===id)||NATIVE[0],P=NativeLLM.p();
+          const st=await P.status({file:m.file});
+          if(!st.exists){
+            onp&&onp(0,'Downloading '+m.label+'…');
+            const h=await P.addListener('dlProgress',e=>{if(e.total>0&&onp)onp(e.received/e.total,`Downloading… ${Math.round(e.received/e.total*100)}% (${Math.round(e.received/1048576)} of ${Math.round(e.total/1048576)} MB)`)});
+            try{await P.download({url:m.url,file:m.file})}finally{h.remove()}
+          }
+          onp&&onp(1,'Starting the model…');
+          await P.load({file:m.file,maxTokens:1280});
+          this.llm=nativeShim();this.mode='llm';this.modelId=m.id;this.err='';
+          return;
+        }
         if(!navigator.gpu)throw Error('This browser has no WebGPU. Use a recent Chrome on a newer Android phone.');
         const ad=await navigator.gpu.requestAdapter();if(!ad)throw Error('No GPU adapter available.');
         if(!ad.features.has('shader-f16'))id=id.replace('q4f16_1','q4f32_1');
@@ -846,9 +882,10 @@ function brainBlock(wiz){
   return `${wiz?'<h2 style="margin:0">Welcome</h2><p class="hint">Let’s set up your companion. First, the AI brain. After a one-time download it runs fully on your phone, offline. You can keep going while it downloads.</p>':'<p class="hint">The demo brain gives scripted replies for testing. The on-device model gives real conversation and runs fully on your phone once downloaded.</p>'}
   <label class="chk"><input type="radio" name="eng" value="demo" ${S.settings.engine==='demo'?'checked':''}> Demo brain (scripted, no download)</label>
   <label class="chk"><input type="radio" name="eng" value="llm" ${S.settings.engine==='llm'?'checked':''}> On-device AI model</label>
-  <label class="f">Model<select data-bind="settings.model">${MODELS.map(m=>`<option value="${m[0]}" ${S.settings.model===m[0]?'selected':''}>${esc(m[1])}</option>`).join('')}</select></label>
+  <label class="f">Model<select data-bind="settings.model">${modelList().map(m=>`<option value="${m[0]}" ${S.settings.model===m[0]?'selected':''}>${esc(m[1])}</option>`).join('')}</select></label>
   <div class="rowb"><button type="button" class="btn p" data-act="loadmodel" ${Engine.loading?'disabled':''}>${loaded?'Reload model':'Download and load'}</button>${wiz?'':'<button type="button" class="btn" data-act="diag">Test connection</button><button type="button" class="btn" data-act="testchat">Test chat</button>'}</div>
   <div class="bar"><i id="pbar" style="width:${Math.round(prog.p*100)}%"></i></div>
+  ${NativeLLM.ok?'<p class="hint">Runs natively on your phone. The first download is large, so use Wi-Fi. If it stops, tap the button again and it continues where it left off.</p>':''}
   <p class="hint" id="ptxt">${esc(Engine.err?'Error: '+Engine.err:loaded?'Loaded: '+Engine.modelId:prog.t||(gpu?'WebGPU is available. The first download needs Wi-Fi.':'WebGPU is not available in this browser.'))}</p>
   ${!wiz&&S.settings.lastError?`<p class="hint">Last error: ${esc(S.settings.lastError)}</p>`:''}
   ${wiz?'':'<pre id="diag" class="card" style="white-space:pre-wrap;font-size:.78rem;overflow-x:auto;margin:0"></pre>'}`;
@@ -926,6 +963,7 @@ async function importCard(file){
 async function runDiag(){
   const out=[],pre=$('#diag'),show=()=>{if(pre)pre.textContent=out.join('\n')};
   out.push('Android app: '+isNative());
+  if(NativeLLM.ok){try{const m=NATIVE.find(x=>x.id===S.settings.model)||NATIVE[0],st=await NativeLLM.p().status({file:m.file});out.push(`Native engine: yes. Model file: ${st.exists?Math.round(st.size/1048576)+' MB, ready':'not downloaded'+(st.partial?' ('+Math.round(st.partial/1048576)+' MB so far)':'')}`)}catch(e){out.push('Native engine error: '+(e.message||e))}}else if(isNative())out.push('Native engine: not available in this build');
   out.push('WebGPU object: '+(navigator.gpu?'yes':'NO'));show();
   if(navigator.gpu){try{const a=await navigator.gpu.requestAdapter();if(a){const i=a.info||{};out.push(`GPU adapter: yes (${i.vendor||'?'} ${i.architecture||''}), f16: ${a.features.has('shader-f16')}, max buffer ${Math.round((a.limits.maxBufferSize||0)/1048576)} MB`)}else out.push('GPU adapter: NONE')}catch(e){out.push('GPU adapter error: '+e.message)}}
   try{const e=await navigator.storage.estimate();out.push(`Storage: ${Math.round(e.usage/1048576)} MB used, quota ${Math.round(e.quota/1048576)} MB`)}catch(e){out.push('Storage estimate unavailable')}
@@ -1220,6 +1258,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)store.set('
 (async()=>{
   await store.open();
   const saved=await store.get('state');if(saved){S=merge(fresh(),saved);if(!saved.setup)S.setup.done=true}
+  if(NativeLLM.ok){if(!NATIVE.some(m=>m.id===S.settings.model))S.settings.model=NATIVE[0].id}else if(!MODELS.some(m=>m[0]===S.settings.model))S.settings.model=MODELS[0][0];
   tick();applyLook();header();if(S.setup.done)seed();else Wiz.open();renderMessages();status();showNotice();
   list.scrollTop=list.scrollHeight;
   setInterval(()=>{status();proactive()},60000);

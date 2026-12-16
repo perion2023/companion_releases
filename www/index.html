@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Companion</title>
+<meta name="claude:search" content="A texting-style chat app with an AI character that runs on the phone. You edit who she is and how she sees you, and her mood, feelings and personality shift as you talk. She keeps facts and conversation summaries as memory. Works offline once installed. Similar to a companion chatbot or messaging app.">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="config.js"></script>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  /* layout: one full-height column, header / message list / composer; settings open as a full-screen sheet */
+  --bg:#eef1f4;--panel:#ffffff;--ink:#15202b;--muted:#6a7785;--line:#dde3e9;
+  --them:#ffffff;--them-ink:#15202b;--me:#2f6f5e;--me-ink:#ffffff;--accent:#2f6f5e;--danger:#b3382c;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1418;--panel:#161e24;--ink:#e6edf2;--muted:#8a98a5;--line:#26313a;
+  --them:#1f2a32;--them-ink:#e6edf2;--me:#3f8f7a;--me-ink:#06130f;--accent:#5fc0a5;--danger:#e0665a;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e1418;--panel:#161e24;--ink:#e6edf2;--muted:#8a98a5;--line:#26313a;
+  --them:#1f2a32;--them-ink:#e6edf2;--me:#3f8f7a;--me-ink:#06130f;--accent:#5fc0a5;--danger:#e0665a;color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--font);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+#app{height:100%;display:flex;flex-direction:column;max-width:720px;margin:0 auto;background:var(--bg);position:relative}
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:650;color:#fff;flex:none}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{color:var(--muted);font-size:.8rem}
+.ib{border:0;background:transparent;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.ib:hover{background:var(--bg)}
+.notice{display:flex;gap:10px;align-items:center;margin:8px 12px 0;padding:9px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+.notice span{flex:1}
+.notice button{border:0;background:transparent;color:var(--accent);font-weight:600;padding:4px 6px}
+#list{flex:1;overflow-y:auto;padding:12px 12px 4px;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain}
+.sep{align-self:center;color:var(--muted);font-size:.75rem;margin:10px 0 4px}
+.row{display:flex}.row.user{justify-content:flex-end}
+.row.grp{margin-top:0}.row:not(.grp){margin-top:6px}
+.bub{max-width:78%;padding:8px 12px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--them);color:var(--them-ink);border:1px solid var(--line)}
+.row.user .bub{background:var(--me);color:var(--me-ink);border-color:transparent}
+.note{align-self:center;color:var(--muted);font-size:.78rem;text-align:center;margin:8px 20px;max-width:90%}
+.typing .bub{display:flex;gap:4px;padding:12px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1.1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+#bar{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+#msg{flex:1;resize:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:9px 14px;font:inherit;max-height:120px;min-height:40px}
+#send{border:0;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--me-ink);display:grid;place-items:center;flex:none}
+#send:disabled{opacity:.4}
+</style>
+<header>
+  <div class="av" id="av"></div>
+  <div class="who"><b id="nm"></b><small id="st">online</small></div>
+  <button class="ib" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
+</header>
+<div id="notice"></div>
+<div id="list" role="log" aria-live="polite"></div>
+<form id="bar" autocomplete="off">
+  <textarea id="msg" rows="1" placeholder="Message" aria-label="Message"></textarea>
+  <button id="send" type="submit" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12 2-12 2z"/></svg></button>
+</form>
+
+<div id="sheet" hidden>
+<style>
+#sheet{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
+#sheet[hidden]{display:none}
+.sh-top{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 0;background:var(--panel)}
+.sh-top h2{flex:1;margin:0 0 0 8px;font-size:1.05rem}
+.tabs{display:flex;gap:2px;overflow-x:auto;background:var(--panel);border-bottom:1px solid var(--line);padding:0 8px;scrollbar-width:none}
+.tabs button{border:0;background:transparent;padding:12px 12px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--accent);border-color:var(--accent);font-weight:600}
+#pane{flex:1;overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+#pane label.f{display:flex;flex-direction:column;gap:5px;font-size:.82rem;color:var(--muted)}
+#pane input[type=text],#pane textarea,#pane select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+#pane textarea{min-height:84px;resize:vertical}
+#pane h3{margin:6px 0 0;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hint{font-size:.82rem;color:var(--muted);margin:0}
+.sl{display:grid;grid-template-columns:96px 1fr 30px;align-items:center;gap:10px;font-size:.9rem}
+.sl input{width:100%;accent-color:var(--accent)}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem}
+.card .m{display:block;color:var(--muted);font-size:.76rem;margin-top:3px}
+.li{display:flex;gap:8px;align-items:flex-start}.li>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px}
+.btn.p{background:var(--accent);color:var(--me-ink);border-color:transparent;font-weight:600}
+.btn.d{color:var(--danger)}
+.x{border:0;background:transparent;color:var(--muted);padding:2px 6px}
+.rowb{display:flex;gap:8px;flex-wrap:wrap}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.chk{display:flex;gap:10px;align-items:center;font-size:.95rem}
+</style>
+  <div class="sh-top"><h2 id="sht">Settings</h2><button class="ib" id="shx" aria-label="Close settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="pane"></div>
+</div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const MOODS=['happy','affectionate','stressed','annoyed','bored'];
+const FEELS=['trust','closeness','attraction','respect','resentment'];
+const TRAITS=['humor','bluntness','openness','warmth','energy'];
+const WEBLLM='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
+const MODELS=[
+  ['Llama-3.2-1B-Instruct-q4f16_1-MLC','Llama 3.2 1B · fastest, ~0.9 GB'],
+  ['Qwen2.5-1.5B-Instruct-q4f16_1-MLC','Qwen 2.5 1.5B · small, ~1.1 GB'],
+  ['gemma-2-2b-it-q4f16_1-MLC','Gemma 2 2B · balanced, ~1.9 GB'],
+  ['Llama-3.2-3B-Instruct-q4f16_1-MLC','Llama 3.2 3B · best quality, ~2.3 GB']
+];
+const ago=ms=>{const m=Math.round(ms/6e4);if(m<1)return'just now';if(m<60)return m+' min';const h=Math.round(m/60);if(h<48)return h+' h';return Math.round(h/24)+' days'};
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const dayLabel=t=>{const d=new Date(t),n=new Date(),y=new Date(n-864e5);const s=x=>x.toDateString();return s(d)===s(n)?'Today':s(d)===s(y)?'Yesterday':d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})};
+
+/* ---------- storage (IndexedDB, falls back to memory) ---------- */
+const store={db:null,mem:{},
+  async open(){try{this.db=await new Promise((ok,no)=>{const r=indexedDB.open('companion',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(e){this.db=null}},
+  async get(k){if(!this.db)return this.mem[k];return new Promise(ok=>{try{const r=this.db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(undefined)}catch(e){ok(undefined)}})},
+  async set(k,v){if(!this.db){this.mem[k]=JSON.parse(JSON.stringify(v));return}return new Promise(ok=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(JSON.parse(JSON.stringify(v)),k);t.oncomplete=()=>ok();t.onerror=()=>ok()}catch(e){ok()}})}
+};
+
+/* ---------- state ---------- */
+const BASE_MOOD={happy:55,affectionate:40,stressed:25,annoyed:10,bored:25};
+const BASE_TRAITS={humor:60,bluntness:40,openness:55,warmth:65,energy:55};
+const fresh=()=>({v:1,
+  persona:{name:'Mia',gender:'Female',age:'24',relation:'A new friend who is slowly getting close to you',
+    personality:'Curious, a little sarcastic, loyal once she trusts you. Overthinks things. Loves music and late-night talks.',
+    style:'Texts in short casual messages, mostly lowercase, an occasional emoji. Sometimes sends two or three messages in a row. Teases people she likes.',
+    herStats:'Job: barista and part-time illustrator\nLives: small apartment with a cat named Pickle',
+    userName:'',userNick:'',userAbout:'',userStats:''},
+  mood:{...BASE_MOOD},base:{...BASE_MOOD},
+  feelings:{trust:45,closeness:35,attraction:25,respect:55,resentment:0},
+  traits:{...BASE_TRAITS},anchors:{...BASE_TRAITS},
+  thought:'',thoughts:[],log:[],
+  messages:[],sumUpTo:0,summaries:[],facts:[],
+  settings:{engine:'demo',model:MODELS[3][0],proactive:true,delays:true,noticeOff:false,updateRepo:'',lastCheck:0},
+  lastTick:Date.now()});
+let S=fresh();
+const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')merge(a[k],b[k]);else a[k]=b[k]}return a};
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>store.set('state',S),250)};
+const getP=(o,p)=>p.split('.').reduce((x,k)=>x?.[k],o);
+const lastUserTime=()=>{for(let i=S.messages.length-1;i>=0;i--)if(S.messages[i].role==='user')return S.messages[i].time;return Date.now()};
+const lastTime=()=>S.messages.length?S.messages[S.messages.length-1].time:Date.now();
+
+/* time passes: moods settle, traits relax toward their anchor, hurt fades, closeness cools after long silence */
+function tick(){
+  const now=Date.now(),dt=(now-S.lastTick)/36e5;S.lastTick=now;if(dt<=0.002)return;
+  const f=h=>1-Math.pow(.5,dt/h);
+  MOODS.forEach(k=>S.mood[k]+=(S.base[k]-S.mood[k])*f(6));
+  TRAITS.forEach(k=>S.traits[k]+=(S.anchors[k]-S.traits[k])*f(24*14));
+  S.feelings.resentment*=Math.pow(.5,dt/72);
+  if((now-lastUserTime())/36e5>48)S.feelings.closeness=Math.max(0,S.feelings.closeness-dt/24*.6);
+  save();
+}
+
+/* ---------- memory ---------- */
+const STOP=new Set('the and for are but not you your was were with this that have has had from they them what when who how why can will just like about into out get got its it\'s i\'m dont don\'t did does been being than then too very really also some more most much any'.split(' '));
+const toks=s=>(String(s).toLowerCase().match(/[a-z0-9']{3,}/g)||[]).filter(w=>!STOP.has(w));
+const jac=(a,b)=>{const A=new Set(toks(a)),B=new Set(toks(b));if(!A.size||!B.size)return 0;let i=0;A.forEach(x=>B.has(x)&&i++);return i/(A.size+B.size-i)};
+function addFact(text){
+  text=String(text||'').trim().replace(/\s+/g,' ').slice(0,140);if(text.length<4)return false;
+  const dup=S.facts.find(f=>jac(f.text,text)>.6);
+  if(dup){dup.weight++;dup.time=Date.now();return false}
+  S.facts.push({id:uid(),text,time:Date.now(),weight:1});
+  if(S.facts.length>200){S.facts.sort((a,b)=>a.weight-b.weight||a.time-b.time);S.facts.shift()}
+  return true;
+}
+function relevantFacts(q){
+  const qs=new Set(toks(q)),now=Date.now();
+  return S.facts.map(f=>{let o=0;toks(f.text).forEach(w=>qs.has(w)&&o++);
+    const rec=Math.exp(-(now-f.time)/(864e5*30));return{f,s:o*2+rec+Math.min(f.weight,5)*.3}})
+    .sort((a,b)=>b.s-a.s).slice(0,8).map(x=>x.f);
+}
+
+/* ---------- prompts ---------- */
+const lvl=v=>Math.round(v);
+function behavior(){
+  const m=S.mood,f=S.feelings,t=S.traits,o=[];
+  if(m.annoyed>60)o.push("You're irritated right now: replies get short and cool, maybe sarcastic.");else if(m.annoyed>35)o.push("You're a little annoyed and it leaks into your tone.");
+  if(m.stressed>65)o.push("You're stressed and a bit distracted.");
+  if(m.happy>70)o.push("You're in a great mood: upbeat and playful.");else if(m.happy<30)o.push("You're feeling low: quieter and flatter than usual.");
+  if(m.affectionate>65)o.push("You're feeling affectionate toward them.");
+  if(m.bored>65)o.push("You're bored and want something more interesting to talk about.");
+  if(f.resentment>40)o.push("You're still hurt about something they did, and it can come up.");
+  if(f.closeness<25)o.push("You don't feel close to them yet. Keep some distance and don't overshare.");else if(f.closeness>70)o.push("You feel very close to them and text like it.");
+  if(f.trust<30)o.push("You don't fully trust them.");
+  if(f.attraction>65&&f.closeness>50)o.push("There's a flirty edge when the moment fits.");
+  if(t.humor>70)o.push("You joke a lot.");if(t.bluntness>70)o.push("You are blunt and say things straight.");
+  if(t.warmth<30)o.push("You're reserved and not gushy.");if(t.energy<30)o.push("You're a low-energy texter.");
+  return o.join(' ')||'You feel fairly even right now.';
+}
+const you=()=>S.persona.userNick||S.persona.userName||'them';
+function sysPrompt(query){
+  const p=S.persona,now=new Date(),gap=Date.now()-(S.messages.length?lastTime():Date.now());
+  const facts=relevantFacts(query).map(f=>'- '+f.text).join('\n')||'(nothing yet)';
+  const sums=S.summaries.slice(-5).map(s=>'- '+s.text).join('\n')||'(none yet)';
+  return `You are ${p.name}, ${p.age?p.age+' years old, ':''}${p.gender||'a person'}, texting with ${p.userName||'someone'}. You are a real person living a real life. You are not an AI or assistant and never say or hint that you are. Stay in character.
+Personality: ${p.personality}
+How you text: ${p.style}
+Your relationship with them: ${p.relation}. You call them "${you()}".
+About ${you()}: ${p.userAbout||'you are still getting to know them'}
+${p.userStats?'Their details:\n'+p.userStats+'\n':''}${p.herStats?'Your details:\n'+p.herStats+'\n':''}
+Your inner state right now (private, never state the numbers):
+mood: ${MOODS.map(k=>k+' '+lvl(S.mood[k])).join(', ')}
+feelings about them: ${FEELS.map(k=>k+' '+lvl(S.feelings[k])).join(', ')}
+traits: ${TRAITS.map(k=>k+' '+lvl(S.traits[k])).join(', ')}
+${behavior()}
+${S.thought?'Your private thought after the last exchange: '+S.thought:''}
+
+Things you remember about ${you()}:
+${facts}
+
+Earlier conversations:
+${sums}
+
+It is ${now.toLocaleDateString([],{weekday:'long'})} ${hm(now)}. ${gap>6e4?'Your last message in this chat was '+ago(gap)+' ago.':''}
+Rules: write like real text messages. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
+}
+function buildMessages(kind,query){
+  const turns=[];
+  for(const m of S.messages.slice(S.sumUpTo).slice(-18)){const r=m.role==='user'?'user':'assistant';
+    if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+m.text;else turns.push({role:r,content:m.text})}
+  let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>3200&&turns.length>2)tot-=turns.shift().content.length;
+  if(turns.length&&turns[0].role==='assistant')turns.unshift({role:'user',content:'(earlier messages)'});
+  if(kind==='initiate'){const g=Date.now()-lastTime();turns.push({role:'user',content:`[It has been ${ago(g)} since you two last talked. Text ${you()} first, naturally, based on your mood and what you remember. Write only the text itself.]`})}
+  return[{role:'system',content:sysPrompt(query)},...turns];
+}
+const transcript=(arr)=>arr.map(m=>(m.role==='user'?(S.persona.userName||'Them'):S.persona.name)+': '+m.text).join('\n');
+function updateMessages(){
+  const recent=transcript(S.messages.slice(-10));
+  const z=o=>JSON.stringify(Object.fromEntries(Object.keys(o).map(k=>[k,0])));
+  return[{role:'system',content:`You are the hidden emotion engine for a fictional person named ${S.persona.name}. You output only JSON.`},
+  {role:'user',content:`Character: ${S.persona.name}. Personality: ${S.persona.personality}
+Current mood: ${JSON.stringify(Object.fromEntries(MOODS.map(k=>[k,lvl(S.mood[k])])))}
+Feelings about ${you()}: ${JSON.stringify(Object.fromEntries(FEELS.map(k=>[k,lvl(S.feelings[k])])))}
+Traits: ${JSON.stringify(Object.fromEntries(TRAITS.map(k=>[k,lvl(S.traits[k])])))}
+
+Conversation:
+${recent}
+
+Decide how ${S.persona.name}'s inner state changed because of this latest exchange. Output integer CHANGES (not new values). Most fields should stay 0. Mood may move up to 20, feelings up to 3, traits up to 1. Set event to "major" only for something big (a confession, a fight, betrayal, big news), otherwise "minor" or "none". "thought" is one private first-person sentence about ${you()} or this moment. "facts" lists up to 3 lasting facts ${you()} stated about themselves (empty if none). "why" is a short reason.
+Output exactly this shape:
+{"mood":${z(S.mood)},"feelings":${z(S.feelings)},"traits":${z(S.traits)},"event":"none","thought":"","facts":[],"why":""}`}];
+}
+const parseJSON=t=>{try{return JSON.parse(t)}catch(e){}const m=String(t).match(/\{[\s\S]*\}/);if(m){try{return JSON.parse(m[0])}catch(e){}}return null};
+function applyUpdate(j){
+  if(!j||typeof j!=='object')return;
+  const major=j.event==='major',mm=major?35:20,fm=major?10:3,tm=major?2:1,ch=[];
+  const num=(v,m)=>clamp(Math.round(+v||0),-m,m);
+  MOODS.forEach(k=>{const d=num(j.mood?.[k],mm);if(d){S.mood[k]=clamp(S.mood[k]+d,0,100);ch.push(`${k} ${d>0?'+':''}${d}`)}});
+  FEELS.forEach(k=>{const d=num(j.feelings?.[k],fm);if(d){S.feelings[k]=clamp(S.feelings[k]+d,0,100);ch.push(`${k} ${d>0?'+':''}${d}`)}});
+  TRAITS.forEach(k=>{const d=num(j.traits?.[k],tm);if(d){S.traits[k]=clamp(S.traits[k]+d,S.anchors[k]-25,S.anchors[k]+25);ch.push(`${k} ${d>0?'+':''}${d}`)}});
+  const th=typeof j.thought==='string'?j.thought.trim().slice(0,240):'';
+  if(th){S.thought=th;S.thoughts.unshift({t:th,time:Date.now()});S.thoughts.length=Math.min(S.thoughts.length,30)}
+  let nf=0;(Array.isArray(j.facts)?j.facts:[]).slice(0,3).forEach(f=>{if(typeof f==='string'&&addFact(f))nf++});
+  if(ch.length||nf||th){S.log.unshift({time:Date.now(),text:ch.join(', ')||'no change',why:String(j.why||'').slice(0,160),event:j.event||'none',facts:nf});S.log.length=Math.min(S.log.length,60)}
+}
+
+/* ---------- demo brain (scripted, no model) ---------- */
+const Demo={
+  reply(c){
+    const t=c.lastUser.toLowerCase(),m=S.mood,n=S.persona.userNick||S.persona.userName||'you';
+    const cold=m.annoyed>55,warm=m.happy>60&&S.feelings.closeness>45;
+    if(/\b(hate you|shut up|stupid|idiot|ugly|annoying|leave me alone)\b/.test(t))return cold?['ok.','noted.']:['wow','that was kind of harsh','…'];
+    if(/\b(love you|miss you|adore|you mean a lot)\b/.test(t))return S.feelings.trust>40?['okay that made me smile way more than it should have','stop 🥹']:['…that\'s a lot to say this fast','give me a sec to process that'];
+    if(/\b(sad|tired|stressed|anxious|bad day|lonely|rough|exhausted|upset|sick)\b/.test(t))return[pick(['hey. what happened?','aw no. talk to me','ugh i\'m sorry, what\'s going on?']),warm?'i\'m here, okay':'tell me about it'];
+    if(/\b(hi|hey|hello|yo|sup|morning|evening)\b/.test(t))return cold?['hey.']:[pick(['hey you','hi '+n,'well hello','heyyy']),pick(['how\'s your day going?','what are you up to?','how are you doing?'])];
+    if(/\?\s*$/.test(t))return[pick(['hmm good question','honestly not sure','okay so my take is','ha i was literally just thinking about that']),pick(['i\'d say it depends','what do you think though?','you first, then i\'ll answer','i lean yes'])];
+    if(/\b(thanks|thank you|appreciate)\b/.test(t))return[pick(['of course','anytime','don\'t mention it'])];
+    if(/\b(lol|haha|funny|lmao)\b/.test(t))return[pick(['😂','right??','stop i can\'t','ha'])];
+    if(m.bored>65)return['okay but tell me something interesting','i\'m so bored lol'];
+    if(cold)return[pick(['mm.','okay','sure','if you say so'])];
+    return[pick(['hm okay','oh really?','interesting','tell me more','wait go on','mhm']),pick(['and then?','what made you think of that?','how do you feel about it?','i like hearing you talk about this'])].slice(0,Math.random()<.6?2:1);
+  },
+  update(c){
+    const t=c.lastUser.toLowerCase(),o={mood:{},feelings:{},traits:{},facts:[],event:'none',thought:'',why:''};
+    const pos=/\b(love|miss|thank|thanks|great|awesome|happy|proud|cute|amazing|like you|appreciate|haha|lol|lmao)\b/.test(t);
+    const neg=/\b(hate|stupid|shut up|annoying|ugly|worthless|whatever|leave me alone|idiot|boring)\b/.test(t);
+    const sad=/\b(sad|tired|stressed|anxious|bad day|lonely|rough|exhausted|upset)\b/.test(t);
+    if(pos){o.mood.happy=9;o.mood.affectionate=6;o.mood.annoyed=-6;o.feelings.closeness=2;o.feelings.trust=1;o.thought=`${you()} is sweet to me. I like this.`;o.why='kind words'}
+    if(neg){o.mood.annoyed=14;o.mood.happy=-10;o.feelings.trust=-2;o.feelings.resentment=3;o.feelings.closeness=-1;o.event=/hate you|shut up/.test(t)?'major':'minor';o.thought='That stung. I do not know why they said that.';o.why='hostile message'}
+    if(sad){o.mood.affectionate=8;o.mood.stressed=4;o.feelings.closeness=2;o.feelings.respect=1;o.thought=`${you()} sounds down. I should check on them later.`;o.why='they seem to be struggling'}
+    if(/love you|i hate you|i\'m sorry|break up/.test(t))o.event='major';
+    if(!pos&&!neg&&!sad){o.mood.bored=c.lastUser.length<12?3:-2;o.mood.happy=1;o.why='small talk'}
+    let m;
+    if(m=t.match(/my name is ([a-z]+)/)){const nm=m[1][0].toUpperCase()+m[1].slice(1);o.facts.push('Their name is '+nm);if(!S.persona.userName){S.persona.userName=nm}}
+    if(m=c.lastUser.match(/i(?:'m| am) from ([^.,!?]{2,30})/i))o.facts.push('Is from '+m[1].trim());
+    if(m=c.lastUser.match(/\bi (?:really )?(love|like|hate|enjoy) ([^.,!?]{2,40})/i))o.facts.push(`Says they ${m[1].toLowerCase()} ${m[2].trim()}`);
+    if(m=c.lastUser.match(/\bmy (dog|cat|sister|brother|mom|dad|mother|father|girlfriend|boyfriend|partner|friend|roommate|boss)(?: is|'s)? (?:named |called )?([A-Z][a-z]+)/))o.facts.push(`Their ${m[1]} is named ${m[2]}`);
+    if(m=c.lastUser.match(/\bi work (as|at|for|in) ([^.,!?]{2,40})/i))o.facts.push(`Works ${m[1].toLowerCase()} ${m[2].trim()}`);
+    if(m=c.lastUser.match(/my birthday is ([^.,!?]{2,30})/i))o.facts.push('Birthday: '+m[1].trim());
+    return JSON.stringify(o);
+  },
+  summary(c){const u=c.chunk.filter(x=>x.role==='user').map(x=>x.text.replace(/\s+/g,' ').slice(0,60));
+    return `We talked for a while. They mentioned: ${u.slice(0,4).join(' / ')}${u.length>4?' and more':''}.`},
+  initiate(){const m=S.mood,f=S.feelings;
+    if(m.annoyed>55)return['…you there?'];
+    if(f.closeness>60)return[pick(['hey stranger','i was just thinking about you','okay i got bored and thought of you']),pick(['what are you up to?','how\'s your day been?','did you eat yet?'])];
+    return[pick(['hey','hi, random thought','heyy']),pick(['how\'s it going?','are you around?','what are you up to today?'])]}
+};
+
+/* ---------- engine ---------- */
+const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.resolve(),
+  async load(id,onp){
+    if(this.loading)return this.loading;
+    this.loading=(async()=>{
+      try{
+        if(!navigator.gpu)throw Error('This browser has no WebGPU. Use a recent Chrome on a newer Android phone.');
+        const ad=await navigator.gpu.requestAdapter();if(!ad)throw Error('No GPU adapter available.');
+        if(!ad.features.has('shader-f16'))id=id.replace('q4f16_1','q4f32_1');
+        let w;try{w=await import('./webllm.js')}catch(e){w=await import(WEBLLM)}
+        try{navigator.storage?.persist?.()}catch(e){}
+        this.llm=await w.CreateMLCEngine(id,{initProgressCallback:r=>onp&&onp(r.progress,r.text)});
+        this.mode='llm';this.modelId=id;this.err='';
+      }catch(e){this.llm=null;this.mode='demo';this.err=e.message||String(e);throw e}
+      finally{this.loading=null}
+    })();return this.loading;
+  },
+  async ready(){
+    if(this.loading){try{await this.loading}catch(e){}}
+    if(S.settings.engine==='llm'&&this.mode!=='llm')throw Error('the on-device brain is not loaded. Open Settings > Brain.');
+  },
+  complete(kind,messages,ctx){
+    const run=async()=>{
+      if(this.mode!=='llm'||S.settings.engine!=='llm'){const d=Demo[kind](ctx||{});return Array.isArray(d)?d.join('\n'):d}
+      const o={messages,temperature:kind==='update'?.3:kind==='summary'?.4:.9,top_p:.95,max_tokens:kind==='update'?300:kind==='summary'?220:170};
+      if(kind==='reply'||kind==='initiate')o.presence_penalty=.3;
+      if(kind==='update'){try{const r=await this.llm.chat.completions.create({...o,response_format:{type:'json_object'}});return r.choices[0].message.content}catch(e){}}
+      const r=await this.llm.chat.completions.create(o);return r.choices[0].message.content;
+    };
+    const p=this.q.then(run,run);this.q=p.catch(()=>{});return p;
+  }
+};
+
+/* ---------- chat flow ---------- */
+const list=$('#list'),msg=$('#msg'),sendB=$('#send');
+let replying=false,again=false,typingOn=false,initiated=false;
+const delayFor=t=>S.settings.delays?Math.min(3200,450+t.length*38):0;
+function splitReply(raw){
+  let t=String(raw||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*[^*\n]{1,60}\*/g,'').trim();
+  const nm=S.persona.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return t.split(/\n+/).map(l=>l.replace(new RegExp('^\\s*'+nm+'\\s*:\\s*','i'),'').replace(/^["“]|["”]$/g,'').trim()).filter(Boolean).slice(0,4);
+}
+function lastUserText(){let a=[];for(let i=S.messages.length-1;i>=0;i--){if(S.messages[i].role!=='user')break;a.unshift(S.messages[i].text)}return a.join('\n')||''}
+function pushMsg(role,text,extra){const m={id:uid(),role,text,time:Date.now(),...extra};S.messages.push(m);S.lastTick=Date.now();save();renderMessages();return m}
+function renderMessages(){
+  const near=list.scrollHeight-list.scrollTop-list.clientHeight<140;
+  let h='',prev=null,day='';
+  const msgs=S.messages.slice(-300);
+  if(S.messages.length>300)h+='<div class="note">Earlier messages are kept in memory but hidden here.</div>';
+  for(const m of msgs){
+    const d=dayLabel(m.time);
+    if(d!==day){h+=`<div class="sep">${esc(d)}</div>`;day=d}
+    else if(prev&&m.time-prev.time>9e5)h+=`<div class="sep">${hm(m.time)}</div>`;
+    const grp=prev&&prev.role===m.role&&m.time-prev.time<12e4;
+    h+=`<div class="row ${m.role}${grp?' grp':''}"><div class="bub">${esc(m.text)}</div></div>`;prev=m;
+  }
+  if(typingOn)h+=`<div class="row her typing"><div class="bub" aria-label="typing"><i></i><i></i><i></i></div></div>`;
+  list.innerHTML=h;
+  if(near||typingOn)list.scrollTop=list.scrollHeight;
+}
+function note(t){const d=document.createElement('div');d.className='note';d.textContent=t;list.appendChild(d);list.scrollTop=list.scrollHeight}
+function typing(on){typingOn=on;renderMessages();status()}
+function status(){
+  $('#st').textContent=typingOn?'typing…':(Date.now()-lastTime()<6e5||!S.messages.length?'online':'last seen '+ago(Date.now()-lastTime())+' ago');
+}
+function header(){
+  const n=S.persona.name||'?';$('#nm').textContent=n;const a=$('#av');a.textContent=n[0].toUpperCase();
+  let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;a.style.background=`hsl(${h} 38% 42%)`;document.title=n;
+}
+function showNotice(){
+  const el=$('#notice');
+  if(typeof Upd!=='undefined'&&Upd.latest&&Upd.latest.n>Upd.build){
+    el.innerHTML=`<div class="notice"><span>Update available: build ${Upd.latest.n}.</span><button id="n3">Update</button></div>`;
+    $('#n3').onclick=()=>openSheet('data');
+  }else if(S.settings.engine==='demo'&&!S.settings.noticeOff){
+    el.innerHTML=`<div class="notice"><span>Demo brain: scripted replies, no AI model yet.</span><button id="n1">Set up</button><button id="n2" aria-label="Dismiss">✕</button></div>`;
+    $('#n1').onclick=()=>openSheet('brain');$('#n2').onclick=()=>{S.settings.noticeOff=true;save();showNotice()};
+  }else el.innerHTML='';
+}
+async function doReply(kind){
+  try{
+    tick();
+    if(kind==='reply')await sleep(S.settings.delays?900:80);
+    typing(true);
+    await Engine.ready();
+    const lu=lastUserText();
+    const raw=await Engine.complete(kind,buildMessages(kind,lu+' '+S.messages.slice(-4).map(m=>m.text).join(' ')),{lastUser:lu});
+    const parts=splitReply(raw);if(!parts.length)throw Error('empty reply');
+    await sleep(Math.min(delayFor(parts[0]),1800));
+    for(let i=0;i<parts.length;i++){
+      if(i>0){typing(true);await sleep(delayFor(parts[i]))}
+      typingOn=false;pushMsg('her',parts[i],kind==='initiate'?{init:1}:undefined);status();
+    }
+    if(document.hidden&&'Notification'in window&&Notification.permission==='granted'){try{new Notification(S.persona.name,{body:parts[0],icon:'icon-192.png'})}catch(e){}}
+    const upd=await Engine.complete('update',updateMessages(),{lastUser:lu||'',reply:parts.join(' ')});
+    applyUpdate(parseJSON(upd));save();syncBindings();header();
+    maybeSummarize(false);
+  }catch(e){typing(false);note('Couldn\'t reply: '+(e.message||e))}
+}
+async function runLoop(kind){
+  if(replying){again=true;return}
+  replying=true;
+  try{do{again=false;await doReply(kind);kind='reply'}while(again)}finally{replying=false;typing(false)}
+}
+function send(){
+  const t=msg.value.trim();if(!t)return;
+  msg.value='';msg.style.height='';sendB.disabled=true;
+  pushMsg('user',t);runLoop('reply');
+}
+$('#bar').addEventListener('submit',e=>{e.preventDefault();send()});
+msg.addEventListener('input',()=>{sendB.disabled=!msg.value.trim();msg.style.height='auto';msg.style.height=Math.min(120,msg.scrollHeight)+'px'});
+msg.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();send()}});
+sendB.disabled=true;
+
+/* summaries: old turns collapse into a short note from her point of view */
+async function maybeSummarize(force){
+  const unsum=S.messages.length-S.sumUpTo,take=force?unsum-6:unsum-10;
+  if((!force&&unsum<30)||take<4)return false;
+  const chunk=S.messages.slice(S.sumUpTo,S.sumUpTo+take);
+  try{
+    const prompt=[{role:'system',content:`You write memory notes for ${S.persona.name}, a person who texts with ${you()}.`},
+      {role:'user',content:`Summarize this conversation in 3 to 4 sentences from ${S.persona.name}'s point of view. Include what happened emotionally, what ${you()} shared, and anything unresolved. Plain text only.\n\n${transcript(chunk)}`}];
+    let t=String(await Engine.complete('summary',prompt,{chunk})).trim().replace(/\s+/g,' ');
+    if(!t)return false;
+    S.summaries.push({id:uid(),text:t.slice(0,600),time:Date.now(),from:chunk[0].time,to:chunk[chunk.length-1].time,count:take});
+    S.sumUpTo+=take;
+    if(S.summaries.length>10){const old=S.summaries.splice(0,4);S.summaries.unshift({id:uid(),text:old.map(s=>s.text).join(' ').slice(0,700),time:old[3].time,from:old[0].from,to:old[3].to,count:old.reduce((a,s)=>a+s.count,0)})}
+    save();if(!$('#sheet').hidden)renderPane();return true;
+  }catch(e){return false}
+}
+/* she may text first, only while the app is open */
+async function proactive(){
+  if(!S.settings.proactive||replying||!S.messages.length||document.hidden)return;
+  const idle=Date.now()-lastTime();
+  if(idle>20*6e4&&S.messages.length-S.sumUpTo>=8)maybeSummarize(true);
+  const last=S.messages[S.messages.length-1];
+  if(last.init||idle<40*6e4)return;
+  tick();
+  const p=.05+S.feelings.closeness/400+(S.mood.bored>60?.05:0)-(S.mood.annoyed>55?.04:0);
+  if(Math.random()<p)runLoop('initiate');
+}
+
+/* ---------- settings sheet ---------- */
+const TABS=[['her','Her'],['you','You'],['inner','Inner'],['memory','Memory'],['brain','Brain'],['data','Data']];
+let tab='her',resetArm=false,prog={p:0,t:''},installEv=null;
+const tx=(path,label,ph)=>`<label class="f">${label}<input type="text" data-bind="${path}" value="${esc(getP(S,path)||'')}" placeholder="${esc(ph||'')}"></label>`;
+const ta=(path,label,ph)=>`<label class="f">${label}<textarea data-bind="${path}" placeholder="${esc(ph||'')}">${esc(getP(S,path)||'')}</textarea></label>`;
+const sl=(path,label)=>`<label class="sl"><span>${label}</span><input type="range" min="0" max="100" data-bind="${path}" value="${Math.round(getP(S,path))}"><output>${Math.round(getP(S,path))}</output></label>`;
+function pane(){
+  const P=S.persona;
+  if(tab==='her')return `<p class="hint">Who she is. Changes apply to her very next message.</p>
+    ${tx('persona.name','Name')}${tx('persona.gender','Gender','Female, male, nonbinary, anything')}${tx('persona.age','Age')}
+    ${tx('persona.relation','Her relationship to you','Best friend, crush, ex, roommate, long-distance partner')}
+    ${ta('persona.personality','Personality')}${ta('persona.style','How she texts')}${ta('persona.herStats','Her stats and details','One per line, like Job: nurse')}`;
+  if(tab==='you')return `<p class="hint">How she sees you. She only knows what you put here, plus what she learns in chat.</p>
+    ${tx('persona.userName','Your name')}${tx('persona.userNick','What she calls you','Nickname')}
+    ${ta('persona.userAbout','About you','Personality, what she thinks of you, anything you want her to believe')}
+    ${ta('persona.userStats','Your stats','One per line, like Age: 29 or Job: drone pilot')}`;
+  if(tab==='inner')return `<p class="hint">Her live state. The model updates it after every exchange, and you can edit it by hand.</p>
+    <h3>Mood (shifts fast, settles over hours)</h3>${MOODS.map(k=>sl('mood.'+k,k)).join('')}
+    <h3>Feelings about you (move slowly)</h3>${FEELS.map(k=>sl('feelings.'+k,k)).join('')}
+    <h3>Traits (drift very slowly)</h3>${TRAITS.map(k=>sl('traits.'+k,k)).join('')}
+    <h3>Last private thought</h3><div class="card" id="thought">${esc(S.thought||'Nothing yet.')}</div>
+    <h3>What changed and why</h3>${S.log.slice(0,12).map(l=>`<div class="card">${esc(l.text)}${l.why?` <span class="m">${esc(l.why)}</span>`:''}<span class="m">${hm(l.time)}${l.event&&l.event!=='none'?' · '+esc(l.event):''}${l.facts?' · +'+l.facts+' memory':''}</span></div>`).join('')||'<p class="hint">No changes yet. Send a message.</p>'}
+    <div class="rowb"><button class="btn" data-act="resetstate">Reset mood, feelings and traits</button></div>`;
+  if(tab==='memory')return `<p class="hint">Facts she keeps about you, and short notes from older chats. She picks the facts that fit what you are talking about.</p>
+    <h3>Facts (${S.facts.length})</h3>
+    <div class="rowb"><input type="text" id="nf" placeholder="Add a fact, like Hates cilantro" style="flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px"><button class="btn p" data-act="addfact">Add</button></div>
+    ${S.facts.slice().sort((a,b)=>b.time-a.time).map(f=>`<div class="card li"><div>${esc(f.text)}<span class="m">${ago(Date.now()-f.time)}${Date.now()-f.time>6e4?' ago':''}${f.weight>1?' · seen '+f.weight+'x':''}</span></div><button class="x" data-act="delfact" data-id="${f.id}" aria-label="Delete fact">✕</button></div>`).join('')||'<p class="hint">Nothing yet. She learns facts as you talk.</p>'}
+    <h3>Conversation summaries (${S.summaries.length})</h3>
+    ${S.summaries.slice().reverse().map(s=>`<div class="card li"><div>${esc(s.text)}<span class="m">${new Date(s.from).toLocaleDateString()} · ${s.count} messages</span></div><button class="x" data-act="delsum" data-id="${s.id}" aria-label="Delete summary">✕</button></div>`).join('')||'<p class="hint">None yet. Chats are summarized after about 30 messages, or after 20 minutes of quiet.</p>'}
+    <div class="rowb"><button class="btn" data-act="sumnow">Summarize now</button></div><p class="hint" id="sumstat"></p>`;
+  if(tab==='brain'){
+    const gpu=!!navigator.gpu,loaded=Engine.mode==='llm';
+    return `<p class="hint">Demo brain gives scripted replies so you can test the app. The on-device model gives real conversation and runs fully on your phone once downloaded.</p>
+    <label class="chk"><input type="radio" name="eng" value="demo" ${S.settings.engine==='demo'?'checked':''}> Demo brain</label>
+    <label class="chk"><input type="radio" name="eng" value="llm" ${S.settings.engine==='llm'?'checked':''}> On-device model</label>
+    <label class="f">Model<select data-bind="settings.model">${MODELS.map(m=>`<option value="${m[0]}" ${S.settings.model===m[0]?'selected':''}>${esc(m[1])}</option>`).join('')}</select></label>
+    <div class="rowb"><button class="btn p" data-act="loadmodel" ${Engine.loading?'disabled':''}>${loaded?'Reload model':'Download and load'}</button></div>
+    <div class="bar"><i id="pbar" style="width:${Math.round(prog.p*100)}%"></i></div>
+    <p class="hint" id="ptxt">${esc(Engine.err?'Error: '+Engine.err:loaded?'Loaded: '+Engine.modelId:prog.t||(gpu?'WebGPU is available. The first download needs Wi-Fi.':'WebGPU is not available in this browser.'))}</p>
+    <h3>Behavior</h3>
+    <label class="chk"><input type="checkbox" data-bind="settings.delays" ${S.settings.delays?'checked':''}> Typing delays and typing dots</label>
+    <label class="chk"><input type="checkbox" data-bind="settings.proactive" ${S.settings.proactive?'checked':''}> She can text first while the app is open</label>
+    ${'Notification'in window?`<div class="rowb"><button class="btn" data-act="notify">${Notification.permission==='granted'?'Notifications on':'Allow notifications'}</button></div>`:''}
+    ${installEv?'<div class="rowb"><button class="btn p" data-act="install">Install app</button></div>':''}`;
+  }
+  return `${updHTML()}<p class="hint">Everything is stored on this device. Export a copy now and then.</p>
+    <div class="rowb"><button class="btn" data-act="export">Export file</button><button class="btn" data-act="copyjson">Copy JSON</button><label class="btn">Import<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
+    <p class="hint" id="dstat"></p>
+    <h3>Danger zone</h3>
+    <div class="rowb"><button class="btn d" data-act="wipe">${resetArm?'Tap again to erase everything':'Erase everything'}</button></div>`;
+}
+function renderPane(){
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${l}</button>`).join('');
+  $('#pane').innerHTML=pane();
+}
+function syncBindings(){
+  if($('#sheet').hidden)return;
+  if(tab==='inner'){const a=document.activeElement;if(!(a&&a.type==='range')){renderPane()}}
+  else if(tab==='memory'&&!(document.activeElement&&document.activeElement.id==='nf'))renderPane();
+}
+function openSheet(t){tab=t||tab;resetArm=false;$('#sheet').hidden=false;renderPane();$('#shx').focus()}
+function closeSheet(){$('#sheet').hidden=true;header();showNotice();save()}
+$('#gear').onclick=()=>openSheet();$('#shx').onclick=closeSheet;
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;resetArm=false;renderPane()}});
+document.addEventListener('input',e=>{
+  const b=e.target.dataset&&e.target.dataset.bind;if(!b)return;
+  const v=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value;
+  const a=b.split('.'),l=a.pop();getP(S,a.join('.'))[l]=v;
+  if(e.target.type==='range')e.target.nextElementSibling.textContent=v;
+  save();if(b==='persona.name')header();
+});
+document.addEventListener('change',e=>{
+  if(e.target.name==='eng'){S.settings.engine=e.target.value;save();if(e.target.value==='llm'&&Engine.mode!=='llm'&&!Engine.loading)loadBrain();renderPane();showNotice()}
+  if(e.target.id==='imp'&&e.target.files[0]){
+    const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!o.persona||!Array.isArray(o.messages))throw Error('not a Companion backup');S=merge(fresh(),o);save();header();renderMessages();renderPane();$('#dstat').textContent='Imported.'}catch(err){$('#dstat').textContent='Import failed: '+err.message}};r.readAsText(e.target.files[0]);
+  }
+});
+$('#pane').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='addfact'){const i=$('#nf');if(i.value.trim()){addFact(i.value);save();renderPane()}}
+  if(a==='delfact'){S.facts=S.facts.filter(f=>f.id!==b.dataset.id);save();renderPane()}
+  if(a==='delsum'){S.summaries=S.summaries.filter(f=>f.id!==b.dataset.id);save();renderPane()}
+  if(a==='sumnow'){b.disabled=true;const ok=await maybeSummarize(true);renderPane();$('#sumstat').textContent=ok?'Summarized.':'Not enough new messages to summarize yet.'}
+  if(a==='resetstate'){const f=fresh();S.mood={...S.base};S.feelings=f.feelings;S.traits={...S.anchors};S.thought='';save();renderPane()}
+  if(a==='loadmodel'){S.settings.engine='llm';save();loadBrain()}
+  if(a==='chkupd'){b.disabled=true;await Upd.check(false);renderPane()}
+  if(a==='doupd'){Upd.install()}
+  if(a==='notify'){try{await Notification.requestPermission()}catch(e){}renderPane()}
+  if(a==='install'&&installEv){installEv.prompt();installEv=null;renderPane()}
+  if(a==='export'||a==='copyjson'){
+    const j=JSON.stringify(S,null,1);
+    if(a==='copyjson'){try{await navigator.clipboard.writeText(j);$('#dstat').textContent='Copied.'}catch(e){$('#dstat').textContent='Copy was blocked here. Use Export file.'}}
+    else{const u=URL.createObjectURL(new Blob([j],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='companion-backup.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#dstat').textContent='If nothing downloaded, use Copy JSON.'}
+  }
+  if(a==='wipe'){if(!resetArm){resetArm=true;renderPane();setTimeout(()=>{resetArm=false},4000);return}
+    S=fresh();await store.set('state',S);header();renderMessages();seed();closeSheet()}
+});
+async function loadBrain(){
+  prog={p:0,t:'Starting…'};if(!$('#sheet').hidden&&tab==='brain')renderPane();
+  const upd=(p,t)=>{prog={p,t};const b=$('#pbar'),x=$('#ptxt');if(b)b.style.width=Math.round(p*100)+'%';if(x)x.textContent=t};
+  try{await Engine.load(S.settings.model,upd);note('On-device brain loaded.');}
+  catch(e){note('Could not load the model: '+e.message+' Using the demo brain.');S.settings.engine='demo';save()}
+  if(!$('#sheet').hidden&&tab==='brain')renderPane();showNotice();
+}
+
+/* ---------- in-app updates (Android app only): checks GitHub Releases, installs the new APK ---------- */
+const isNative=()=>!!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform());
+const Upd={build:0,version:'',latest:null,msg:'',
+  async init(){try{const i=await Capacitor.Plugins.App.getInfo();this.build=parseInt(i.build)||0;this.version=i.version||''}catch(e){}},
+  repo(){return window.COMPANION_REPO||(S.settings.updateRepo||'').trim()},
+  ui(p){const x=$('#ustat'),b=$('#ubar');if(x)x.textContent=this.msg;if(b&&p!=null)b.style.width=Math.round(p*100)+'%'},
+  async check(){
+    const repo=this.repo();
+    if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){this.msg='Enter your GitHub repo as owner/name.';return false}
+    try{
+      const r=await fetch(`https://api.github.com/repos/${repo}/releases/latest`,{headers:{Accept:'application/vnd.github+json'}});
+      if(r.status===404)throw Error('no releases found yet in '+repo);
+      if(!r.ok)throw Error('GitHub answered '+r.status);
+      const j=await r.json(),n=parseInt(String(j.tag_name).replace(/\D/g,''))||0,a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
+      S.settings.lastCheck=Date.now();save();
+      if(a&&n>this.build){this.latest={n,url:a.browser_download_url,size:a.size};this.msg=`Build ${n} is available (${Math.round(a.size/1048576)} MB).`+(j.body?' '+String(j.body).slice(0,160):'');return true}
+      this.latest=null;this.msg='You are on the latest build.';return false;
+    }catch(e){this.msg='Update check failed: '+e.message;return false}
+  },
+  async install(){
+    const L=this.latest;if(!L)return;const P=Capacitor.Plugins.ApkUpdater;
+    try{
+      const c=await P.canInstall();
+      if(!c.allowed){this.msg='Android needs your OK first. Allow installs from Companion on the screen that opens, come back, and tap Install again.';this.ui();await P.openInstallSettings();return}
+      this.msg='Downloading…';this.ui(0);
+      const h=await P.addListener('progress',e=>{if(e.total>0){this.msg=`Downloading… ${Math.round(e.received/e.total*100)}%`;this.ui(e.received/e.total)}});
+      try{await P.download({url:L.url})}finally{h.remove()}
+      this.msg='Downloaded. Android will ask you to confirm the install.';this.ui(1);
+      await P.install();
+    }catch(e){this.msg='Update failed: '+(e.message||e);this.ui()}
+  }
+};
+function updHTML(){
+  if(!isNative())return '';
+  const L=Upd.latest;
+  return `<h3>App updates</h3>
+    <p class="hint">Installed: build ${Upd.build||'?'}${Upd.version?' ('+esc(Upd.version)+')':''}</p>
+    ${window.COMPANION_REPO?'':tx('settings.updateRepo','GitHub repo that publishes your builds','owner/name')}
+    <div class="rowb"><button class="btn" data-act="chkupd">Check for updates</button>${L&&L.n>Upd.build?`<button class="btn p" data-act="doupd">Install build ${L.n}</button>`:''}</div>
+    <div class="bar"><i id="ubar" style="width:0"></i></div><p class="hint" id="ustat">${esc(Upd.msg)}</p><h3>Backup</h3>`;
+}
+
+/* ---------- boot ---------- */
+function seed(){
+  if(S.messages.length)return;
+  S.messages.push({id:uid(),role:'her',text:`hey 🙂 so you finally texted me`,time:Date.now()});S.lastTick=Date.now();save();renderMessages();
+}
+window.addEventListener('pagehide',()=>{store.set('state',S)});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)store.set('state',S);if(!document.hidden){tick();status();setTimeout(proactive,1500)}});
+(async()=>{
+  await store.open();
+  const saved=await store.get('state');if(saved)S=merge(fresh(),saved);
+  tick();header();seed();renderMessages();status();showNotice();
+  list.scrollTop=list.scrollHeight;
+  setInterval(()=>{status();proactive()},60000);
+  if(isNative()){
+    await Upd.init();
+    try{Capacitor.Plugins.App.addListener('backButton',()=>{if(!$('#sheet').hidden)closeSheet();else Capacitor.Plugins.App.minimizeApp()})}catch(e){}
+    if(Upd.repo()&&Date.now()-(S.settings.lastCheck||0)>864e5)Upd.check().then(f=>{if(f)showNotice()});
+  }
+  if(S.settings.engine==='llm')loadBrain();
+  if('serviceWorker'in navigator&&!isNative()){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+})();
+})();
+</script>
+</body>
+</html>

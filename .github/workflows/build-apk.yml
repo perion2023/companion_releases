@@ -1,0 +1,53 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Bundle the AI runtime and this repo's name into the app
+        run: |
+          cp node_modules/@mlc-ai/web-llm/lib/index.js www/webllm.js
+          echo "window.COMPANION_REPO='${{ github.repository }}';" > www/config.js
+
+      - name: Sync web files into the Android project
+        run: npx cap sync android
+
+      - name: Build signed release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -Pvc=${{ github.run_number }} -Pvn=1.0.${{ github.run_number }}
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Companion.apk
+          gh release create "build-${{ github.run_number }}" Companion.apk \
+            --title "Companion build ${{ github.run_number }}" \
+            --notes "${{ github.event.head_commit.message || 'Manual build' }}"

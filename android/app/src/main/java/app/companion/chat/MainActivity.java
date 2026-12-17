@@ -12,5 +12,17 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(VoiceCallPlugin.class);
         registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
+        fixZoom();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        fixZoom();
+    }
+
+    /** Samsung font scaling would otherwise enlarge all text in the web view. The app has its own text size setting. */
+    private void fixZoom() {
+        try { getBridge().getWebView().getSettings().setTextZoom(100); } catch (Throwable t) { }
     }
 }

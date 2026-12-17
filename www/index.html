@@ -475,7 +475,7 @@ function behavior(){
   if(f.attraction>65&&f.closeness>50)o.push("There's a flirty edge when the moment fits.");
   if(t.humor>70)o.push("You joke a lot.");if(t.bluntness>70)o.push("You are blunt and say things straight.");
   if(t.warmth<30)o.push("You're reserved and not gushy.");if(t.energy<30)o.push("You're a low-energy texter.");
-  return o.join(' ')||'You feel fairly even right now.';
+  return (o.join(' ')||'You feel fairly even right now.')+(o.length?' Show your mood through tone only. Never announce it, explain it, or apologize for it unless they ask how you are.':'');
 }
 const you=()=>S.persona.userNick||S.persona.userName||'them';
 
@@ -964,7 +964,7 @@ const delayFor=t=>S.settings.delays?Math.min(3200,450+t.length*38):0;
 
 const OPENERS=/^\s*(that'?s|that is|what a|how) (great|awesome|wonderful|fantastic|amazing|exciting|nice|lovely|good to hear)[^.!?]*[.!]\s*/i;
 const OPEN2=/^\s*(absolutely|certainly|of course|sure thing|great question|i understand|i see|i'm glad to hear|i am glad to hear|it sounds like|oh, i see)[,!.]?\s*/i;
-const GENERIC_Q=/^\s*(how about you|what about you|and you|how are you|how're you|how's (your|it|everything|life)|what's (been )?(going on|up|new)|what are you (up to|doing)|how was your|do you want to|do you wanna|is there anything|anything else|what's on your mind|what do you think|how do you feel|what do you like|what's your favou?rite|what's your|do you have any|have you ever|how's the)[^?]*\?\s*$/i;
+const GENERIC_Q=/^\s*(how about you|what about you|and you|how are you|how're you|how's (your|it|everything|life)|what's (been )?(going on|up|new)|what are you (up to|doing)|how was your|do you want to|do you wanna|is there anything|anything else|what's on your mind|what do you think|how do you feel|what do you like|what's your favou?rite|what's your|do you have any|have you ever|how's the|how .?bout you|anything (new|exciting)|what's going on (in|with) your|how's your (day|week))[^?]*\?\s*$/i;
 function deAI(parts,kind){
   const nm=(S.persona.userName||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const out=[];
@@ -1521,6 +1521,12 @@ async function proactive(){
 let justPlanned='';
 /* ---------- looks: themes, background, bubbles ---------- */
 const THEMES={
+ discordy:{n:'Dark slate',l:{bg:'#f2f3f5',panel:'#ffffff',ink:'#060607',accent:'#5865f2',me:'#5865f2',them:'#e3e5e8'},d:{bg:'#313338',panel:'#2b2d31',ink:'#dbdee1',accent:'#5865f2',me:'#5865f2',them:'#383a40'}},
+ snappy:{n:'Bright yellow',l:{bg:'#ffffff',panel:'#ffffff',ink:'#16191c',accent:'#ffd400',me:'#f23c57',them:'#f2f3f5'},d:{bg:'#0f1012',panel:'#17181b',ink:'#f2f3f5',accent:'#ffd400',me:'#f23c57',them:'#25272b'}},
+ bluechat:{n:'Chat blue',l:{bg:'#ffffff',panel:'#f5f6f7',ink:'#050505',accent:'#0084ff',me:'#0084ff',them:'#e4e6eb'},d:{bg:'#18191a',panel:'#242526',ink:'#e4e6eb',accent:'#0a84ff',me:'#0084ff',them:'#3a3b3c'}},
+ greenchat:{n:'Soft green',l:{bg:'#efeae2',panel:'#ffffff',ink:'#111b21',accent:'#00a884',me:'#d9fdd3',them:'#ffffff'},d:{bg:'#0b141a',panel:'#202c33',ink:'#e9edef',accent:'#00a884',me:'#005c4b',them:'#202c33'}},
+ pure:{n:'Pure blue',l:{bg:'#ffffff',panel:'#f6f6f8',ink:'#000000',accent:'#0a84ff',me:'#0a84ff',them:'#e9e9eb'},d:{bg:'#000000',panel:'#111113',ink:'#ffffff',accent:'#0a84ff',me:'#0a84ff',them:'#26262a'}},
+ skyblue:{n:'Sky blue',l:{bg:'#ffffff',panel:'#f4f7fa',ink:'#0f1419',accent:'#3390ec',me:'#eeffde',them:'#ffffff'},d:{bg:'#0e1621',panel:'#17212b',ink:'#f5f5f5',accent:'#6ab3f3',me:'#2b5278',them:'#182533'}},
  ember:{n:'Ember',l:{bg:'#f6f0ea',panel:'#ffffff',ink:'#241a14',accent:'#d9642b',me:'#d9642b',them:'#ffffff'},d:{bg:'#0b0a0c',panel:'#151316',ink:'#f2ece6',accent:'#ff8a4c',me:'#c2511f',them:'#201c1f'}},
  teal:{n:'Teal',l:{bg:'#eef1f4',panel:'#ffffff',ink:'#15202b',accent:'#2f6f5e',me:'#2f6f5e',them:'#ffffff'},d:{bg:'#0e1418',panel:'#161e24',ink:'#e6edf2',accent:'#5fc0a5',me:'#3f8f7a',them:'#1f2a32'}},
  midnight:{n:'Midnight',l:{bg:'#eceefb',panel:'#ffffff',ink:'#171a33',accent:'#4a56d6',me:'#4a56d6',them:'#ffffff'},d:{bg:'#0b0d1f',panel:'#12152c',ink:'#e8eaff',accent:'#8c96ff',me:'#4f5bd9',them:'#1c2040'}},
@@ -1533,6 +1539,14 @@ const THEMES={
  terminal:{n:'Terminal',l:{bg:'#e8f0e8',panel:'#f8fff8',ink:'#0c2a10',accent:'#0a7a22',me:'#0a7a22',them:'#f8fff8'},d:{bg:'#030a04',panel:'#07120a',ink:'#9dffae',accent:'#3dff6a',me:'#0f5a1f',them:'#0a1c0e'}}
 };
 const GRADS={dusk:'linear-gradient(160deg,#3a2c6b,#c2527a)',ocean:'linear-gradient(160deg,#0f4c75,#3282b8)',mint:'linear-gradient(160deg,#134e4a,#5fc0a5)',peach:'linear-gradient(160deg,#ffb88c,#de6262)',night:'linear-gradient(160deg,#0f0c29,#302b63)',paper:'linear-gradient(#f6f1e7,#e9e1d1)',sunset:'linear-gradient(170deg,#ff9966,#ff5e62 55%,#7b2d8b)',forest:'linear-gradient(160deg,#0b3d2e,#4f8a5b)',rose:'linear-gradient(160deg,#ffd6e0,#f08aa8)',slate:'linear-gradient(160deg,#232a35,#4b5668)',sand:'linear-gradient(160deg,#f3e3c3,#d9b98a)',aurora:'linear-gradient(160deg,#0f2027,#2c7a7b 55%,#7b4bb5)'};
+const STYLES=[
+ ['remi','Remi (default)','ember',{mode:'dark',shape:'round',font:'rounded',density:'comfy',bgType:'gradient',bgGrad:'night',dim:45}],
+ ['disc','Server chat','discordy',{mode:'dark',shape:'snap',font:'system',density:'compact',bgType:'none'}],
+ ['snap','Story chat','snappy',{mode:'auto',shape:'snap',font:'system',density:'comfy',bgType:'none'}],
+ ['mess','Blue messenger','bluechat',{mode:'auto',shape:'soft',font:'system',density:'comfy',bgType:'none'}],
+ ['wapp','Green chat','greenchat',{mode:'auto',shape:'tail',font:'system',density:'comfy',bgType:'pattern',bgPattern:'dots',dim:10}],
+ ['imsg','Text messages','pure',{mode:'auto',shape:'tail',font:'system',density:'comfy',bgType:'none'}],
+ ['tele','Sky chat','skyblue',{mode:'auto',shape:'round',font:'system',density:'comfy',bgType:'none'}]];
 const WALLS=[['None','none'],['Dusk','g:dusk'],['Ocean','g:ocean'],['Mint','g:mint'],['Peach','g:peach'],['Night','g:night'],['Paper','g:paper'],['Sunset','g:sunset'],['Forest','g:forest'],['Rose','g:rose'],['Slate','g:slate'],['Sand','g:sand'],['Aurora','g:aurora'],['Dots','p:dots'],['Grid','p:grid'],['Stripes','p:stripes']];
 const PATTERNS={
  dots:'radial-gradient(color-mix(in srgb,var(--ink) 16%,transparent) 1.5px,transparent 1.6px) 0 0/18px 18px',
@@ -1553,6 +1567,7 @@ function applyLook(){
   const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content=p.panel;
   $('#app').className=['shape-'+L.shape,L.density==='compact'?'dense':'','anim-'+L.anim].join(' ');
   st.setProperty('--fs',L.fontSize+'px');st.setProperty('--chatfont',FONTS[L.font]||'inherit');
+  if(L.bsize==='small'){st.setProperty('--py','5px');st.setProperty('--px','10px');st.setProperty('--fs',Math.max(12,L.fontSize-2)+'px')}else{st.removeProperty('--py');st.removeProperty('--px')}
   const bg=$('#bg');let v='none';
   if(L.bgType==='color')v=L.bgColor;else if(L.bgType==='gradient')v=GRADS[L.bgGrad]||GRADS.dusk;else if(L.bgType==='pattern')v=PATTERNS[L.bgPattern]||PATTERNS.dots;
   else if(L.bgType==='image'&&L.bgImage)v=`url("${L.bgImage}") center/cover no-repeat`;
@@ -1789,6 +1804,9 @@ const avatarHTML=()=>`<h3>Profile picture</h3>
 function lookHTML(av){
   const L=S.look;
   return `${av?avatarHTML():''}
+  <h3>Style</h3>
+  <div class="sw">${STYLES.map(([k,n,th])=>{const T=THEMES[th];return `<button type="button" class="swb${L.style===k?' on':''}" data-act="style" data-v="${k}" style="--a:${T.l.accent};--b:${T.d.bg}"><i></i>${n}</button>`}).join('')}</div>
+  <p class="hint">One tap sets the colors, bubble shape, font and wallpaper. Change anything below after.</p>
   <h3>Theme</h3>
   <div class="sw">${Object.entries(THEMES).map(([k,t])=>`<button type="button" class="swb${L.theme===k?' on':''}" data-act="theme" data-v="${k}" style="--a:${t.l.accent};--b:${t.d.bg}"><i></i>${t.n}</button>`).join('')}</div>
   ${sel('look.mode','Light or dark',[['auto','Follow phone'],['light','Light'],['dark','Dark']])}
@@ -1796,6 +1814,7 @@ function lookHTML(av){
   <h3>Chat style</h3>
   ${sel('look.shape','Bubble shape',[['snap','Flat (default)'],['round','Round bubbles'],['soft','Extra round'],['square','Square'],['tail','Round with tail']])}
   ${sel('look.density','Spacing',[['comfy','Comfortable'],['compact','Compact']])}
+  ${sel('look.bsize','Bubble size',[['normal','Normal'],['small','Small']])}
   ${rng('look.fontSize','Text size',13,22)}
   ${sel('look.font','Font',[['system','Default'],['rounded','Rounded'],['serif','Serif'],['mono','Typewriter'],['hand','Handwritten']])}
   ${sel('look.stamps','Times',[['gaps','After long gaps'],['groups','Under each group']])}
@@ -2017,6 +2036,7 @@ function afterBind(b){
 async function extraAct(a,b){
   switch(a){
     case'theme':S.look.theme=b.dataset.v;save();applyLook();refreshUI();return true;
+    case'style':{const s=STYLES.find(x=>x[0]===b.dataset.v);if(s){Object.assign(S.look,{theme:s[2],meColor:'',themColor:'',style:s[0],dim:25},s[3])}save();applyLook();refreshUI();return true}
     case'wall':{const v=WALLS[+b.dataset.v][1];if(v==='none')S.look.bgType='none';else{S.look.bgType=v[0]==='g'?'gradient':'pattern';if(v[0]==='g')S.look.bgGrad=v.slice(2);else S.look.bgPattern=v.slice(2);if(!(S.look.dim>0))S.look.dim=25}save();applyLook();refreshUI();return true}
     case'grad':S.look.bgGrad=b.dataset.v;save();applyLook();refreshUI();return true;
     case'genavatar':{

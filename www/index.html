@@ -2047,7 +2047,7 @@ async function extraAct(a,b){
       }
       if(!testAbort)log.push('Done.');show();testRun=false;testAbort=false;b.textContent=origTxt;b.disabled=false;return true}
     case'diag':b.disabled=true;await runDiag();b.disabled=false;return true;
-    case'diag':{
+    case'diagcopy':{
       const tx=Diag.text();let ok=false;try{await navigator.clipboard.writeText(tx);ok=true}catch(e){}
       const ta=$('#diagout');if(ta){ta.hidden=false;ta.value=tx;if(!ok){ta.focus();ta.select()}}
       b.textContent=ok?'Copied. Paste it in the chat':'Select the text below and copy it';setTimeout(()=>{if(b.isConnected)b.textContent='Copy diagnostics'},4000);return true}
@@ -2103,7 +2103,7 @@ function pane(){
     return brainBlock(false)+`<h3>Behavior</h3>
     <label class="chk"><input type="checkbox" data-bind="settings.delays" ${S.settings.delays?'checked':''}> Typing delays and typing dots</label>
     <label class="chk"><input type="checkbox" data-bind="settings.gpu" ${S.settings.gpu?'checked':''}> Try the phone GPU for the model (faster, experimental; takes effect next time the model starts)</label>
-    <div class="rowb"><button class="btn" data-act="diag">Copy diagnostics</button></div><textarea id="diagout" readonly hidden style="width:100%;height:160px;font-size:.7rem"></textarea>
+    <div class="rowb"><button class="btn" data-act="diagcopy">Copy diagnostics</button></div><textarea id="diagout" readonly hidden style="width:100%;height:160px;font-size:.7rem"></textarea>
     <label class="chk"><input type="checkbox" data-bind="settings.avail" ${S.settings.avail!==false?'checked':''}> They sleep at night and are sometimes away (replies can be late)</label>
     <label class="chk"><input type="checkbox" data-bind="settings.proactive" ${S.settings.proactive?'checked':''}> They can text first while the app is open</label>
     ${'Notification'in window?`<div class="rowb"><button class="btn" data-act="notify">${Notification.permission==='granted'?'Notifications on':'Allow notifications'}</button></div>`:''}

@@ -662,8 +662,32 @@ function awareNote(){
   if(kw.length)n+=`The conversation is currently about: ${kw.slice(0,5).join(', ')}. Stay consistent with what was already said. `;
   return n;
 }
+const ARC=[
+ {n:0,name:'just met',t:'You two only just met. Be curious and a little shy, not too familiar yet.'},
+ {n:2,name:'getting comfortable',t:'You are getting comfortable with them. Tease a little and remember small things.'},
+ {n:6,name:'friends',t:'You are real friends now. Use casual teasing and inside jokes, and notice their mood.'},
+ {n:20,name:'close',t:'You are close. You are open about feelings, miss them when they are gone, and are honest with them.'},
+ {n:60,name:'inseparable',t:'You are deeply close. You know each other well, and you speak with comfort and care.'}];
+const RUDE=/\b(shut up|stfu|you suck|i hate you|so annoying|leave me alone|you.re (stupid|useless|dumb|annoying)|go away)\b/i,APOLOGY=/\b(sorry|my bad|i apologi[sz]e|didn.?t mean|forgive me)\b/i;
+function arcInfo(){const us=S.messages.filter(m=>m.role==='user'),days=new Set(us.map(m=>new Date(m.time).toDateString())).size;let st=0;ARC.forEach((a,i)=>{if(days>=a.n&&us.length>=i*8)st=i});return{days,st,n:us.length}}
+function arcInit(){if(!S.arc)S.arc={stage:arcInfo().st,tiff:0,tiffMsg:'',madeUp:0};return S.arc}
+function arcNote(){
+  if(S.settings.arc===false)return '';
+  const a=arcInit(),{st}=arcInfo(),us=S.messages.filter(m=>m.role==='user'),lu=us[us.length-1];
+  let n=ARC[st].t+' ';
+  if(lu&&lu.id!==a.tiffMsg){
+    if(st>=1&&RUDE.test(lu.text)&&!a.tiff){a.tiff=Date.now();a.tiffMsg=lu.id}
+    else if(a.tiff&&APOLOGY.test(lu.text)){a.tiff=0;a.madeUp=Date.now();a.tiffMsg=lu.id}
+  }
+  if(a.tiff&&Date.now()-a.tiff>432e5)a.tiff=0;
+  if(a.tiff)n+='They said something hurtful earlier. You are a bit hurt and a little cold. Do not snap back, but let it show. ';
+  if(a.madeUp&&Date.now()-a.madeUp<6e5)n+='You two just made up. Be warm and a little relieved. ';
+  if(st>a.stage)n+=`Your bond just moved up a level (${ARC[st].name}). Let it show naturally. `;
+  return n;
+}
+function arcCommit(){const a=arcInit();a.stage=arcInfo().st;a.madeUp=a.madeUp&&Date.now()-a.madeUp<6e5?a.madeUp:0}
 function stateNote(){
-  let n=(wakeNote?wakeNote+' ':'')+awareNote();
+  let n=(wakeNote?wakeNote+' ':'')+awareNote()+arcNote();
   const us=S.messages.filter(m=>m.role==='user'&&!m.img).slice(-4);
   if(us.length>=2){
     const cur=topicWords(us[us.length-1].text),prev=new Set(us.slice(0,-1).flatMap(m=>topicWords(m.text)));
@@ -848,6 +872,7 @@ const Diag={load:null,errs:[],
     L.push(`model load: ${Diag.load?`${Diag.load.model} ${Diag.load.ms}ms ${Diag.load.be}`:'(not this session)'}`);
     L.push(`reply speed: n=${rep.length} avg total ${avg(rep,'ms')}ms, first text ${avg(rep,'first')}ms, avg prompt ${avg(rep,'plen')} chars, ~${cps} chars/sec after first`);
     const upd=d.filter(x=>x.kind==='update');L.push(`mood update: n=${upd.length} avg ${avg(upd,'ms')}ms`);
+    {const ai=arcInfo();L.push(`relationship: ${ARC[ai.st].name}, ${ai.days} days chatting, ${ai.n} messages from you, hurt ${!!(S.arc&&S.arc.tiff)}`)}
     L.push(`last error: ${S.settings.lastError||'none'}`);L.push(`last empty-reply raw: ${S.settings.lastRaw||'none'}`);
     L.push(`settings: delays ${S.settings.delays} proactive ${S.settings.proactive} avail ${S.settings.avail!==false} realPics ${S.settings.realPics} picOffUntil ${S.settings.picOffUntil||0}`);
     L.push(`state: ${S.messages.length} msgs, ${S.facts.length} facts, ${S.summaries.length} summaries, asleep ${Avail.asleep()} away ${Avail.away()}, held replies ${S.pings.filter(p=>p.kind==='reply'&&p.status==='ready').length}`);
@@ -1096,7 +1121,7 @@ async function doReply(kind){
       }
     }
     if(holdAt){S.pings.push({id:uid(),planId:null,kind:'reply',at:holdAt,text:parts[0],texts:parts,status:'ready',nid:++S.nidSeq,forT:Date.now()});wakeNote='';save();queueSync();typingOn=false;renderMessages();status();return}
-    wakeNote='';
+    wakeNote='';arcCommit();
     if(!streamed)await sleep(Math.min(delayFor(parts[0]),1800));
     for(let i=0;i<parts.length;i++){
       if(i>0&&!Call.on){typing(true);await sleep(delayFor(parts[i]))}
@@ -2110,6 +2135,7 @@ function pane(){
     <label class="chk"><input type="checkbox" data-bind="settings.delays" ${S.settings.delays?'checked':''}> Typing delays and typing dots</label>
     <label class="chk"><input type="checkbox" data-bind="settings.gpu" ${S.settings.gpu?'checked':''}> Try the phone GPU for the model (faster, experimental; takes effect next time the model starts)</label>
     <div class="rowb"><button class="btn" data-act="diagcopy">Copy diagnostics</button></div><textarea id="diagout" readonly hidden style="width:100%;height:160px;font-size:.7rem"></textarea>
+    <label class="chk"><input type="checkbox" data-bind="settings.arc" ${S.settings.arc!==false?'checked':''}> The relationship grows over time (closer with days, can get hurt and make up)</label>
     <label class="chk"><input type="checkbox" data-bind="settings.avail" ${S.settings.avail!==false?'checked':''}> They sleep at night and are sometimes away (replies can be late)</label>
     <label class="chk"><input type="checkbox" data-bind="settings.proactive" ${S.settings.proactive?'checked':''}> They can text first while the app is open</label>
     ${'Notification'in window?`<div class="rowb"><button class="btn" data-act="notify">${Notification.permission==='granted'?'Notifications on':'Allow notifications'}</button></div>`:''}

@@ -8,6 +8,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.mediapipe.tasks.genai.llminference.LlmInference;
 import com.google.mediapipe.tasks.genai.llminference.LlmInferenceSession;
 
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Base64;
@@ -83,6 +87,12 @@ public class LocalLlmPlugin extends Plugin {
             return;
         }
         cancelDl = false;
+        final Intent svc = new Intent(getContext(), DownloadService.class);
+        boolean svcOn = false;
+        try {
+            if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(svc); else getContext().startService(svc);
+            svcOn = true;
+        } catch (Throwable ignore) { }
         File out = new File(dir(), n), part = new File(dir(), n + ".part");
         HttpURLConnection c = null;
         try {
@@ -136,6 +146,12 @@ public class LocalLlmPlugin extends Plugin {
                         p.put("received", done);
                         p.put("total", total);
                         notifyListeners("dlProgress", p);
+                        if (total > 0) {
+                            try {
+                                NotificationManager nmg = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+                                nmg.notify(DownloadService.ID, DownloadService.build(getContext(), "Downloading the AI model: " + (done * 100 / total) + "%", (int) (done * 100 / total)));
+                            } catch (Throwable ignore) { }
+                        }
                     }
                 }
             }
@@ -147,6 +163,7 @@ public class LocalLlmPlugin extends Plugin {
             call.reject("Download failed: " + t.getMessage() + " (tap again to resume)");
         } finally {
             if (c != null) c.disconnect();
+            try { getContext().stopService(svc); } catch (Throwable ignore) { }
         }
     }
 

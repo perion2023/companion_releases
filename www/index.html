@@ -170,6 +170,53 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
 .mrow b{font-size:1.02rem}
 #pane{animation:pin .22s ease-out}
 @keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.wz-top{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 60%,var(--panel)),var(--panel));border-bottom:0;padding-bottom:14px}
+#wzt{display:flex;gap:14px;align-items:center}
+#wzt .wz-ico{font-size:2rem;width:56px;height:56px;border-radius:18px;background:var(--panel);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+#wzt small{display:block;color:var(--muted)}#wzt b{display:block;font-size:1.35rem;line-height:1.15}#wzt span{color:var(--muted);font-size:.86rem}
+.dots i{height:5px;border-radius:3px;transition:background .25s}
+.wz-hero{font-size:3.4rem;text-align:center;margin-top:4px}
+.wz-lead{text-align:center;margin:0 0 4px;color:var(--muted)}
+.wz-opt{border:2px solid var(--line);background:var(--panel);border-radius:18px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:3px}
+.wz-opt.on{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.wz-opt em{font-style:normal;font-size:.7rem;background:linear-gradient(135deg,var(--accent),#7b5cff);color:#fff;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.wz-opt small{color:var(--muted)}
+.wz-more{background:var(--panel);border-radius:14px;padding:10px 14px}.wz-more summary{cursor:pointer;font-weight:600}.wz-more[open] summary{margin-bottom:10px}
+.wz-more>*:not(summary){margin-top:10px}
+.wz-foot{border-top:0;background:var(--bg)}
+#dlchip{position:absolute;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:10;border:0;border-radius:99px;padding:7px 16px;font-size:.8rem;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--accent) var(--p,0%),#444 var(--p,0%));box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:90%}
+#dlchip[hidden]{display:none}
+
+#home{padding:0;gap:0;background:var(--bg);overflow:hidden}
+.hm-top{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+.hm-word{font-weight:900;font-size:1.15rem;letter-spacing:.01em}
+.hm-me{border:0;background:transparent;padding:0}.hm-me .av{width:42px;height:42px;font-size:1.1rem}
+.hm-scroll{flex:1;overflow-y:auto;padding:0 14px 16px}
+.hm-label{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 4px 8px}
+.hm-story{width:100%;display:flex;align-items:center;gap:14px;border:0;background:var(--panel);border-radius:22px;padding:14px;text-align:left}
+.hm-story .ring{padding:3px;border-radius:50%;background:conic-gradient(from 200deg,#ffd60a,#ff3b7a,#7b5cff,#2d9cdb,#ffd60a);flex:none}
+.hm-story .ring .av{width:62px;height:62px;font-size:1.6rem;border:3px solid var(--panel)}
+.hm-story .tx,.hm-chat .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.hm-story small,.hm-chat small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-story .fire{font-weight:800;font-size:1rem;white-space:nowrap}
+.hm-chat{width:100%;display:flex;align-items:center;gap:14px;border:0;background:var(--panel);border-radius:22px;padding:12px 14px;text-align:left}
+.hm-chat .av{width:50px;height:50px}.hm-chat .meta{font-size:.72rem;color:var(--muted);text-align:right}
+.hm-chat .meta i{display:block;width:12px;height:12px;border-radius:3px;background:#2d9cdb;margin:4px 0 0 auto}
+.hm-chat .meta i.snap{background:#ff3b5c}
+.hm-mems{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.hm-mems::-webkit-scrollbar{display:none}
+.hm-mems button{flex:none;width:92px;height:122px;border:0;border-radius:16px;overflow:hidden;background:var(--panel);padding:0;position:relative}
+.hm-mems img{width:100%;height:100%;object-fit:cover}
+.hm-mems .empty{flex:1;color:var(--muted);font-size:.88rem;padding:6px 4px}
+.hm-chips{display:flex;flex-wrap:wrap;gap:8px}
+.hm-chips span{background:var(--panel);border-radius:99px;padding:6px 12px;font-size:.84rem}
+.hm-dock{display:flex;align-items:center;justify-content:space-around;padding:8px 6px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12)}
+.hm-dock button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);min-width:56px}
+.hm-dock button i{font-style:normal;font-size:.68rem;font-weight:700}
+.hm-dock .shutter{width:68px;height:68px;border-radius:50%;border:4px solid var(--ink);padding:0;display:grid;place-items:center;margin-top:-26px;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.hm-dock .shutter span{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#ffd60a,#ff3b7a)}
+.hm-dock .shutter:active span{transform:scale(.88)}
 #tabs{display:none !important}
 #shb{display:none}#shb.on{display:grid}
 </style>
@@ -191,17 +238,26 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
   <input type="file" id="ppick" accept="image/*" hidden>
 </form>
 <div id="home">
-  <div class="hm-top"><span>Companion</span><button class="ib" id="hgear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button></div>
-  <div class="hm-hero"><div class="av" id="hav"></div><b id="hnm"></b><small id="hst"></small><span class="hm-chip" id="hstreak"></span></div>
-  <div class="hm-row"><button class="hm-go" id="hgo">💬 Chat</button><button class="hm-go call" id="hcall">📞 Call</button></div>
-  <div class="hm-grid">
-    <button class="hm-tile" id="hsnap"><span>📷</span><b>Send a snap</b><small>Share a photo with them</small></button>
-    <button class="hm-tile" id="hprof"><span>👤</span><b>Their profile</b><small>Voice, mood, plans</small></button>
-    <button class="hm-tile" id="hmem"><span>🧠</span><b>Memory</b><small>What they remember</small></button>
-    <button class="hm-tile" id="hset"><span>⚙️</span><b>Settings</b><small>Look, AI brain, data</small></button>
+  <div class="hm-top"><button class="hm-me" id="hprof2" aria-label="Their profile"><span class="av" id="hav2"></span></button><span class="hm-word">Companion</span><button class="ib" id="hgear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button></div>
+  <div class="hm-scroll">
+    <div class="hm-label">Story</div>
+    <button class="hm-story" id="hstory"><span class="ring"><span class="av" id="hav"></span></span><span class="tx"><b id="hnm"></b><small id="hst"></small></span><span class="fire" id="hstreak"></span></button>
+    <div class="hm-label">Chat</div>
+    <button class="hm-chat" id="hgo"><span class="av" id="hav3"></span><span class="tx"><b id="hnm3"></b><small id="hlast"></small></span><span class="meta" id="hmeta"></span></button>
+    <div class="hm-label">Memories</div>
+    <div class="hm-mems" id="hmems"></div>
+    <div class="hm-label">They remember</div>
+    <div class="hm-chips" id="hmemo"></div>
   </div>
-  <div class="hm-mem" id="hmemo"></div>
+  <nav class="hm-dock">
+    <button id="hdchat" aria-label="Chat"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><i>Chat</i></button>
+    <button id="hcall" aria-label="Call"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><i>Call</i></button>
+    <button id="hsnap" class="shutter" aria-label="Send a snap"><span></span></button>
+    <button id="hmem" aria-label="Memory"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg><i>Memories</i></button>
+    <button id="hprof" aria-label="Profile"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><i>Profile</i></button>
+  </nav>
 </div>
+<button id="dlchip" hidden aria-label="Brain download status"></button>
 <div id="call" hidden data-s="">
   <div class="c-top"><span id="ctime">0:00</span></div>
   <div class="c-mid"><div class="c-ring"><div class="av" id="cav"></div></div><b id="cnm"></b><small id="cstate"></small><p id="ccap"></p></div>
@@ -723,11 +779,11 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
           const m=NATIVE.find(x=>x.id===id)||NATIVE[0],P=NativeLLM.p();
           const st=await P.status({file:m.file});
           if(!st.exists){
-            onp&&onp(0,'Downloading '+m.label+'…');
+            this.phase='download';onp&&onp(0,'Downloading '+m.label+'…');
             const h=await P.addListener('dlProgress',e=>{if(e.total>0&&onp)onp(e.received/e.total,`Downloading… ${Math.round(e.received/e.total*100)}% (${Math.round(e.received/1048576)} of ${Math.round(e.total/1048576)} MB)`)});
             try{await P.download({url:m.url,file:m.file})}finally{h.remove()}
           }
-          const t0=Date.now(),big=m.id==='phi4-mini';
+          this.phase='start';const t0=Date.now(),big=m.id==='phi4-mini';
           const iv=setInterval(()=>onp&&onp(1,`Starting the model… ${Math.round((Date.now()-t0)/1000)}s. ${big?'This big one can take a few minutes the first time.':'The first start can take about a minute.'}`),1500);
           onp&&onp(1,'Starting the model…');
           try{await Promise.race([P.load({file:m.file,maxTokens:1280}),new Promise((_,no)=>setTimeout(()=>no(Error('The model did not start after 5 minutes. The phone may not have enough free memory for it.')),300000))])}
@@ -749,11 +805,11 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
         }
         this.mode='llm';this.modelId=id;this.err='';
       }catch(e){this.llm=null;this.mode='demo';this.err=e.message||String(e);throw e}
-      finally{this.loading=null}
+      finally{this.loading=null;this.phase=''}
     })();return this.loading;
   },
   async ready(){
-    if(this.loading){try{await this.loading}catch(e){}}
+    if(this.loading&&this.phase!=='download'){try{await this.loading}catch(e){}}
     if(S.settings.engine==='llm'&&this.mode!=='llm'&&!this.loading){try{await loadBrain()}catch(e){}}
     if(S.settings.engine==='llm'&&this.mode!=='llm')throw Error('the on-device brain is not loaded. Open Settings > Brain.');
   },
@@ -1103,17 +1159,24 @@ $('#pcam').addEventListener('change',onPhoto);$('#ppick').addEventListener('chan
 
 /* ---------- home screen ---------- */
 function renderHome(){
-  avatarEl($('#hav'));$('#hnm').textContent=S.persona.name||'?';
+  for(const k of ['#hav','#hav2','#hav3'])avatarEl($(k));
+  $('#hnm').textContent=$('#hnm3').textContent=S.persona.name||'?';
   $('#hst').textContent='Active now · '+lifeNow().doing;
-  const n=streak();$('#hstreak').textContent=n>=2?`🔥 ${n} day streak`:'✨ Start a streak: chat today';
+  const n=streak();$('#hstreak').textContent=n>=2?`🔥 ${n}`:'🔥 0';
+  const real=S.messages.filter(m=>m.role!=='sys'),last=real[real.length-1];
+  $('#hlast').textContent=last?(last.img?(last.role==='her'?(last.opened?'📷 Opened':'📷 New Snap'):'📷 You sent a snap'):((last.role==='user'?'You: ':'')+last.text)):'Say hi';
+  $('#hmeta').innerHTML=last?`${hm(last.time)}${last.role==='her'?(last.img&&!last.opened?'<i class="snap"></i>':'<i></i>'):''}`:'';
+  const ph=S.messages.filter(m=>m.img).slice(-10).reverse();
+  $('#hmems').innerHTML=ph.length?ph.map(m=>`<button data-open="${m.id}"><img data-img="${m.img}" alt="photo"></button>`).join(''):'<div class="empty">Photos you and they send will show up here.</div>';hydrateImgs($('#hmems'));
   const tp=Object.entries(S.topics||{}).sort((a,b)=>b[1].last-a[1].last),seen=new Set(),rows=[];
-  for(const[w,t]of tp){if(seen.has(t.snip))continue;seen.add(t.snip);rows.push(`<div>• <b>${esc(w)}</b> <small style="color:var(--muted)">${ago(Date.now()-t.last)} ago</small></div>`);if(rows.length>=4)break}
-  $('#hmemo').innerHTML=`<h4>They remember</h4>${rows.join('')||'<span style="color:var(--muted)">Nothing yet. Start chatting and they will keep track.</span>'}`;
+  for(const[w,t]of tp){if(seen.has(t.snip))continue;seen.add(t.snip);rows.push(`<span>${esc(w)}</span>`);if(rows.length>=8)break}
+  $('#hmemo').innerHTML=rows.join('')||'<span style="color:var(--muted)">Nothing yet</span>';
 }
 function showHome(on){document.body.classList.toggle('home',on);if(on)renderHome();else{renderMessages();list.scrollTop=list.scrollHeight}}
-$('#hgo').onclick=()=>showHome(false);$('#hback').onclick=()=>showHome(true);
-$('#hgear').onclick=$('#hset').onclick=()=>openSheet(null,'app');
-$('#hprof').onclick=()=>openSheet(null,'char');$('#hmem').onclick=()=>openSheet('memory','char');
+$('#hgo').onclick=$('#hdchat').onclick=$('#hstory').onclick=()=>showHome(false);$('#hback').onclick=()=>showHome(true);
+$('#hgear').onclick=()=>openSheet(null,'app');
+$('#hprof').onclick=$('#hprof2').onclick=()=>openSheet(null,'char');
+$('#home').addEventListener('click',e=>{const t=e.target.closest('[data-open]');if(t)openViewer(t.dataset.open)});$('#hmem').onclick=()=>openSheet('memory','char');
 $('#hsnap').onclick=()=>{showHome(false);if(!online())note('Photos need wifi. You are in text-only SMS mode.');else $('#ppick').click()};
 
 /* ---------- voice calls ---------- */
@@ -1201,6 +1264,7 @@ const Call={on:false,muted:false,speaking:false,busy:false,listening:false,ringi
     pushMsg('sys','📞 Call ended · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));
   }
 };
+$('#dlchip').onclick=()=>openSheet('brain','app');
 $('#cend').onclick=()=>Call.ringing?Call.decline(false):Call.end();$('#cacc').onclick=()=>Call.start(true);document.querySelector('.c-ring').onclick=()=>Call.interrupt();$('#cmute').onclick=()=>Call.mute();
 $('#hcall').onclick=()=>{showHome(false);Call.start()};$('#ccallb').onclick=()=>Call.start();
 
@@ -1652,15 +1716,39 @@ async function runDiag(){
 }
 
 /* ---------- first-run setup wizard ---------- */
-const Wiz={step:0,names:['AI brain','Character','Voice','Look','You','Notifications'],
+const themePick=()=>`<h3>Theme</h3><div class="sw">${Object.entries(THEMES).map(([k,t])=>`<button type="button" class="swb${S.look.theme===k?' on':''}" data-act="theme" data-v="${k}" style="--a:${t.l.accent};--b:${t.d.bg}"><i></i>${t.n}</button>`).join('')}</div>`;
+const Wiz={step:0,names:['Welcome','Who','You','Look'],
+  heads:[['👋','Welcome','Let’s set up your companion'],['🎭','Who are they?','Pick a vibe or describe anyone'],['🙂','And you?','So they know who they are talking to'],['🎨','Make it yours','Picture and colors']],
   open(){this.step=0;$('#wiz').hidden=false;this.render()},
+  body(s){
+    if(s===0){
+      const llm=S.settings.engine==='llm',loaded=Engine.mode==='llm',busy=!!Engine.loading,pc=Math.round((prog.p||0)*100);
+      return `<div class="wz-hero">💬</div>
+      <p class="wz-lead">A chat companion that lives on your phone. Their brain runs on-device, so it works offline once it is downloaded.</p>
+      <button type="button" class="wz-opt${llm?' on':''}" data-act="eng" data-v="llm"><b>Real AI brain <em>recommended</em></b><small>One-time download, then fully offline. Use Wi-Fi.</small></button>
+      <button type="button" class="wz-opt${!llm?' on':''}" data-act="eng" data-v="demo"><b>Try the demo first</b><small>Scripted replies, nothing to download. Switch any time.</small></button>
+      ${llm?`<label class="f">Model<select data-bind="settings.model">${modelList().map(m=>`<option value="${m[0]}" ${S.settings.model===m[0]?'selected':''}>${esc(m[1])}</option>`).join('')}</select></label>
+      <button type="button" class="btn p" data-act="loadmodel" ${busy?'disabled':''}>${loaded?'Loaded ✓':busy?'Downloading…':'Start the download'}</button>
+      <div class="bar"><i id="pbar" style="width:${pc}%"></i></div>
+      <p class="hint" id="ptxt">${esc(Engine.err?'Error: '+Engine.err:loaded?'Ready: '+Engine.modelId:prog.t||'It keeps downloading in the background, even if you leave the app. You can carry on with setup.')}</p>`:''}`;
+    }
+    if(s===1)return `${tx('persona.name','Name')}${tx('persona.relation','Who are they to you?','Best friend, rival, roommate…')}
+      <h3>Pick a vibe</h3><div class="sw">${PRESETS.map((p,i)=>`<button type="button" class="swb" data-act="preset" data-v="${i}">${esc(p.n)}</button>`).join('')}</div>
+      <h3>Or describe anyone</h3>${ta('persona.source','','A cheerful pirate captain who loves cooking / a detective from a novel / my friend Sam')}
+      <div class="rowb"><button type="button" class="btn p" data-act="gen">✨ Fill it in for me</button><label class="btn">Import card<input type="file" accept=".png,.json,image/png,application/json" data-file="card" hidden></label></div>
+      <p class="hint" id="genstat">${esc(genMsg)}</p>
+      <details class="wz-more"><summary>Edit all details</summary>${herHTML()}</details>`;
+    if(s===2)return `${tx('persona.userName','Your name')}${tx('persona.userNick','What they call you','Nickname')}${ta('persona.userAbout','About you','Anything you want them to know or believe about you')}
+      <details class="wz-more"><summary>More about you</summary>${ta('persona.userStats','Your stats','One per line, like Age: 29 or Job: drone pilot')}</details>`;
+    return `${avatarHTML()}${themePick()}${sel('look.mode','Light or dark',[['auto','Follow phone'],['light','Light'],['dark','Dark']])}
+      ${chk('notif.enabled','Let them send notifications')}
+      <div class="card">All set. When you tap Start chatting, ${esc(S.persona.name)} sends the first message. Voice, plans, notifications and more are in Settings.</div>`;
+  },
   render(){
-    const s=this.step,n=this.names.length;
-    $('#wzt').innerHTML=`<small>Step ${s+1} of ${n}</small><br><b style="font-size:1.15rem">${this.names[s]}</b>`;
+    const s=this.step,n=this.names.length,h=this.heads[s];
+    $('#wzt').innerHTML=`<div class="wz-ico">${h[0]}</div><div><small>Step ${s+1} of ${n}</small><b>${h[1]}</b><span>${h[2]}</span></div>`;
     $('#wzd').innerHTML=this.names.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('');
-    const last=`<div class="card">All set. When you tap Start chatting, ${esc(S.persona.name)} sends the first message. You can change anything later in Settings.</div>`;
-    const body=[brainBlock(true),charBlock(),voiceHTML(),lookHTML(true),youHTML(),notifHTML(false)+last][s];
-    const el=$('#wzbody'),st=el.scrollTop;el.innerHTML=body;el.scrollTop=st;
+    const el=$('#wzbody'),st=el.scrollTop;el.innerHTML=this.body(s);el.scrollTop=st;
     avatarEl($('#avp'));
     $('#wzf').innerHTML=`${s>0?'<button type="button" class="btn" data-act="wzback">Back</button>':''}<button type="button" class="btn p" data-act="wznext">${s===n-1?'Start chatting':'Next'}</button>`;
   }
@@ -1677,7 +1765,7 @@ async function finishSetup(){
   if(S.setup.fresh)resetChat();
   S.setup.done=true;save();
   if(!S.messages.length)seed();
-  $('#wiz').hidden=true;header();applyLook();showHome(false);showNotice();
+  $('#wiz').hidden=true;header();applyLook();showHome(false);showNotice();dlShow();
   if(S.notif.enabled&&Notifier.ok)await Notifier.perm();
   queueSync();
 }
@@ -1709,6 +1797,7 @@ async function extraAct(a,b){
     case'ringnow':closeSheet();showHome(false);setTimeout(()=>Call.ring(),1500);return true;
     case'noavatar':S.look.avatar='';save();applyLook();refreshUI();queueSync();return true;
     case'clr':{const[x,y]=b.dataset.path.split('.');S[x][y]='';save();applyLook();refreshUI();if(y==='color')queueSync();return true}
+    case'eng':{S.settings.engine=b.dataset.v;save();refreshUI();showNotice();return true}
     case'wzback':Wiz.step=Math.max(0,Wiz.step-1);Wiz.render();$('#wzbody').scrollTop=0;return true;
     case'wznext':if(Wiz.step>=Wiz.names.length-1)await finishSetup();else{Wiz.step++;Wiz.render();$('#wzbody').scrollTop=0}return true;
     case'preset':{const p=PRESETS[+b.dataset.v];Object.assign(S.persona,p.p);Object.assign(S.voice,fresh().voice,p.v||{});S.voice.samples=p.ex||'';S.persona.source=p.n;genMsg='Preset loaded. Edit anything below.';save();refreshUI();return true}
@@ -1886,13 +1975,19 @@ const onAct=async e=>{
 $('#pane').addEventListener('click',onAct);$('#wiz').addEventListener('click',onAct);
 async function loadBrain(){
   prog={p:0,t:'Starting…'};refreshUI();
-  const upd=(p,t)=>{prog={p,t};const b=$('#pbar'),x=$('#ptxt');if(b)b.style.width=Math.round(p*100)+'%';if(x)x.textContent=t};
+  const upd=(p,t)=>{prog={p,t};const b=$('#pbar'),x=$('#ptxt');if(b)b.style.width=Math.round(p*100)+'%';if(x)x.textContent=t;dlShow()};
   try{await Engine.load(S.settings.model,upd);S.settings.lastError='';note('On-device brain loaded.')}
   catch(e){
     S.settings.lastError=String(e.message||e).slice(0,300);
     if(NativeLLM.ok&&S.settings.model==='phi4-mini'){S.settings.model='qwen2.5-1.5b';note('Phi-4 mini would not start ('+(e.message||e)+'). Switching to Qwen 1.5B.');save();return loadBrain()}
     note('Could not load the model: '+(e.message||e)+' Using the demo brain.');S.settings.engine='demo'}
-  save();refreshUI();showNotice();
+  save();refreshUI();showNotice();dlShow();
+}
+function dlShow(){
+  const c=$('#dlchip');if(!c)return;
+  const on=!!Engine.loading&&$('#wiz').hidden;c.hidden=!on;if(!on)return;
+  c.textContent=Engine.phase==='download'?`⬇ Downloading the AI brain ${Math.round((prog.p||0)*100)}%`:'⚙ Starting the AI brain…';
+  c.style.setProperty('--p',Math.round((prog.p||0)*100)+'%');
 }
 
 /* ---------- in-app updates (Android app only): checks GitHub Releases, installs the new APK ---------- */

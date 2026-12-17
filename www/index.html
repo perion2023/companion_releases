@@ -503,9 +503,10 @@ window.addEventListener('online',netUi);window.addEventListener('offline',netUi)
 async function realImage(prompt,o={}){
   const w=o.w||768,h=o.h||1024,seed=o.seed||Math.floor(Math.random()*1e6);
   const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&nologo=true&seed=${seed}`;
+  if((S.settings.picOffUntil||0)>Date.now())throw Error('the free photo service is refusing requests (it wants payment or a sign-in now). Using drawn pictures instead.');
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),75000);
   try{
-    const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw Error('the photo service answered '+r.status);
+    const r=await fetch(url,{signal:ctl.signal});if(!r.ok){if([401,402,403,429].includes(r.status)){S.settings.picOffUntil=Date.now()+(r.status===429?10:60)*6e4;save()}throw Error('the photo service answered '+r.status+(r.status===402?' (payment required: the free service no longer allows this)':''))}
     const bl=await r.blob();if(!/^image\//.test(bl.type))throw Error('the photo service did not return a picture');
     const d=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl)});
     const im=await loadImg(d),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);
@@ -1915,7 +1916,7 @@ async function extraAct(a,b){
       if(!online()){note('Generating a picture needs wifi.');return true}
       b.disabled=true;b.textContent='Generating… up to a minute';
       try{S.persona.faceSeed=Math.floor(Math.random()*900000)+1;S.look.avatar=await realImage(`portrait photo of a ${looksText()}, friendly smile, natural light, realistic, head and shoulders`,{w:512,h:512,seed:S.persona.faceSeed});S.look.emoji='';save();applyLook();queueSync()}
-      catch(e){note('Could not generate a picture: '+(e.message||e))}
+      catch(e){const old=list.querySelector('.note.pe');if(old)old.remove();note('Could not generate a picture: '+(e.message||e)+'. Your current profile picture is unchanged.');list.lastChild.classList.add('pe')}
       refreshUI();return true}
     case'hearvoice':Call.test();return true;
     case'ringnow':closeSheet();showHome(false);setTimeout(()=>Call.ring(),1500);return true;

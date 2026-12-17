@@ -1531,7 +1531,8 @@ const THEMES={
  mono:{n:'Mono',l:{bg:'#f2f2f2',panel:'#ffffff',ink:'#111111',accent:'#111111',me:'#111111',them:'#ffffff'},d:{bg:'#0a0a0a',panel:'#141414',ink:'#f2f2f2',accent:'#ffffff',me:'#e6e6e6',them:'#1f1f1f'}},
  terminal:{n:'Terminal',l:{bg:'#e8f0e8',panel:'#f8fff8',ink:'#0c2a10',accent:'#0a7a22',me:'#0a7a22',them:'#f8fff8'},d:{bg:'#030a04',panel:'#07120a',ink:'#9dffae',accent:'#3dff6a',me:'#0f5a1f',them:'#0a1c0e'}}
 };
-const GRADS={dusk:'linear-gradient(160deg,#3a2c6b,#c2527a)',ocean:'linear-gradient(160deg,#0f4c75,#3282b8)',mint:'linear-gradient(160deg,#134e4a,#5fc0a5)',peach:'linear-gradient(160deg,#ffb88c,#de6262)',night:'linear-gradient(160deg,#0f0c29,#302b63)',paper:'linear-gradient(#f6f1e7,#e9e1d1)'};
+const GRADS={dusk:'linear-gradient(160deg,#3a2c6b,#c2527a)',ocean:'linear-gradient(160deg,#0f4c75,#3282b8)',mint:'linear-gradient(160deg,#134e4a,#5fc0a5)',peach:'linear-gradient(160deg,#ffb88c,#de6262)',night:'linear-gradient(160deg,#0f0c29,#302b63)',paper:'linear-gradient(#f6f1e7,#e9e1d1)',sunset:'linear-gradient(170deg,#ff9966,#ff5e62 55%,#7b2d8b)',forest:'linear-gradient(160deg,#0b3d2e,#4f8a5b)',rose:'linear-gradient(160deg,#ffd6e0,#f08aa8)',slate:'linear-gradient(160deg,#232a35,#4b5668)',sand:'linear-gradient(160deg,#f3e3c3,#d9b98a)',aurora:'linear-gradient(160deg,#0f2027,#2c7a7b 55%,#7b4bb5)'};
+const WALLS=[['None','none'],['Dusk','g:dusk'],['Ocean','g:ocean'],['Mint','g:mint'],['Peach','g:peach'],['Night','g:night'],['Paper','g:paper'],['Sunset','g:sunset'],['Forest','g:forest'],['Rose','g:rose'],['Slate','g:slate'],['Sand','g:sand'],['Aurora','g:aurora'],['Dots','p:dots'],['Grid','p:grid'],['Stripes','p:stripes']];
 const PATTERNS={
  dots:'radial-gradient(color-mix(in srgb,var(--ink) 16%,transparent) 1.5px,transparent 1.6px) 0 0/18px 18px',
  grid:'linear-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px) 0 0/22px 22px',
@@ -1800,6 +1801,9 @@ function lookHTML(av){
   ${sel('look.anim','New message animation',[['pop','Pop'],['fade','Fade'],['none','None']])}
   ${sel('look.typing','Typing indicator',[['dots','Dots in the chat'],['status','Header only']])}
   ${chk('look.showAvatar','Show their picture next to messages')}
+  <h3>Wallpapers</h3>
+  <div class="sw">${WALLS.map(([n,v],i)=>{const on=v==='none'?L.bgType==='none':v[0]==='g'?(L.bgType==='gradient'&&L.bgGrad===v.slice(2)):(L.bgType==='pattern'&&L.bgPattern===v.slice(2));const bgv=v==='none'?'var(--panel)':v[0]==='g'?GRADS[v.slice(2)]:PATTERNS[v.slice(2)];return `<button type="button" class="swb${on?' on':''}" data-act="wall" data-v="${i}" style="--g:${bgv}"><i class="g"></i>${n}</button>`}).join('')}</div>
+  <p class="hint">Tap one to use it. Fine-tune or use your own photo below.</p>
   <h3>Chat background</h3>
   ${sel('look.bgType','Type',[['none','None'],['color','Solid color'],['gradient','Gradient'],['pattern','Pattern'],['image','Your photo']])}
   ${L.bgType==='color'?colr('look.bgColor','Color'):''}
@@ -2012,6 +2016,7 @@ function afterBind(b){
 async function extraAct(a,b){
   switch(a){
     case'theme':S.look.theme=b.dataset.v;save();applyLook();refreshUI();return true;
+    case'wall':{const v=WALLS[+b.dataset.v][1];if(v==='none')S.look.bgType='none';else{S.look.bgType=v[0]==='g'?'gradient':'pattern';if(v[0]==='g')S.look.bgGrad=v.slice(2);else S.look.bgPattern=v.slice(2);if(!(S.look.dim>0))S.look.dim=25}save();applyLook();refreshUI();return true}
     case'grad':S.look.bgGrad=b.dataset.v;save();applyLook();refreshUI();return true;
     case'genavatar':{
       if(!online()){note('Generating a picture needs wifi.');return true}

@@ -632,6 +632,7 @@ function smallTurn(kind,lu){
   let t=`[Reply as ${n}. `;
   if(!online()&&SNAP_ASK.test(lu||''))t+='Say casually that you cannot send photos without wifi. ';
   if(SORRY.test(lu||''))t+='Say sorry first, then answer. ';
+  if(/\b(sorry|my bad|apologi[sz]e)\b/i.test(lu||''))t+='They are apologizing to you. Accept it kindly in your own way. ';
   const cue=topicCue(lu);if(cue)t+=cue.replace(/ Show that you remember.*$/,'')+' Say you remember. ';
   const r=Math.random();
   t+=r<.55?`React, then add something about your own day. No question.`:r<.8&&L.topic?`React, then share: ${L.topic}. No question.`:r<.92?`React with your opinion. No question.`:`React. You may ask one short question.`;
@@ -669,15 +670,17 @@ ${STYLE_GUIDE}\nRight now you are ${lifeNow().doing}.\n${Call.on?'You are on a l
 }
 
 function buildSmall(kind,query){
-  const turns=[];
-  for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(-12)){const r=m.role==='user'?'user':'assistant',tx=msgText(m);
-    if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+tx;else turns.push({role:r,content:tx})}
-  let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>1800&&turns.length>2)tot-=turns.shift().content.length;
-  if(turns.length&&turns[0].role==='assistant')turns.unshift({role:'user',content:'(hi)'});
-  const lu=lastUserText();
-  if(kind==='initiate')turns.push({role:'user',content:smallTurn('initiate','')});
-  else if(turns.length&&turns[turns.length-1].role==='user')turns[turns.length-1].content+='\n\n'+smallTurn('reply',lu);
-  return[{role:'system',content:sysPromptSmall(query)},...turns];
+  const n=S.persona.name,u=S.persona.userName||'Them';
+  const lines=S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(-12).map(m=>(m.role==='user'?u:n)+': '+msgText(m).replace(/\n+/g,' '));
+  let tot=lines.reduce((a,t)=>a+t.length,0);while(tot>1800&&lines.length>2)tot-=lines.shift().length;
+  const lu=lastUserText(),hint=kind==='initiate'?smallTurn('initiate',''):smallTurn('reply',lu);
+  const last=S.messages.filter(x=>x.role!=='sys').slice(-1)[0];
+  const who=last&&last.role==='her'&&last.init?`You (${n}) sent the last text first and they have not answered yet. `:'';
+  const task=kind==='initiate'
+    ?`Write ${n}'s next text, starting a fresh bit of conversation.`
+    :`Write only ${n}'s next text, replying to ${u}'s last message. Do not repeat or answer for ${u}.`;
+  const user=`Recent texts:\n${lines.join('\n')||'(no texts yet)'}\n\n${who}${hint}\n${task} Reply with just the text message, nothing else.`;
+  return[{role:'system',content:sysPromptSmall(query)},{role:'user',content:user}];
 }
 function buildMessages(kind,query){
   if(S.settings.engine==='llm')return buildSmall(kind,query);

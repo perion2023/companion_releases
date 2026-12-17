@@ -220,6 +220,55 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
 .hm-dock .shutter:active span{transform:scale(.88)}
 #tabs{display:none !important}
 #shb{display:none}#shb.on{display:grid}
+
+/* whole-screen layouts */
+.lay-disc header{background:var(--panel);border-bottom:1px solid var(--line);padding-bottom:10px}
+.lay-disc .hbtn .av{display:none}
+.lay-disc .who b{display:inline;font-size:1rem}.lay-disc .who b::before{content:'# ';color:var(--muted);font-weight:400}
+.lay-disc .who small{display:inline;margin-left:10px;padding-left:10px;border-left:1px solid var(--line)}
+.lay-disc .ib{background:transparent;border-radius:6px;width:36px;height:36px}
+.lay-disc #bar{background:var(--bg);padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.lay-disc #msg{border-radius:8px !important;background:var(--panel);border:0;min-height:44px}
+.lay-disc .cbtn{background:transparent;border-radius:6px;width:36px;height:40px}
+.lay-disc #send{background:transparent !important;color:var(--muted);border-radius:6px;width:36px;height:40px}
+.lay-disc .lbl{font-size:.82rem;margin-top:14px}
+.lay-disc.shape-snap .bub{border-left:0;padding:0}
+.lay-snap header{background:var(--panel);border-bottom:1px solid var(--line)}
+.lay-snap .hbtn .av{width:40px;height:40px;box-shadow:none}
+.lay-snap #bar{background:var(--panel);border-top:1px solid var(--line)}
+.lay-snap #msg{background:var(--bg);border:0}
+.lay-snap #bar label.cbtn:first-of-type{background:var(--accent);color:#16191c;width:46px;height:46px;border-radius:50%}
+.lay-snap #send{background:var(--accent) !important;color:#16191c;border-radius:50%}
+.lay-mess header{background:var(--panel);border-bottom:1px solid var(--line)}
+.lay-mess .hbtn .av{width:38px;height:38px;box-shadow:none}
+.lay-mess .ib{background:transparent;color:var(--accent)}
+.lay-mess #bar{background:var(--bg)}
+.lay-mess #msg{background:var(--them);border:0}
+.lay-mess .cbtn{background:transparent;color:var(--accent)}
+.lay-mess #send{background:transparent !important;color:var(--accent);width:40px;height:40px}
+.lay-wapp header{background:var(--accent);color:#fff;border:0}
+.lay-wapp .who small{color:#ffffffcc}.lay-wapp .ib{background:transparent;color:#fff}
+.lay-wapp .hbtn .av{width:38px;height:38px;box-shadow:none}
+.lay-wapp #bar{background:transparent}
+.lay-wapp #msg{background:var(--panel);border:0}
+.lay-wapp .cbtn{background:transparent}
+.lay-wapp #send{background:var(--accent) !important;color:#fff;border-radius:50%}
+.lay-imsg header{flex-wrap:wrap;justify-content:center;position:relative;background:var(--panel);border-bottom:1px solid var(--line);padding-bottom:8px}
+.lay-imsg .hbtn{flex:none;flex-direction:column;gap:2px;text-align:center}
+.lay-imsg .who{text-align:center;flex:none}.lay-imsg .who b{font-size:.78rem}.lay-imsg .who small,.lay-imsg #streak{display:none}
+.lay-imsg .hbtn .av{width:44px;height:44px;box-shadow:none}
+.lay-imsg .ib{background:transparent;position:absolute;top:calc(12px + env(safe-area-inset-top));color:var(--accent)}
+.lay-imsg #ccallb{right:48px}.lay-imsg #gear{right:6px}
+.lay-imsg #bar{background:var(--bg);border-top:1px solid var(--line)}
+.lay-imsg #msg{background:var(--bg);border:1px solid var(--line);border-radius:18px !important}
+.lay-imsg .cbtn{background:transparent;color:var(--muted)}
+.lay-imsg #send{width:32px;height:32px;margin-bottom:4px;background:var(--accent) !important;color:#fff;border-radius:50%}
+.lay-tele header{background:var(--panel);border-bottom:1px solid var(--line)}
+.lay-tele .hbtn .av{box-shadow:none}.lay-tele .ib{background:transparent;color:var(--muted)}
+.lay-tele #bar{background:var(--panel);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+.lay-tele #msg{background:transparent;border:0;border-radius:0 !important}
+.lay-tele .cbtn{background:transparent}
+.lay-tele #send{background:transparent !important;color:var(--accent);border-radius:50%}
 </style>
 <header>
   <button class="ib" id="hback" aria-label="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -1540,13 +1589,13 @@ const THEMES={
 };
 const GRADS={dusk:'linear-gradient(160deg,#3a2c6b,#c2527a)',ocean:'linear-gradient(160deg,#0f4c75,#3282b8)',mint:'linear-gradient(160deg,#134e4a,#5fc0a5)',peach:'linear-gradient(160deg,#ffb88c,#de6262)',night:'linear-gradient(160deg,#0f0c29,#302b63)',paper:'linear-gradient(#f6f1e7,#e9e1d1)',sunset:'linear-gradient(170deg,#ff9966,#ff5e62 55%,#7b2d8b)',forest:'linear-gradient(160deg,#0b3d2e,#4f8a5b)',rose:'linear-gradient(160deg,#ffd6e0,#f08aa8)',slate:'linear-gradient(160deg,#232a35,#4b5668)',sand:'linear-gradient(160deg,#f3e3c3,#d9b98a)',aurora:'linear-gradient(160deg,#0f2027,#2c7a7b 55%,#7b4bb5)'};
 const STYLES=[
- ['remi','Remi (default)','ember',{mode:'dark',shape:'round',font:'rounded',density:'comfy',bgType:'gradient',bgGrad:'night',dim:45}],
- ['disc','Server chat','discordy',{mode:'dark',shape:'snap',font:'system',density:'compact',bgType:'none'}],
- ['snap','Story chat','snappy',{mode:'auto',shape:'snap',font:'system',density:'comfy',bgType:'none'}],
- ['mess','Blue messenger','bluechat',{mode:'auto',shape:'soft',font:'system',density:'comfy',bgType:'none'}],
- ['wapp','Green chat','greenchat',{mode:'auto',shape:'tail',font:'system',density:'comfy',bgType:'pattern',bgPattern:'dots',dim:10}],
- ['imsg','Text messages','pure',{mode:'auto',shape:'tail',font:'system',density:'comfy',bgType:'none'}],
- ['tele','Sky chat','skyblue',{mode:'auto',shape:'round',font:'system',density:'comfy',bgType:'none'}]];
+ ['remi','Remi (default)','ember',{layout:'remi',mode:'dark',shape:'round',font:'rounded',density:'comfy',bgType:'gradient',bgGrad:'night',dim:45}],
+ ['disc','Server chat','discordy',{layout:'disc',mode:'dark',shape:'snap',font:'system',density:'compact',bgType:'none'}],
+ ['snap','Story chat','snappy',{layout:'snap',mode:'auto',shape:'snap',font:'system',density:'comfy',bgType:'none'}],
+ ['mess','Blue messenger','bluechat',{layout:'mess',mode:'auto',shape:'soft',font:'system',density:'comfy',bgType:'none'}],
+ ['wapp','Green chat','greenchat',{layout:'wapp',mode:'auto',shape:'tail',font:'system',density:'comfy',bgType:'pattern',bgPattern:'dots',dim:10}],
+ ['imsg','Text messages','pure',{layout:'imsg',mode:'auto',shape:'tail',font:'system',density:'comfy',bgType:'none'}],
+ ['tele','Sky chat','skyblue',{layout:'tele',mode:'auto',shape:'round',font:'system',density:'comfy',bgType:'none'}]];
 const WALLS=[['None','none'],['Dusk','g:dusk'],['Ocean','g:ocean'],['Mint','g:mint'],['Peach','g:peach'],['Night','g:night'],['Paper','g:paper'],['Sunset','g:sunset'],['Forest','g:forest'],['Rose','g:rose'],['Slate','g:slate'],['Sand','g:sand'],['Aurora','g:aurora'],['Dots','p:dots'],['Grid','p:grid'],['Stripes','p:stripes']];
 const PATTERNS={
  dots:'radial-gradient(color-mix(in srgb,var(--ink) 16%,transparent) 1.5px,transparent 1.6px) 0 0/18px 18px',
@@ -1565,7 +1614,7 @@ function applyLook(){
   st.setProperty('--me-ink',inkOn(p.me));st.setProperty('--them-ink',inkOn(p.them));
   st.setProperty('--muted',`color-mix(in srgb,${p.ink} 55%,${p.bg})`);st.setProperty('--line',`color-mix(in srgb,${p.ink} 14%,${p.bg})`);
   const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content=p.panel;
-  $('#app').className=['shape-'+L.shape,L.density==='compact'?'dense':'','anim-'+L.anim].join(' ');
+  $('#app').className=['shape-'+L.shape,L.density==='compact'?'dense':'','anim-'+L.anim,'lay-'+(L.layout||'remi')].join(' ');
   st.setProperty('--fs',L.fontSize+'px');st.setProperty('--chatfont',FONTS[L.font]||'inherit');
   if(L.bsize==='small'){st.setProperty('--py','5px');st.setProperty('--px','10px');st.setProperty('--fs',Math.max(12,L.fontSize-2)+'px')}else{st.removeProperty('--py');st.removeProperty('--px')}
   const bg=$('#bg');let v='none';
@@ -1813,6 +1862,7 @@ function lookHTML(av){
   <h3>Chat colors</h3>${colr('look.meColor','Your bubbles',true)}${colr('look.themColor','Their bubbles',true)}
   <h3>Chat style</h3>
   ${sel('look.shape','Bubble shape',[['snap','Flat (default)'],['round','Round bubbles'],['soft','Extra round'],['square','Square'],['tail','Round with tail']])}
+  ${sel('look.layout','Screen layout',[['remi','Remi'],['disc','Server chat'],['snap','Story chat'],['mess','Blue messenger'],['wapp','Green chat'],['imsg','Text messages'],['tele','Sky chat']])}
   ${sel('look.density','Spacing',[['comfy','Comfortable'],['compact','Compact']])}
   ${sel('look.bsize','Bubble size',[['normal','Normal'],['small','Small']])}
   ${rng('look.fontSize','Text size',13,22)}

@@ -364,7 +364,7 @@ function nativeShim(m){
       if(o.response_format&&ms.length)ms[ms.length-1].content+='\n\nRespond with only the JSON object.';
       let prompt=fmt(ms);
       while(prompt.length>3200&&ms.length>2){ms.splice(1,1);prompt=fmt(ms)}
-      const r=await NativeLLM.p().generate({prompt,temperature:Math.min(o.temperature??.65,.65),topP:.9,topK:30,maxChars:(o.max_tokens||170)*4});
+      const r=await NativeLLM.p().generate({prompt,temperature:Math.min(o.temperature??.7,m.tmpl==='phi'?.85:.7),topP:.9,topK:30,maxChars:(o.max_tokens||170)*4});
       const t=fixBytes(String(r.text||'').split('<|im_end|>')[0].split('<|end|>')[0].split('<|endoftext|>')[0]).replace(/\\n/g,'\n').trim();
       return{choices:[{message:{content:t}}]};
     }}},
@@ -614,6 +614,7 @@ function turnDirective(kind,lu){
 }
 const STYLE_GUIDE=`How real people text: they answer the question, then keep going with their own thing instead of firing a question back. They share what they are doing, vent, get excited about interests, switch topics when something pops into their head, say sorry when they mess up, and show emotion (laughing, whining, getting sad, annoyed or excited). Example. Them: "hey whatcha up to right now?" You: "nothing much, was gonna go grab something to eat soon" / "been starving since like noon lol". Another. Them: "i like falling asleep to anime" You: "ha same, I fall asleep to old shows. Honestly I cant sleep without some noise on" / "oh also I finally started that series everyone talks about and wow". Ask a question only now and then, never every message.`;
 
+const VOICE_RULES="You are NOT an assistant. Never give advice, pep talks, summaries or compliments like 'That is great!'. Text like a real person: each text is short, about 3 to 14 words, fragments and slang are fine. Have attitude, opinions, moods and quirks that fit your personality. Tease, complain, gush, get embarrassed, get petty. Talk about your own stuff at least as much as theirs. Never end with 'How about you?' or any generic question. Bad: \"That's great! Studying can be a grind, but you've got this!\" Good: \"ugh a test?? rip. i have a shift tomorrow and i already hate it\".";
 function sysPromptSmall(query){
   const p=S.persona,now=new Date(),n=p.name,u=p.userName||'them',v=S.voice;
   const facts=relevantFacts(query).slice(0,5).map(f=>f.text).join('; ');
@@ -624,7 +625,7 @@ function sysPromptSmall(query){
 Personality: ${String(p.personality||'').slice(0,220)}
 Style: ${fmt}. ${String(p.style||'').slice(0,120)}
 ${facts?'You know about '+u+': '+facts+'.\n':''}${sum?'Earlier you two talked: '+sum+'\n':''}Right now you are ${lifeNow().doing}. It is ${hm(now)}. ${worldLine()}${online()?'':' You are both texting by plain SMS with no wifi, so you cannot send or get photos right now.'}
-${Call.on?'You are on a live phone call, so talk out loud in short natural spoken sentences, with no emoji. ':''}Write only your own text message, 1 or 2 short lines. Answer what ${u} just said in your own words, never copy their words, and never write for ${u}.`;
+${Call.on?'You are on a live phone call, so talk out loud in short natural spoken sentences, with no emoji. ':''}${VOICE_RULES} Write only your own text message, 1 or 2 short lines. Answer what ${u} just said in your own words, never copy their words, and never write for ${u}.`;
 }
 function smallTurn(kind,lu){
   const n=S.persona.name,L=lifeNow();
@@ -666,7 +667,7 @@ ${recap()}
 When they mention something from before, remember it and refer back to it. Stay on the topic they are on unless you have a reason to switch.
 
 ${plansPrompt()}It is ${now.toLocaleDateString([],{weekday:'long'})} ${hm(now)}. ${gap>6e4?'Your last message in this chat was '+ago(gap)+' ago.':''}
-${STYLE_GUIDE}\nRight now you are ${lifeNow().doing}.\n${Call.on?'You are on a live phone call: speak out loud in short natural sentences, no emoji. ':''}Rules: write like real text messages. If they send a photo, react to what it likely shows and to their caption; if the recognition guess looks off, just ask about it. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
+${STYLE_GUIDE}\nRight now you are ${lifeNow().doing}.\n${Call.on?'You are on a live phone call: speak out loud in short natural sentences, no emoji. ':''}${VOICE_RULES}\nRules: write like real text messages. If they send a photo, react to what it likely shows and to their caption; if the recognition guess looks off, just ask about it. Reply with 1 to 3 short messages, each on its own line. No quotation marks around messages, no name labels, no *actions*, no narration. Let your mood and feelings shape tone and length. Never repeat yourself.`;
 }
 
 function buildSmall(kind,query){
@@ -678,7 +679,7 @@ function buildSmall(kind,query){
   const who=last&&last.role==='her'&&last.init?`You (${n}) sent the last text first and they have not answered yet. `:'';
   const task=kind==='initiate'
     ?`Write ${n}'s next text, starting a fresh bit of conversation.`
-    :`Write only ${n}'s next text, replying to ${u}'s last message. Do not repeat or answer for ${u}.`;
+    :`Write only ${n}'s next text, replying to ${u}'s last message. Short (under 15 words per line), casual, in character, no advice. Do not repeat or answer for ${u}.`;
   const user=`Recent texts:\n${lines.join('\n')||'(no texts yet)'}\n\n${who}${hint}\n${task} Reply with just the text message, nothing else.`;
   return[{role:'system',content:sysPromptSmall(query)},{role:'user',content:user}];
 }
@@ -819,7 +820,7 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
   complete(kind,messages,ctx){
     const run=async()=>{
       if(this.mode!=='llm'||S.settings.engine!=='llm'){const d=Demo[kind](ctx||{});return Array.isArray(d)?d.join('\n'):d}
-      const o={messages,temperature:kind==='update'?.3:kind==='summary'?.4:kind==='character'?.7:kind==='pings'?.8:.9,top_p:.95,max_tokens:kind==='update'?330:kind==='summary'?220:kind==='character'?480:kind==='pings'?280:170};
+      const o={messages,temperature:kind==='update'?.3:kind==='summary'?.4:kind==='character'?.7:kind==='pings'?.8:.9,top_p:.95,max_tokens:kind==='update'?330:kind==='summary'?220:kind==='character'?480:kind==='pings'?280:110};
       if(kind==='update'||kind==='pings'||kind==='character'){try{const r=await this.llm.chat.completions.create({...o,response_format:{type:'json_object'}});return r.choices[0].message.content}catch(e){}}
       const call=async opts=>{
         const r=await Promise.race([this.llm.chat.completions.create(opts),new Promise((_,no)=>setTimeout(()=>no(Error('the model took over 2 minutes to answer')),120000))]);
@@ -845,6 +846,25 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
 const list=$('#list'),msg=$('#msg'),sendB=$('#send');
 let replying=false,again=false,typingOn=false,initiated=false;
 const delayFor=t=>S.settings.delays?Math.min(3200,450+t.length*38):0;
+
+const OPENERS=/^\s*(that'?s|that is|what a|how) (great|awesome|wonderful|fantastic|amazing|exciting|nice|lovely|good to hear)[^.!?]*[.!]\s*/i;
+const OPEN2=/^\s*(absolutely|certainly|of course|sure thing|great question|i understand|i see|i'm glad to hear|i am glad to hear|it sounds like|oh, i see)[,!.]?\s*/i;
+const GENERIC_Q=/^\s*(how about you|what about you|and you|how are you|how're you|how's (your|it|everything|life)|what's (been )?(going on|up|new)|what are you (up to|doing)|how was your|do you want to|do you wanna|is there anything|anything else|what's on your mind|what do you think|how do you feel|what do you like|what's your favou?rite|what's your|do you have any|have you ever|how's the)[^?]*\?\s*$/i;
+function deAI(parts,kind){
+  const nm=(S.persona.userName||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const out=[];
+  for(let t of parts){
+    t=t.replace(OPENERS,'').replace(OPEN2,'').trim();
+    if(kind!=='initiate'&&nm)t=t.replace(new RegExp('^(hey|hi|hello|oh),?\\s+'+nm+'[,!.]?\\s*','i'),'');
+    let ss=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t];ss=ss.map(x=>x.trim()).filter(Boolean);
+    while(ss.length>1&&GENERIC_Q.test(ss[ss.length-1]))ss.pop();
+    if(ss.length===1&&GENERIC_Q.test(ss[0])&&parts.length>1)continue;
+    t=ss.slice(0,2).join(' ');
+    if(t.length>200){const c=t.slice(0,200),k=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '),c.lastIndexOf(', '));t=(k>60?c.slice(0,k+1):c).trim()}
+    if(t)out.push(t);
+  }
+  return(out.length?out:parts).slice(0,2);
+}
 function splitReply(raw){
   let t=String(raw||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*[^*\n]{1,60}\*/g,'').trim();
   const nm=S.persona.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -926,7 +946,8 @@ async function doReply(kind){
       try{const p2=splitReply(await Engine.complete(kind,msgs,{lastUser:lu}));if(p2.length&&!rep1(p2))parts=p2}catch(e){}
     }
     if(!parts.length)throw Error('empty reply');
-    if(kind==='reply'&&parts.length&&parts.filter(t=>/\?\s*$/.test(t)).length&&Math.random()<.7){
+    if(kind==='reply'||kind==='initiate')parts=deAI(parts,kind);
+    if(kind==='reply'&&parts.length&&parts.filter(t=>/\?\s*$/.test(t)).length&&Math.random()<.85){
       const li=parts.length-1,t=parts[li];
       if(/\?\s*$/.test(t)){
         const ss=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t];

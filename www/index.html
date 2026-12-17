@@ -949,11 +949,12 @@ function deAI(parts,kind){
     let ss=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t];ss=ss.map(x=>x.trim()).filter(Boolean);
     while(ss.length>1&&GENERIC_Q.test(ss[ss.length-1]))ss.pop();
     if(ss.length===1&&GENERIC_Q.test(ss[0])&&parts.length>1)continue;
-    t=ss.slice(0,3).join(' ');
-    if(t.length>260){const c=t.slice(0,260),k=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '),c.lastIndexOf(', '));t=(k>60?c.slice(0,k+1):c).trim()}
+    const rich=richBrain();
+    t=ss.slice(0,rich?6:3).join(' ');
+    if(t.length>(rich?700:260)){const c=t.slice(0,rich?700:260),k=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '),c.lastIndexOf(', '));t=(k>60?c.slice(0,k+1):c).trim()}
     if(t)out.push(t);
   }
-  return(out.length?out:parts).slice(0,3);
+  return(out.length?out:parts).slice(0,richBrain()?4:3);
 }
 function splitReply(raw){
   let t=String(raw||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();

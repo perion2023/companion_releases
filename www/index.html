@@ -347,6 +347,7 @@ const NATIVE=[
   {id:'qwen2.5-0.5b',label:'Qwen 2.5 0.5B · fastest, about 0.55 GB',file:'Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task',url:HF+'Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task'}
 ];
 NATIVE.push({id:'stheno-8b',gguf:true,tmpl:'llama3',label:'Roleplay 8B (Stheno) · most human, about 4.9 GB, slower',file:'L3-8B-Stheno-v3.2-Q4_K_M.gguf',url:'https://huggingface.co/bartowski/L3-8B-Stheno-v3.2-GGUF/resolve/main/L3-8B-Stheno-v3.2-Q4_K_M.gguf'});
+NATIVE.push({id:'qwen3-4b-rp',gguf:true,tmpl:'qwen3',label:'Roleplay 4B (Qwen3) · faster, about 2.5 GB',file:'Qwen3-4B-RPG-Roleplay-Q4_K_M.gguf',url:'https://huggingface.co/Chun121/qwen3-4B-rpg-roleplay/resolve/main/gguf_q4_k_m/unsloth.Q4_K_M.gguf'});
 const richBrain=()=>{const m=NATIVE.find(x=>x.id===S.settings.model);return !!(m&&m.gguf&&S.settings.engine==='llm'&&NativeLLM.ok&&!forceBig)};
 const NativeLLM={get ok(){return !!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalLlm)},p(){return Capacitor.Plugins.LocalLlm}};
 const modelList=()=>NativeLLM.ok?NATIVE.map(m=>[m.id,m.label]):MODELS;
@@ -360,7 +361,8 @@ function fixBytes(t){
 }
 function nativeShim(m){
   const phi=m&&m.tmpl==='phi',l3=m&&m.tmpl==='llama3',gg=!!(m&&m.gguf);
-  const fmt=ms=>l3?ms.map(x=>`<|start_header_id|>${x.role}<|end_header_id|>\n\n${x.content}<|eot_id|>`).join('')+'<|start_header_id|>assistant<|end_header_id|>\n\n':phi?ms.map(x=>`<|${x.role}|>${x.content}<|end|>`).join('')+'<|assistant|>':ms.map(x=>`<|im_start|>${x.role}\n${x.content}<|im_end|>\n`).join('')+'<|im_start|>assistant\n';
+  const q3=m&&m.tmpl==='qwen3';
+  const fmt=ms=>q3?ms.map(x=>`<|im_start|>${x.role}\n${x.content}<|im_end|>\n`).join('')+'<|im_start|>assistant\n<think>\n\n</think>\n\n':l3?ms.map(x=>`<|start_header_id|>${x.role}<|end_header_id|>\n\n${x.content}<|eot_id|>`).join('')+'<|start_header_id|>assistant<|end_header_id|>\n\n':phi?ms.map(x=>`<|${x.role}|>${x.content}<|end|>`).join('')+'<|assistant|>':ms.map(x=>`<|im_start|>${x.role}\n${x.content}<|im_end|>\n`).join('')+'<|im_start|>assistant\n';
   return{
     chat:{completions:{create:async o=>{
       const ms=o.messages.map(x=>({role:x.role,content:x.content}));
@@ -2187,7 +2189,7 @@ async function loadBrain(){
   try{await Engine.load(S.settings.model,upd);S.settings.lastError='';note('On-device brain loaded.')}
   catch(e){
     S.settings.lastError=String(e.message||e).slice(0,300);
-    if(NativeLLM.ok&&(S.settings.model==='phi4-mini'||S.settings.model==='stheno-8b')){const was=S.settings.model;S.settings.model=was==='stheno-8b'?'phi4-mini':'qwen2.5-1.5b';note((was==='stheno-8b'?'The Roleplay 8B model':'Phi-4 mini')+' would not start ('+(e.message||e)+'). Switching to '+(was==='stheno-8b'?'Phi-4 mini':'Qwen 1.5B')+'.');save();return loadBrain()}
+    if(NativeLLM.ok&&(S.settings.model==='phi4-mini'||S.settings.model==='stheno-8b'||S.settings.model==='qwen3-4b-rp')){const was=S.settings.model,gg=was!=='phi4-mini';S.settings.model=gg?'phi4-mini':'qwen2.5-1.5b';note((was==='stheno-8b'?'The Roleplay 8B model':was==='qwen3-4b-rp'?'The Roleplay 4B model':'Phi-4 mini')+' would not start ('+(e.message||e)+'). Switching to '+(gg?'Phi-4 mini':'Qwen 1.5B')+'.');save();return loadBrain()}
     note('Could not load the model: '+(e.message||e)+' Using the demo brain.');S.settings.engine='demo'}
   save();refreshUI();showNotice();dlShow();
 }

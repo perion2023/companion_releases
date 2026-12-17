@@ -637,7 +637,9 @@ ${facts?'You know about '+u+': '+facts+'.\n':''}${sum?'Earlier you two talked: '
 ${Call.on?'You are on a live phone call, so talk out loud in short natural spoken sentences, with no emoji. ':''}${VOICE_RULES} Write only your own text message, 1 or 2 short lines. Answer what ${u} just said in your own words, never copy their words, and never write for ${u}.`;
 }
 const hasPhotoNow=()=>{for(let i=S.messages.length-1;i>=0&&S.messages[i].role==='user';i--)if(S.messages[i].img)return true;return false};
+let noAware=false;
 function awareNote(){
+  if(noAware)return '';
   const her=S.messages.filter(m=>m.role==='her'&&!m.img).slice(-14),said=her.slice(-8).map(m=>'"'+m.text.replace(/\s+/g,' ').slice(0,55)+'"');
   const rec=S.messages.filter(m=>m.role!=='sys'&&!m.img).slice(-4),kw=[];rec.forEach(m=>topicWords(m.text).forEach(w=>{if(!kw.includes(w))kw.push(w)}));
   let n='';
@@ -831,7 +833,7 @@ const Diag={load:null,errs:[],
     L.push(`model load: ${Diag.load?`${Diag.load.model} ${Diag.load.ms}ms ${Diag.load.be}`:'(not this session)'}`);
     L.push(`reply speed: n=${rep.length} avg total ${avg(rep,'ms')}ms, first text ${avg(rep,'first')}ms, avg prompt ${avg(rep,'plen')} chars, ~${cps} chars/sec after first`);
     const upd=d.filter(x=>x.kind==='update');L.push(`mood update: n=${upd.length} avg ${avg(upd,'ms')}ms`);
-    L.push(`last error: ${S.settings.lastError||'none'}`);
+    L.push(`last error: ${S.settings.lastError||'none'}`);L.push(`last empty-reply raw: ${S.settings.lastRaw||'none'}`);
     L.push(`settings: delays ${S.settings.delays} proactive ${S.settings.proactive} avail ${S.settings.avail!==false} realPics ${S.settings.realPics} picOffUntil ${S.settings.picOffUntil||0}`);
     L.push(`state: ${S.messages.length} msgs, ${S.facts.length} facts, ${S.summaries.length} summaries, asleep ${Avail.asleep()} away ${Avail.away()}, held replies ${S.pings.filter(p=>p.kind==='reply'&&p.status==='ready').length}`);
     L.push('--- recent calls ---');
@@ -1061,8 +1063,14 @@ async function doReply(kind){
       msgs[msgs.length-1].content+='\n\n[Do not repeat what they said or what you said before. Say something new about yourself, short and natural.]';
       try{const p2=splitReply(await Engine.complete(kind,msgs,{lastUser:lu}));if(p2.length&&!rep1(p2))parts=p2}catch(e){}
     }
+    if(!parts.length){
+      S.settings.lastRaw=String(raw).slice(0,200);
+      noAware=true;
+      try{const p3=splitReply(await Engine.complete(kind,buildMessages(kind,lu),{lastUser:lu}));if(p3.length)parts=p3;else S.settings.lastRaw+=' | retry empty'}catch(e){S.settings.lastRaw+=' | retry error '+String(e.message||e).slice(0,60)}finally{noAware=false}
+    }
+    if(!parts.length){const d=Demo.reply({lastUser:lu});parts=splitReply(Array.isArray(d)?d.join('\n'):d);Diag.rec({kind:'fallback',ms:0,first:0,chars:0,plen:0})}
     if(!parts.length)throw Error('empty reply');
-    if(kind==='reply'||kind==='initiate')parts=deAI(parts,kind);
+    if(kind==='reply'||kind==='initiate'){const p0=parts;parts=deAI(parts,kind);if(!parts.length){S.settings.lastRaw='deAI emptied: '+p0.join(' | ').slice(0,160);parts=p0.slice(0,1)}}
     if(kind==='reply'&&parts.length&&parts.filter(t=>/\?\s*$/.test(t)).length&&Math.random()<.85){
       const li=parts.length-1,t=parts[li];
       if(/\?\s*$/.test(t)){

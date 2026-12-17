@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ChatNotifierPlugin.class);
         registerPlugin(LocalLlmPlugin.class);
         registerPlugin(VoiceCallPlugin.class);
+        registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

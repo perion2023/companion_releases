@@ -105,6 +105,7 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
 #viewer[hidden]{display:none}#vimg{max-width:100%;max-height:100%;object-fit:contain}
 #vcap{position:absolute;left:0;right:0;top:66%;background:rgba(0,0,0,.55);color:#fff;text-align:center;padding:8px 14px;font-size:1.05rem}
 #vwho{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;color:#fff;font-weight:700;text-shadow:0 1px 4px #000}
+#vdel{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:#0009;color:#fff;border:1px solid #fff4;border-radius:999px;padding:8px 14px;font-size:.82rem}
 #vhint{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff9;font-size:.78rem}
 
 /* discord x snap redesign */
@@ -252,7 +253,7 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
   <nav class="hm-dock">
     <button id="hdchat" aria-label="Chat"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><i>Chat</i></button>
     <button id="hcall" aria-label="Call"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><i>Call</i></button>
-    <button id="hsnap" class="shutter" aria-label="Send a snap"><span></span></button>
+    <button id="hsnap" class="shutter" aria-label="Send a photo"><span></span></button>
     <button id="hmem" aria-label="Memory"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg><i>Memories</i></button>
     <button id="hprof" aria-label="Profile"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><i>Profile</i></button>
   </nav>
@@ -263,7 +264,7 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
   <div class="c-mid"><div class="c-ring"><div class="av" id="cav"></div></div><b id="cnm"></b><small id="cstate"></small><p id="ccap"></p></div>
   <div class="c-btns"><button class="c-b" id="cmute" aria-label="Mute"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg></button><button class="c-b acc" id="cacc" aria-label="Answer"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z"/></svg></button><button class="c-b end" id="cend" aria-label="Hang up"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-3.2 0-6.2.9-8.3 2.5-.4.3-.5.8-.3 1.2l1.2 2c.3.5.9.6 1.4.3l2.6-1.5c.3-.2.5-.5.5-.9V10.9c1.5-.4 3.1-.4 4.6 0v.7c0 .4.2.7.5.9l2.6 1.5c.5.3 1.1.2 1.4-.3l1.2-2c.2-.4.1-.9-.3-1.2C18.2 9.9 15.2 9 12 9z"/></svg></button></div>
 </div>
-<div id="viewer" hidden><img id="vimg" alt=""><div id="vwho"></div><div id="vcap"></div><div id="vhint">Tap anywhere to close</div></div>
+<div id="viewer" hidden><img id="vimg" alt=""><div id="vwho"></div><div id="vcap"></div><div id="vhint">Tap anywhere to close</div><button id="vdel" type="button">Delete photo</button></div>
 
 <div id="sheet" hidden>
 <style>
@@ -516,10 +517,15 @@ const REALP={
  beach:'a sunny tropical beach with clear water, realistic phone photo',mountain:'misty mountains with a view from a hiking trail, realistic photo',
  forest:'a quiet misty pine forest path, realistic photo',city:'a city skyline at dusk with lights, realistic phone photo',
  coffee:'a latte with heart latte art on a wooden table, top-down phone photo',food:'a fresh homemade pizza on a table, casual phone photo',
- flowers:'a field of colorful spring flowers, realistic photo',rain:'rain drops on a window at night with city bokeh lights, realistic photo'};
+ flowers:'a field of colorful spring flowers, realistic photo',rain:'rain drops on a window at night with city bokeh lights, realistic photo',
+ room:'a cozy messy bedroom with fairy lights, casual phone photo',desk:'a desk with a laptop, notebook and a mug, casual phone photo',tv:'a couch with a blanket facing a TV showing a movie at night, phone photo',pet:'a cute fluffy cat lying on a sofa, phone photo',outfit:'mirror selfie showing a casual outfit, jeans and a jacket, face partly hidden by the phone',cafe:'a small cafe table with a pastry and iced coffee by the window, phone photo'};
 function looksText(){const p=S.persona;return `${p.age?p.age+' year old ':''}${p.gender||'person'}, ${p.appearance||'natural casual look'}`}
-const realPrompt=k=>k==='selfie'?`selfie taken with a phone, ${looksText()}, friendly smile, looking at the camera, natural light, realistic photo`:(REALP[k]||REALP.sunset);
-const faceSeed=()=>hash(S.persona.name+'|'+(S.persona.appearance||''))%900000+1;
+const SELF_V=['sitting on the couch at home in a hoodie','outside in the sunshine with windblown hair','in a cozy cafe holding a drink','in a car with golden evening light','taking a mirror selfie in a bedroom','at night under a warm lamp, sleepy','after a workout, a little sweaty','in a kitchen, laughing while cooking','walking on a city street','lying in bed with messy hair'];
+const SELF_E=['big smile','playful smirk','sleepy eyes','laughing','soft smile','sticking out tongue','raised eyebrow'];
+let customSubject='';
+const realPrompt=k=>k==='selfie'?`selfie taken with a phone, ${looksText()}, ${pick(SELF_E)}, ${pick(SELF_V)}, natural light, realistic photo`:k==='custom'?`${customSubject}, casual realistic phone photo`:(REALP[k]||REALP.sunset);
+const DRAWN_ALT={room:'night',desk:'coffee',tv:'night',pet:'flowers',outfit:'selfie',cafe:'coffee',custom:'sunset'};
+const faceSeed=()=>S.persona.faceSeed||hash(S.persona.name+'|'+(S.persona.appearance||''))%900000+1;
 
 /* ---------- their own world: a job, friends and events that develop over days ---------- */
 const JOBS=[['barista','the cafe'],['nursing student','school'],['junior developer','work'],['grad student','the lab'],['retail worker','the store'],['graphic designer','the studio'],['line cook','the restaurant'],['dog walker','the park'],['library assistant','the library'],['college student','class']];
@@ -609,6 +615,7 @@ function turnDirective(kind,lu){
   else bits.push('Just react to what they said, in character.');
   if(L.mealQ&&r>.9)bits.push('You could ask if they ate yet.');
   if(S.mood.stressed>.65||S.mood.annoyed>.65)bits.push('You are in a rough mood; let it show a little, and apologize if you snap at them.');
+  {const sn=stateNote();if(sn)bits.unshift(sn.trim())}
   return bits.join(' ');
 }
 const STYLE_GUIDE=`How real people text: they answer the question, then keep going with their own thing instead of firing a question back. They share what they are doing, vent, get excited about interests, switch topics when something pops into their head, say sorry when they mess up, and show emotion (laughing, whining, getting sad, annoyed or excited). Example. Them: "hey whatcha up to right now?" You: "nothing much, was gonna go grab something to eat soon" / "been starving since like noon lol". Another. Them: "i like falling asleep to anime" You: "ha same, I fall asleep to old shows. Honestly I cant sleep without some noise on" / "oh also I finally started that series everyone talks about and wow". Ask a question only now and then, never every message.`;
@@ -627,6 +634,17 @@ ${facts?'You know about '+u+': '+facts+'.\n':''}${sum?'Earlier you two talked: '
 ${Call.on?'You are on a live phone call, so talk out loud in short natural spoken sentences, with no emoji. ':''}${VOICE_RULES} Write only your own text message, 1 or 2 short lines. Answer what ${u} just said in your own words, never copy their words, and never write for ${u}.`;
 }
 const hasPhotoNow=()=>{for(let i=S.messages.length-1;i>=0&&S.messages[i].role==='user';i--)if(S.messages[i].img)return true;return false};
+function stateNote(){
+  let n=wakeNote?wakeNote+' ':'';
+  const us=S.messages.filter(m=>m.role==='user'&&!m.img).slice(-4);
+  if(us.length>=2){
+    const cur=topicWords(us[us.length-1].text),prev=new Set(us.slice(0,-1).flatMap(m=>topicWords(m.text)));
+    if(cur.length&&prev.size&&!cur.some(w=>prev.has(w)))n+='They just changed the subject. Go with the new subject and drop the old one completely. ';
+  }
+  const her=S.messages.filter(m=>m.role==='her').slice(-3).map(m=>topicWords(m.text));
+  if(her.length===3){const c=her[2].filter(w=>her[0].includes(w)&&her[1].includes(w));if(c.length)n+=`You keep going on about "${c[0]}". Move on: follow what they say now or bring up something else. `}
+  return n;
+}
 function smallTurn(kind,lu){
   const n=S.persona.name,L=lifeNow();
   if(kind==='initiate'){const sp=specialToday();if(sp){sp.mark();return `[Text ${you()} first as ${n}. ${sp.text} One or two short texts.]`}const ot=oldTopic();return `[Text ${you()} first as ${n}. Say what you are doing: ${L.doing}.${ot?' Or bring up that they once said: '+ot.snip+'.':''} One short text, no question.]`}
@@ -643,7 +661,7 @@ function smallTurn(kind,lu){
     else if(r<.42)t+='You may ask one specific, curious question about what they said. ';
     else t+='Just react to what they said in character. ';
   }
-  return t+']';
+  return t+stateNote()+']';
 }
 function sysPrompt(query){
   const p=S.persona,now=new Date(),gap=Date.now()-(S.messages.length?lastTime():Date.now());
@@ -678,7 +696,7 @@ ${STYLE_GUIDE}\nRight now you are ${lifeNow().doing}.\n${Call.on?'You are on a l
 
 function buildSmall(kind,query){
   const n=S.persona.name,u=S.persona.userName||'Them';
-  const lines=S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(-12).map(m=>(m.role==='user'?u:n)+': '+msgText(m).replace(/\n+/g,' '));
+  const lines=S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(-9).map(m=>(m.role==='user'?u:n)+': '+msgText(m).replace(/\n+/g,' '));
   let tot=lines.reduce((a,t)=>a+t.length,0);while(tot>1800&&lines.length>2)tot-=lines.shift().length;
   const lu=lastUserText(),hint=kind==='initiate'?smallTurn('initiate',''):smallTurn('reply',lu);
   const last=S.messages.filter(x=>x.role!=='sys').slice(-1)[0];
@@ -912,10 +930,10 @@ function renderMessages(freshId){
     let body;
     if(m.img){
       body=m.role==='her'&&!m.opened
-        ?`<button type="button" class="snaptile new" data-open="${m.id}"><span>📷</span><b>New Snap</b><small>Tap to view</small></button>`
+        ?`<button type="button" class="snaptile new" data-open="${m.id}"><span>📷</span><b>Photo</b><small>Tap to open</small></button>`
         :`<button type="button" class="snaptile" data-open="${m.id}" style="aspect-ratio:${m.ar||.75}"><img data-img="${m.img}" alt="photo">${m.text?`<em>${esc(m.text)}</em>`:''}</button>${m.role==='her'?'<div class="stt">Opened</div>':''}`;
     }else body=`<div class="bub${last?' last':''}${m.id===freshId?' fresh':''}">${esc(m.text)}</div>`;
-    const stt=snapStyle&&i===lastUserIdx?`<div class="stt">${herAfter?'Opened':'Delivered'}</div>`:'';
+    const stt=snapStyle&&i===lastUserIdx?`<div class="stt">${(m.seen||herAfter)?'Opened':'Delivered'}</div>`:'';
     h+=`<div class="row ${m.role}${grp?' grp':''}">${a}<div class="col">${lbl}${body}${ts}${stt}</div></div>`;prev=m;
   }
   if(typingOn&&L.typing!=='status')h+=`<div class="row her typing">${!snapStyle&&L.showAvatar?mini:''}<div class="col">${snapStyle?`<div class="lbl">${esc((S.persona.name||'?').toUpperCase())}</div>`:''}<div class="bub" aria-label="typing"><i></i><i></i><i></i></div></div></div>`;
@@ -925,8 +943,22 @@ function renderMessages(freshId){
 list.addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(b)cancelPlan(b.dataset.plan)});
 function note(t){const d=document.createElement('div');d.className='note';d.textContent=t;list.appendChild(d);list.scrollTop=list.scrollHeight}
 function typing(on){typingOn=on;renderMessages();status()}
+function markSeen(){let c=false;S.messages.forEach(m=>{if(m.role==='user'&&!m.seen){m.seen=Date.now();c=true}});if(c){save();renderMessages()}}
+let wakeNote='',lastWSig='';
+const Avail={
+  win(){const h=hash(S.persona.name||'x');return{s:22.5+(h%3)/2,w:7+((h>>3)%4)/2}},
+  on(){return S.settings.avail!==false&&!Call.on},
+  asleep(t=Date.now()){if(!this.on()||(S.awakeUntil||0)>t)return false;const d=new Date(t),x=d.getHours()+d.getMinutes()/60,{s,w}=this.win();return x>=s||x<w},
+  wakeTime(t=Date.now()){const d=new Date(t),{w}=this.win(),x=d.getHours()+d.getMinutes()/60;if(x>=w)d.setDate(d.getDate()+1);d.setHours(Math.floor(w),Math.round((w%1)*60)+Math.floor(Math.random()*25),0,0);return d.getTime()},
+  away(t=Date.now()){if(!this.on()||(S.awakeUntil||0)>t||this.asleep(t))return false;const d=new Date(t);return hash((S.persona.name||'x')+d.toDateString()+d.getHours())%100<18}
+};
+function pushWidget(){
+  try{if(!isNative()||!Capacitor.Plugins||!Capacitor.Plugins.CompanionWidget)return;
+    const l=[...S.messages].reverse().find(m=>m.role!=='sys'),txt=l?(l.img?'📷 Photo':l.text):'',st=$('#st').textContent,sig=S.persona.name+st+txt;
+    if(sig===lastWSig)return;lastWSig=sig;Capacitor.Plugins.CompanionWidget.update({name:S.persona.name||'Companion',status:st,text:(l&&l.role==='user'?'You: ':'')+txt}).catch(()=>{})}catch(e){}
+}
 function status(){
-  $('#st').textContent=typingOn?'typing…':(Date.now()-lastTime()<6e5||!S.messages.length?'online':'last seen '+ago(Date.now()-lastTime())+' ago');
+  $('#st').textContent=typingOn?'typing…':Avail.asleep()?'asleep 💤':Avail.away()?'away':(Date.now()-lastTime()<6e5||!S.messages.length?'online':'last seen '+ago(Date.now()-lastTime())+' ago');pushWidget();
 }
 function header(){$('#nm').textContent=S.persona.name||'?';avatarEl($('#av'));document.title=S.persona.name||'Companion';const n=streak();$('#streak').textContent=n>=2?'🔥 '+n:''}
 function showNotice(){
@@ -946,10 +978,24 @@ async function doReply(kind){
     let plan=null;const lu=lastUserText();
     let hasPhoto=false;for(let i=S.messages.length-1;i>=0&&S.messages[i].role==='user';i--)if(S.messages[i].img)hasPhoto=true;
     let snapKind=null;
-    if(kind==='reply'&&!hasPhoto&&online()&&SNAP_ASK.test(lu)){snapKind=snapKindFor(lu)||snapKindByTime();snapNote=SNAP[snapKind].desc}
+    if(kind==='reply'&&!hasPhoto&&online()&&SNAP_ASK.test(lu)){snapKind=snapKindFor(lu)||customKind(lu)||snapKindByDay();snapNote=snapKind==='custom'?customSubject:SNAP[snapKind].desc}
     if(kind==='reply'){const w=detectPlan(lu);if(w){plan=createPlan(w);if(plan)justPlanned=plan.what+', '+whenText(plan.when)}}
+    let holdAt=0;
+    if(kind==='reply'&&Avail.on()){
+      const unseen=S.messages.filter(m=>m.role==='user'&&!m.seen).length;
+      if(Avail.asleep()){
+        S.wakeNeed=S.wakeNeed||3+Math.floor(Math.random()*2);
+        if(unseen>=S.wakeNeed){S.awakeUntil=Date.now()+25*6e4;S.wakeNeed=0;S.pings=S.pings.filter(p=>!(p.kind==='reply'&&p.status==='ready'));queueSync();
+          wakeNote='You were fast asleep and their repeated texts just woke you up. Say so right away, groggy, in your own personality (grumpy, teasing or sweet), then answer them.'}
+        else if(S.pings.some(p=>p.kind==='reply'&&p.status==='ready'))return;
+        else holdAt=Avail.wakeTime();
+      }else if(Avail.away()){
+        if(S.pings.some(p=>p.kind==='reply'&&p.status==='ready'))return;
+        holdAt=Date.now()+(3+Math.random()*9)*6e4;
+      }else if((S.awakeUntil||0)>Date.now()&&S.wakeNeed===0&&false){}
+    }
     if(kind==='reply')await sleep(S.settings.delays?900:80);
-    typing(true);
+    if(!holdAt){if(kind==='reply')markSeen();typing(true)}
     const qry=lu+' '+S.messages.slice(-4).filter(m=>m.role!=='sys').map(m=>m.text).join(' ');
     let raw=null;
     if(S.settings.online&&online()&&(kind==='reply'||kind==='initiate')){
@@ -975,6 +1021,8 @@ async function doReply(kind){
         if(ss.length>1){parts[li]=ss.slice(0,-1).join('').trim()}else if(parts.length>1){parts.pop()}
       }
     }
+    if(holdAt){S.pings.push({id:uid(),planId:null,kind:'reply',at:holdAt,text:parts[0],texts:parts,status:'ready',nid:++S.nidSeq,forT:Date.now()});wakeNote='';save();queueSync();typingOn=false;renderMessages();status();return}
+    wakeNote='';
     await sleep(Math.min(delayFor(parts[0]),1800));
     for(let i=0;i<parts.length;i++){
       if(i>0&&!Call.on){typing(true);await sleep(delayFor(parts[i]))}
@@ -1145,7 +1193,7 @@ function finishImg(c,W,H,r){
   c.fillStyle=rg(c,W/2,H/2,H*.35,H*.78,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.38)']]);c.fillRect(0,0,W,H);
 }
 async function makeDrawn(kind){
-  const W=720,H=960,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),r=rngFor(hash(S.persona.name+kind+Date.now()));
+  kind=DRAWN_ALT[kind]||kind;const W=720,H=960,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),r=rngFor(hash(S.persona.name+kind+Date.now()));
   if(kind==='selfie'){let im=null;if(S.look.avatar){try{im=await loadImg(S.look.avatar)}catch(e){}}drawSelfie(c,W,H,r,im)}
   else(SCENES[kind]||SCENES.sunset)(c,W,H,r);
   finishImg(c,W,H,r);return cv.toDataURL('image/jpeg',.86);
@@ -1165,16 +1213,35 @@ const SNAP={
  food:{desc:'a fresh pizza',caps:['dinner is served','look what i made','im not sharing this']},
  flowers:{desc:'a field of flowers',caps:['found this on my walk','spring mood','so pretty here']},
  rain:{desc:'rain on a window at night',caps:['rainy night mood','listening to the rain','cozy weather']},
- selfie:{desc:'a selfie of you',caps:['happy now?','okay here, dont laugh','selfie delivered']}
+ selfie:{desc:'a selfie of you',caps:['happy now?','okay here, dont laugh','selfie delivered','this is me rn','dont judge the hair']},
+ room:{desc:'your room',caps:['my room rn, dont judge','the mess is organized','cozy corner']},
+ desk:{desc:'your desk',caps:['my desk today','survival mode','working on it']},
+ tv:{desc:'a movie night setup',caps:['movie night','this is my evening','couch mode']},
+ pet:{desc:'a cute pet',caps:['look at this face','she owns the couch','my little menace']},
+ outfit:{desc:'your outfit today',caps:['todays fit','this ok?','getting ready']},
+ cafe:{desc:'a cafe table',caps:['treating myself','found a nice spot','cafe break']},
+ custom:{desc:'what they asked for',caps:['here you go','like this?','got it']}
 };
 const SNAP_ASK=/\b(send|show|take|got|have|snap|share)\b[^.?!]{0,30}\b(pic|picture|photo|selfie|snap|image)\b|\b(pic|photo|selfie|snap)s?\b[^.?!]{0,12}\b(please|pls|of you|of yourself)\b|\bwhat do you look like\b/i;
-const SNAP_KW=[[/selfie|of you|yourself|your face|look like/,'selfie'],[/sunset|sky|evening/,'sunset'],[/star|moon|night/,'night'],[/beach|sea|ocean|water|swim/,'beach'],[/mountain|hike|snow|view/,'mountain'],[/forest|tree|woods|nature|park/,'forest'],[/city|street|downtown|skyline/,'city'],[/coffee|cafe|latte|drink|tea/,'coffee'],[/food|pizza|eat|dinner|lunch|snack|hungry|breakfast|cook/,'food'],[/flower|garden|spring/,'flowers'],[/rain|storm|weather|window/,'rain']];
+const SNAP_KW=[[/selfie|of you|yourself|your face|look like/,'selfie'],[/your room|bedroom/,'room'],[/your desk|workspace/,'desk'],[/\btv\b|movie|couch/,'tv'],[/\b(cat|dog|pet|puppy|kitten)\b/,'pet'],[/outfit|wearing|your fit|mirror/,'outfit'],[/sunset|sky|evening/,'sunset'],[/star|moon|night/,'night'],[/beach|sea|ocean|water|swim/,'beach'],[/mountain|hike|snow|view/,'mountain'],[/forest|tree|woods|nature|park/,'forest'],[/city|street|downtown|skyline/,'city'],[/coffee|cafe|latte|drink|tea/,'coffee'],[/food|pizza|eat|dinner|lunch|snack|hungry|breakfast|cook/,'food'],[/flower|garden|spring/,'flowers'],[/rain|storm|weather|window/,'rain']];
 function snapKindFor(text){const t=String(text).toLowerCase();for(const[r,k]of SNAP_KW)if(r.test(t))return k;return null}
+function snapKindByDay(){
+  const d=((S.life&&S.life.doing)||'').toLowerCase();
+  if(/cook|dinner|lunch|breakfast|eat|food|bak/.test(d))return 'food';
+  if(/coffee|tea\b|cafe/.test(d))return pick(['coffee','cafe']);
+  if(/tv|movie|show|netflix|watch|game/.test(d))return 'tv';
+  if(/work|desk|study|homework|laptop|email|read/.test(d))return 'desk';
+  if(/walk|outside|park|hike|run|bike/.test(d))return pick(['forest','city','sunset']);
+  if(/cat|dog|pet/.test(d))return 'pet';
+  if(/bed|nap|room|clean|laundry|relax/.test(d))return pick(['room','selfie']);
+  return Math.random()<.3?'selfie':snapKindByTime();
+}
+function customKind(text){const m=String(text).match(/\b(?:pic|picture|photo|image|snap)s?\s+of\s+(?:your\s+|a\s+|the\s+)?([a-z][a-z' -]{2,38})/i);if(!m)return null;customSubject=m[1].trim().replace(/\b(please|pls|now)\b.*$/i,'').trim();return customSubject?'custom':null}
 function snapKindByTime(){const h=new Date().getHours();return pick(h<10?['coffee','sunset','flowers']:h<17?['food','forest','beach','city','mountain','flowers']:h<21?['sunset','city','food']:['night','rain'])}
 async function sendSnap(kind){
   if(!online())return;
-  kind=kind||snapKindByTime();typing(true);let data;try{data=await makeSnap(kind)}finally{typingOn=false}const id=uid();await putImg(id,data);
-  pushMsg('her',pick(SNAP[kind].caps),{img:id,ar:.75,snap:kind,opened:false});
+  kind=kind||snapKindByDay();typing(true);let data;try{data=await makeSnap(kind)}finally{typingOn=false}const id=uid();await putImg(id,data);
+  pushMsg('her',kind==='custom'?pick(SNAP.custom.caps):pick(SNAP[kind].caps),{img:id,ar:.75,snap:kind,opened:false});
 }
 function streak(){
   const days=new Set(S.messages.filter(m=>m.role==='user').map(m=>new Date(m.time).toDateString()));
@@ -1182,12 +1249,18 @@ function streak(){
   while(days.has(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n;
 }
 async function openViewer(id){
-  const m=S.messages.find(x=>x.id===id);if(!m)return;const d=await getImg(m.img);if(!d)return;
+  const m=S.messages.find(x=>x.id===id);if(!m)return;viewId=id;const d=await getImg(m.img);if(!d)return;
   $('#vimg').src=d;$('#vcap').textContent=m.text||'';$('#vcap').style.display=m.text?'block':'none';
   $('#vwho').textContent=m.role==='user'?'You':S.persona.name;$('#viewer').hidden=false;
   if(m.role==='her'&&!m.opened){m.opened=true;save();renderMessages()}
 }
-$('#viewer').addEventListener('click',()=>{$('#viewer').hidden=true});
+let viewId='',delArm=false;
+$('#viewer').addEventListener('click',e=>{if(e.target.id==='vdel')return;$('#viewer').hidden=true;delArm=false;$('#vdel').textContent='Delete photo'});
+$('#vdel').addEventListener('click',async()=>{
+  if(!delArm){delArm=true;$('#vdel').textContent='Tap again to delete';setTimeout(()=>{delArm=false;$('#vdel').textContent='Delete photo'},3500);return}
+  const i=S.messages.findIndex(x=>x.id===viewId);if(i>=0){const m=S.messages[i];IMG.delete(m.img);try{await store.del('img:'+m.img)}catch(e){}S.messages.splice(i,1)}
+  delArm=false;$('#vdel').textContent='Delete photo';$('#viewer').hidden=true;save();renderMessages();header();status();
+});
 list.addEventListener('click',e=>{const t=e.target.closest('[data-open]');if(t)openViewer(t.dataset.open)});
 let pend=null;
 function showPend(){
@@ -1209,7 +1282,7 @@ function renderHome(){
   $('#hst').textContent='Active now · '+lifeNow().doing;
   const n=streak();$('#hstreak').textContent=n>=2?`🔥 ${n}`:'🔥 0';
   const real=S.messages.filter(m=>m.role!=='sys'),last=real[real.length-1];
-  $('#hlast').textContent=last?(last.img?(last.role==='her'?(last.opened?'📷 Opened':'📷 New Snap'):'📷 You sent a snap'):((last.role==='user'?'You: ':'')+last.text)):'Say hi';
+  $('#hlast').textContent=last?(last.img?(last.role==='her'?(last.opened?'📷 Opened':'📷 New photo'):'📷 You sent a photo'):((last.role==='user'?'You: ':'')+last.text)):'Say hi';
   $('#hmeta').innerHTML=last?`${hm(last.time)}${last.role==='her'?(last.img&&!last.opened?'<i class="snap"></i>':'<i></i>'):''}`:'';
   const ph=S.messages.filter(m=>m.img).slice(-10).reverse();
   $('#hmems').innerHTML=ph.length?ph.map(m=>`<button data-open="${m.id}"><img data-img="${m.img}" alt="photo"></button>`).join(''):'<div class="empty">Photos you and they send will show up here.</div>';hydrateImgs($('#hmems'));
@@ -1332,6 +1405,7 @@ async function maybeSummarize(force){
 /* they may text first, only while the app is open */
 async function proactive(){
   if(!S.settings.proactive||replying||!S.messages.length||document.hidden)return;
+  if(Avail.asleep()||Avail.away())return;
   const idle=Date.now()-lastTime();
   if(idle>20*6e4&&S.messages.length-S.sumUpTo>=8)maybeSummarize(true);
   const last=S.messages[S.messages.length-1];
@@ -1533,7 +1607,11 @@ async function genPings(){
 function insertMsg(m){let i=S.messages.length;while(i>S.sumUpTo&&S.messages[i-1].time>m.time)i--;S.messages.splice(i,0,m)}
 function deliverDue(){
   const now=Date.now();let n=0;
-  S.pings.filter(p=>p.status==='ready'&&p.text&&p.at<=now).sort((a,b)=>a.at-b.at).forEach(p=>{p.status='delivered';insertMsg({id:uid(),role:'her',text:p.text,time:p.at,init:1,ping:p.id});n++});
+  let heldDone=false;
+  S.pings.filter(p=>p.status==='ready'&&p.text&&p.at<=now).sort((a,b)=>a.at-b.at).forEach(p=>{p.status='delivered';
+    if(p.kind==='reply'){(p.texts||[p.text]).forEach((x,i)=>insertMsg({id:uid(),role:'her',text:x,time:p.at+i*1500,ping:p.id}));S.messages.forEach(m=>{if(m.role==='user'&&!m.seen&&m.time<=(p.forT||now))m.seen=p.at-20000});heldDone=true}
+    else insertMsg({id:uid(),role:'her',text:p.text,time:p.at,init:1,ping:p.id});n++});
+  if(heldDone&&!replying&&S.messages.some(m=>m.role==='user'&&!m.seen)&&!Avail.asleep()&&!Avail.away())setTimeout(()=>runLoop('reply'),2500);
   S.plans.forEach(pl=>{if(pl.status==='active'&&pl.when+6*HR<now)pl.status='past'});
   S.pings=S.pings.filter(p=>p.status!=='delivered'&&p.status!=='cancelled'||now-p.at<3*864e5);
   if(n){save();renderMessages();status();if(!$('#sheet').hidden&&tab==='plans')renderPane()}
@@ -1602,7 +1680,7 @@ const voiceHTML=()=>`<p class="hint">How they speak. A few example texts have th
   <div class="rowb"><button type="button" class="btn" data-act="hearvoice">Hear it</button><button type="button" class="btn" data-act="ringnow">Make them call me now</button></div>`;
 const avatarHTML=()=>`<h3>Profile picture</h3>
   <div class="rowb" style="align-items:center"><div class="av" id="avp" style="width:72px;height:72px;font-size:1.8rem"></div>
-    <label class="btn">Upload photo<input type="file" accept="image/*" data-file="avatar" hidden></label><button type="button" class="btn" data-act="genavatar">✨ Generate (needs wifi)</button>${S.look.avatar?'<button type="button" class="btn" data-act="noavatar">Remove</button>':''}</div>
+    <label class="btn">Upload photo<input type="file" accept="image/*" data-file="avatar" hidden></label><button type="button" class="btn" data-act="genavatar">✨ Generate / try another (needs wifi)</button>${S.look.avatar?'<button type="button" class="btn" data-act="noavatar">Remove</button>':''}</div>
   ${tx('look.emoji','Or an emoji or letter instead','🙂')}${colr('look.color','Picture color',true)}`;
 function lookHTML(av){
   const L=S.look;
@@ -1612,7 +1690,7 @@ function lookHTML(av){
   ${sel('look.mode','Light or dark',[['auto','Follow phone'],['light','Light'],['dark','Dark']])}
   <h3>Chat colors</h3>${colr('look.meColor','Your bubbles',true)}${colr('look.themColor','Their bubbles',true)}
   <h3>Chat style</h3>
-  ${sel('look.shape','Bubble shape',[['snap','Snapchat style'],['round','Round bubbles'],['soft','Extra round'],['square','Square'],['tail','Round with tail']])}
+  ${sel('look.shape','Bubble shape',[['snap','Flat (default)'],['round','Round bubbles'],['soft','Extra round'],['square','Square'],['tail','Round with tail']])}
   ${sel('look.density','Spacing',[['comfy','Comfortable'],['compact','Compact']])}
   ${rng('look.fontSize','Text size',13,22)}
   ${sel('look.font','Font',[['system','Default'],['rounded','Rounded'],['serif','Serif'],['mono','Typewriter'],['hand','Handwritten']])}
@@ -1674,7 +1752,7 @@ const charBlock=()=>`<p class="hint">Who should they be? Type a name from a show
 const charTab=()=>`${avatarHTML()}
   <h3>Who they are</h3><p class="hint">Changes apply to their very next message.</p>${herHTML()}
   <h3>Character</h3><div class="rowb"><button type="button" class="btn" data-act="newchar">Save this character and start a new one</button></div>
-  <h3>Danger zone</h3><div class="rowb"><button type="button" class="btn d" data-act="resetchar">Reset character</button></div><p class="hint">Wipes this character completely: profile, voice, picture, chat, photos, memories, plans and feelings. Nothing is saved. Your own details and app settings stay.</p>
+  <h3>Danger zone</h3><div class="rowb"><button type="button" class="btn d" data-act="clearchat">Clear conversation</button></div><p class="hint">Deletes the chat, photos and what they remember. Keeps the character.</p><div class="rowb"><button type="button" class="btn d" data-act="resetchar">Reset character</button></div><p class="hint">Wipes this character completely: profile, voice, picture, chat, photos, memories, plans and feelings. Nothing is saved. Your own details and app settings stay.</p>
   ${S.archive.length?`<h3>Saved characters</h3>${S.archive.map(c=>`<div class="card li"><div>${esc(c.name)}<span class="m">saved ${new Date(c.time).toLocaleDateString()}</span></div><button type="button" class="btn" data-act="loadchar" data-id="${c.id}">Switch</button></div>`).join('')}`:''}`;
 
 /* ---------- characters: presets, AI fill-in, card import ---------- */
@@ -1836,7 +1914,7 @@ async function extraAct(a,b){
     case'genavatar':{
       if(!online()){note('Generating a picture needs wifi.');return true}
       b.disabled=true;b.textContent='Generating… up to a minute';
-      try{S.look.avatar=await realImage(`portrait photo of a ${looksText()}, friendly smile, natural light, realistic, head and shoulders`,{w:512,h:512,seed:faceSeed()});S.look.emoji='';save();applyLook();queueSync()}
+      try{S.persona.faceSeed=Math.floor(Math.random()*900000)+1;S.look.avatar=await realImage(`portrait photo of a ${looksText()}, friendly smile, natural light, realistic, head and shoulders`,{w:512,h:512,seed:S.persona.faceSeed});S.look.emoji='';save();applyLook();queueSync()}
       catch(e){note('Could not generate a picture: '+(e.message||e))}
       refreshUI();return true}
     case'hearvoice':Call.test();return true;
@@ -1898,6 +1976,9 @@ async function extraAct(a,b){
       }
       if(!testAbort)log.push('Done.');show();testRun=false;testAbort=false;b.textContent=origTxt;b.disabled=false;return true}
     case'diag':b.disabled=true;await runDiag();b.disabled=false;return true;
+    case'clearchat':{
+      if(resetCharArm!=='c'){resetCharArm='c';b.textContent='Tap again to delete this whole conversation';setTimeout(()=>{resetCharArm='';if(b.isConnected)b.textContent='Clear conversation'},4000);return true}
+      resetCharArm='';await wipeImages();resetChat();S.awakeUntil=0;S.wakeNeed=0;wakeNote='';seed();save();closeSheet();header();status();renderMessages();queueSync();return true}
     case'resetchar':{
       if(resetCharArm!=='r'){resetCharArm='r';b.textContent='Tap again to wipe this character for good';setTimeout(()=>{resetCharArm='';if(b.isConnected)b.textContent='Reset character'},4000);return true}
       resetCharArm='';await wipeImages();resetChat();
@@ -1946,6 +2027,7 @@ function pane(){
   if(tab==='brain'){
     return brainBlock(false)+`<h3>Behavior</h3>
     <label class="chk"><input type="checkbox" data-bind="settings.delays" ${S.settings.delays?'checked':''}> Typing delays and typing dots</label>
+    <label class="chk"><input type="checkbox" data-bind="settings.avail" ${S.settings.avail!==false?'checked':''}> They sleep at night and are sometimes away (replies can be late)</label>
     <label class="chk"><input type="checkbox" data-bind="settings.proactive" ${S.settings.proactive?'checked':''}> They can text first while the app is open</label>
     ${'Notification'in window?`<div class="rowb"><button class="btn" data-act="notify">${Notification.permission==='granted'?'Notifications on':'Allow notifications'}</button></div>`:''}
     ${installEv?'<div class="rowb"><button class="btn p" data-act="install">Install app</button></div>':''}`;

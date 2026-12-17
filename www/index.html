@@ -403,7 +403,7 @@ const fresh=()=>({v:1,
   traits:{...BASE_TRAITS},anchors:{...BASE_TRAITS},
   thought:'',thoughts:[],log:[],
   messages:[],sumUpTo:0,summaries:[],facts:[],
-  settings:{engine:'demo',model:MODELS[0][0],proactive:true,delays:true,noticeOff:false,updateRepo:'',lastCheck:0,lastError:'',realPics:true,callMe:true},
+  settings:{engine:'demo',model:MODELS[0][0],proactive:true,delays:true,noticeOff:false,updateRepo:'',lastCheck:0,lastError:'',realPics:true,callMe:true,online:false},
   lastTick:Date.now()});
 let S=fresh();
 const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')merge(a[k],b[k]);else a[k]=b[k]}return a};
@@ -537,7 +537,7 @@ function ensureWorld(){
   if(W.day!==today){W.day=today;const f=pick(W.friends).n;W.events.push({at:Date.now(),text:pick(EVENTS)(f,W.place)});W.events=W.events.slice(-6)}
   return W;
 }
-const worldLine=()=>{const W=ensureWorld();return `You work as a ${W.job}. Your friends: ${W.friends.map(f=>f.n+' ('+f.t+')').join(', ')}. Lately: ${W.events.slice(-2).map(e=>e.text).join('; ')}.`};
+const worldLine=()=>{const W=ensureWorld();return `You work as a ${W.job}. Your friends: ${W.friends.map(f=>f.n+' ('+f.t+')').join(', ')}.`};
 
 /* ---------- dates: birthdays, anniversaries, milestones ---------- */
 const MONN={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
@@ -591,7 +591,7 @@ function turnDirective(kind,lu){
     const o=[];
     if(gapH>6)o.push('Maybe say sorry you went quiet if that fits your personality.');
     o.push(`Open by sharing something about your own day, for example that you are ${L.doing}.`);
-    if(L.topic)o.push(`Or tell them: ${L.topic}.`);
+    if(L.topic){o.push(`Or tell them: ${L.topic}.`);S.life.topic=''}
     if(L.mealQ)o.push(`You could casually ask if they have eaten yet.`);
     const ot=oldTopic();if(ot)o.push(`Strongly consider bringing up something from ${ot.age} ago: they said "${ot.snip}".`);
     return o.join(' ')+' Do not just say hi or ask how they are.';
@@ -602,19 +602,18 @@ function turnDirective(kind,lu){
   if(SORRY.test(lu||''))bits.push('They seem confused or annoyed with your last message. Apologize briefly and sincerely in your own way, then answer properly.');
   if(/^\s*(hey|hi|hello|yo|sup|hiya)\b|what.?s up|wyd|whatcha|what are you (up to|doing)|how.?s your day|how are you/i.test(lu||''))
     bits.push(`They asked what you are up to or how you are. Answer for real: you are ${L.doing}. Add one more personal detail. Do not ask a question back.`);
-  else if(r<.5)bits.push('Answer what they said, then add something of your own: a thought, an opinion, or a small detail about your day. End the message with a statement. Do NOT ask a question.');
-  else if(r<.6&&!cue&&oldTopic()){const o=oldTopic();bits.push(`After answering, bring up something from earlier: ${o.age} ago they said "${o.snip}". Mention it naturally, like you kept thinking about it.`)}
-  else if(r<.68&&L.topic)bits.push(`After answering, bring up something on your mind: ${L.topic}. Talk about it like you really want to share it.`);
-  else if(r<.78)bits.push('Answer, and change the subject to something you just thought of or found interesting. Make it a statement, not a question.');
-  else if(r<.9)bits.push('Just react naturally to them with your own opinion or a short story. No questions.');
-  else bits.push('You may ask at most one short question, only if it really follows from what they said.');
+  else if(hasPhotoNow())bits.push('They sent you a photo. Say what you notice in it and how it makes you feel, specifically.');
+  else if(r<.22&&L.topic){bits.push(`After reacting, share something from your life: ${L.topic}.`);S.life.topic=''}
+  else if(r<.34&&oldTopic()){const o=oldTopic();bits.push(`After reacting, bring up that ${o.age} ago they said "${o.snip}".`)}
+  else if(r<.42)bits.push('You may ask one specific, curious question about what they said.');
+  else bits.push('Just react to what they said, in character.');
   if(L.mealQ&&r>.9)bits.push('You could ask if they ate yet.');
   if(S.mood.stressed>.65||S.mood.annoyed>.65)bits.push('You are in a rough mood; let it show a little, and apologize if you snap at them.');
   return bits.join(' ');
 }
 const STYLE_GUIDE=`How real people text: they answer the question, then keep going with their own thing instead of firing a question back. They share what they are doing, vent, get excited about interests, switch topics when something pops into their head, say sorry when they mess up, and show emotion (laughing, whining, getting sad, annoyed or excited). Example. Them: "hey whatcha up to right now?" You: "nothing much, was gonna go grab something to eat soon" / "been starving since like noon lol". Another. Them: "i like falling asleep to anime" You: "ha same, I fall asleep to old shows. Honestly I cant sleep without some noise on" / "oh also I finally started that series everyone talks about and wow". Ask a question only now and then, never every message.`;
 
-const VOICE_RULES="You are NOT an assistant. Never give advice, pep talks, summaries or compliments like 'That is great!'. Text like a real person: each text is short, about 3 to 14 words, fragments and slang are fine. Have attitude, opinions, moods and quirks that fit your personality. Tease, complain, gush, get embarrassed, get petty. Talk about your own stuff at least as much as theirs. Never end with 'How about you?' or any generic question. Bad: \"That's great! Studying can be a grind, but you've got this!\" Good: \"ugh a test?? rip. i have a shift tomorrow and i already hate it\".";
+const VOICE_RULES="You are a real person with a strong personality, not an assistant. FIRST react directly to what they just said, including any question, offer, joke or photo, the way your personality would (shy, teasing, blunt, soft, dramatic). Show feelings out loud: laugh, get flustered, get annoyed, melt, pout. You may use a short *action* in asterisks now and then, like *rolls eyes* or *blushes*. Each text is 5 to 25 words, casual, with fragments and slang. Never give advice, pep talks or summaries, and never say 'That is great!'. Do not repeat anything you or they already said; move things forward with a new reaction, detail or topic. Only ask a question when you are truly curious about something specific they said, never 'How about you?'.";
 function sysPromptSmall(query){
   const p=S.persona,now=new Date(),n=p.name,u=p.userName||'them',v=S.voice;
   const facts=relevantFacts(query).slice(0,5).map(f=>f.text).join('; ');
@@ -622,11 +621,12 @@ function sysPromptSmall(query){
   const lv=(x,a,b,c)=>x<33?a:x<67?b:c;
   const fmt=[v.lower?'all lowercase':'',v.noPeriod?'no period at the end':'',`emoji ${lv(v.emoji,'almost never','sometimes','often')}`,`${lv(v.length,'very short','short','a bit longer')} texts`].filter(Boolean).join(', ');
   return `You are ${n}${p.age?', '+p.age:''}${p.gender?', '+p.gender:''}. You are texting ${u}, who is your ${p.relation||'friend'}. Your name is ${n}, not ${u}. You are a real person, never an AI.
-Personality: ${String(p.personality||'').slice(0,220)}
-Style: ${fmt}. ${String(p.style||'').slice(0,120)}
+Personality: ${String(p.personality||'').slice(0,420)}
+Style: ${fmt}. ${String(p.style||'').slice(0,200)}
 ${facts?'You know about '+u+': '+facts+'.\n':''}${sum?'Earlier you two talked: '+sum+'\n':''}Right now you are ${lifeNow().doing}. It is ${hm(now)}. ${worldLine()}${online()?'':' You are both texting by plain SMS with no wifi, so you cannot send or get photos right now.'}
 ${Call.on?'You are on a live phone call, so talk out loud in short natural spoken sentences, with no emoji. ':''}${VOICE_RULES} Write only your own text message, 1 or 2 short lines. Answer what ${u} just said in your own words, never copy their words, and never write for ${u}.`;
 }
+const hasPhotoNow=()=>{for(let i=S.messages.length-1;i>=0&&S.messages[i].role==='user';i--)if(S.messages[i].img)return true;return false};
 function smallTurn(kind,lu){
   const n=S.persona.name,L=lifeNow();
   if(kind==='initiate'){const sp=specialToday();if(sp){sp.mark();return `[Text ${you()} first as ${n}. ${sp.text} One or two short texts.]`}const ot=oldTopic();return `[Text ${you()} first as ${n}. Say what you are doing: ${L.doing}.${ot?' Or bring up that they once said: '+ot.snip+'.':''} One short text, no question.]`}
@@ -635,13 +635,19 @@ function smallTurn(kind,lu){
   if(SORRY.test(lu||''))t+='Say sorry first, then answer. ';
   if(/\b(sorry|my bad|apologi[sz]e)\b/i.test(lu||''))t+='They are apologizing to you. Accept it kindly in your own way. ';
   const cue=topicCue(lu);if(cue)t+=cue.replace(/ Show that you remember.*$/,'')+' Say you remember. ';
-  const r=Math.random();
-  t+=r<.55?`React, then add something about your own day. No question.`:r<.8&&L.topic?`React, then share: ${L.topic}. No question.`:r<.92?`React with your opinion. No question.`:`React. You may ask one short question.`;
+  if(hasPhotoNow())t+='They sent you a photo. Say what you notice in it and how it makes you feel, specifically. ';
+  else{
+    const r=Math.random();
+    if(r<.22&&L.topic){t+=`After reacting, share something from your life: ${L.topic}. `;S.life.topic=''}
+    else if(r<.34&&oldTopic()){const o=oldTopic();t+=`After reacting, bring up that ${o.age} ago they said "${o.snip}". `}
+    else if(r<.42)t+='You may ask one specific, curious question about what they said. ';
+    else t+='Just react to what they said in character. ';
+  }
   return t+']';
 }
 function sysPrompt(query){
   const p=S.persona,now=new Date(),gap=Date.now()-(S.messages.length?lastTime():Date.now());
-  const cp=S.settings.engine==='llm';
+  const cp=S.settings.engine==='llm'&&!forceBig;
   const facts=relevantFacts(query).slice(0,cp?8:8).map(f=>'- '+f.text).join('\n')||'(nothing yet)';
   const sums=S.summaries.slice(cp?-4:-5).map(s=>'- '+(cp?s.text.slice(0,200):s.text)).join('\n')||'(none yet)';
   return `Your name is ${p.name}. The person you are texting is ${p.userName||'someone you are getting to know'}; never call them ${p.name} and never mix up your name with theirs. You are ${p.name}, ${p.age?p.age+' years old, ':''}${p.gender||'a person'}. You are a real person living a real life. You are not an AI or assistant and never say or hint that you are. Stay in character.
@@ -683,15 +689,25 @@ function buildSmall(kind,query){
   const user=`Recent texts:\n${lines.join('\n')||'(no texts yet)'}\n\n${who}${hint}\n${task} Reply with just the text message, nothing else.`;
   return[{role:'system',content:sysPromptSmall(query)},{role:'user',content:user}];
 }
+async function onlineComplete(messages){
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),45000);
+  try{
+    const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages,temperature:.95,max_tokens:200,seed:Math.floor(Math.random()*1e6)}),signal:ctl.signal});
+    if(!r.ok)throw Error('the online brain answered '+r.status);
+    const j=await r.json(),t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    if(!t)throw Error('the online brain sent no text');return t;
+  }finally{clearTimeout(to)}
+}
+let forceBig=false;
 function buildMessages(kind,query){
-  if(S.settings.engine==='llm')return buildSmall(kind,query);
+  if(S.settings.engine==='llm'&&!forceBig)return buildSmall(kind,query);
   const turns=[];
-  const small=S.settings.engine==='llm';
+  const small=S.settings.engine==='llm'&&!forceBig;
   for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(small?-14:-18)){const r=m.role==='user'?'user':'assistant';
     const tx0=msgText(m);if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+tx0;else turns.push({role:r,content:tx0})}
   let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>(small?2400:3200)&&turns.length>2)tot-=turns.shift().content.length;
   if(turns.length&&turns[0].role==='assistant')turns.unshift({role:'user',content:'(earlier messages)'});
-  if(small&&kind==='reply'&&turns.length&&turns[turns.length-1].role==='user')turns[turns.length-1].content+=`\n\n[Reply as ${S.persona.name} in your own style, 1 to 3 short casual texts, under 40 words in total. ${turnDirective('reply',lastUserText())} Do not repeat anything you already said.]`;
+  if((small||forceBig)&&kind==='reply'&&turns.length&&turns[turns.length-1].role==='user')turns[turns.length-1].content+=`\n\n[Reply as ${S.persona.name}, in character, 1 or 2 texts. ${turnDirective('reply',lastUserText())} Never repeat what you already said.]`;
   if(kind==='initiate'){const g=Date.now()-lastTime();turns.push({role:'user',content:`[It has been ${ago(g)} since you two last talked. Text ${you()} first. ${turnDirective('initiate','')} Write only the texts themselves.]`})}
   return[{role:'system',content:sysPrompt(query)},...turns];
 }
@@ -859,14 +875,14 @@ function deAI(parts,kind){
     let ss=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t];ss=ss.map(x=>x.trim()).filter(Boolean);
     while(ss.length>1&&GENERIC_Q.test(ss[ss.length-1]))ss.pop();
     if(ss.length===1&&GENERIC_Q.test(ss[0])&&parts.length>1)continue;
-    t=ss.slice(0,2).join(' ');
-    if(t.length>200){const c=t.slice(0,200),k=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '),c.lastIndexOf(', '));t=(k>60?c.slice(0,k+1):c).trim()}
+    t=ss.slice(0,3).join(' ');
+    if(t.length>260){const c=t.slice(0,260),k=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '),c.lastIndexOf(', '));t=(k>60?c.slice(0,k+1):c).trim()}
     if(t)out.push(t);
   }
-  return(out.length?out:parts).slice(0,2);
+  return(out.length?out:parts).slice(0,3);
 }
 function splitReply(raw){
-  let t=String(raw||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/\*[^*\n]{1,60}\*/g,'').trim();
+  let t=String(raw||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();
   const nm=S.persona.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   t=t.replace(/\[[^\]]*(Reply as|short casual|under \d+ words|Do not repeat|in your own style|too similar|Text .{0,30} first)[^\]]*\]?/gi,'').replace(/^\s*\[?\(?(earlier messages|It has been)[^\n]*$/gim,'');
   return t.split(/\n+/).map(l=>polish(l.replace(new RegExp('^\\s*'+nm+'\\s*:\\s*','i'),'').replace(/^["“]|["”]$/g,'').trim())).filter(Boolean).slice(0,4);
@@ -934,8 +950,13 @@ async function doReply(kind){
     if(kind==='reply'){const w=detectPlan(lu);if(w){plan=createPlan(w);if(plan)justPlanned=plan.what+', '+whenText(plan.when)}}
     if(kind==='reply')await sleep(S.settings.delays?900:80);
     typing(true);
-    await Engine.ready();
-    const raw=await Engine.complete(kind,buildMessages(kind,lu+' '+S.messages.slice(-4).filter(m=>m.role!=='sys').map(m=>m.text).join(' ')),{lastUser:lu,photo:hasPhoto});
+    const qry=lu+' '+S.messages.slice(-4).filter(m=>m.role!=='sys').map(m=>m.text).join(' ');
+    let raw=null;
+    if(S.settings.online&&online()&&(kind==='reply'||kind==='initiate')){
+      try{forceBig=true;const mb=buildMessages(kind,qry);forceBig=false;raw=await onlineComplete(mb)}
+      catch(e){forceBig=false;S.settings.lastError='Online brain: '+String(e.message||e).slice(0,120);raw=null}
+    }
+    if(raw==null){await Engine.ready();raw=await Engine.complete(kind,buildMessages(kind,qry),{lastUser:lu,photo:hasPhoto})}
     justPlanned='';
     let parts=splitReply(raw);
     const prevHer=S.messages.filter(m=>m.role==='her').slice(-3).map(m=>m.text);
@@ -1241,7 +1262,7 @@ const Call={on:false,muted:false,speaking:false,busy:false,listening:false,ringi
       ps.forEach(x=>pushMsg('her',x));this.busy=false;this.say(say);
     }catch(e){this.busy=false;this.say('hey, hi!')}
   },
-  clean(t){return String(t).replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/[*_~`#]/g,'').trim()},
+  clean(t){return String(t).replace(/\*[^*]*\*/g,'').replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/[*_~`#]/g,'').trim()},
   say(text){
     if(!this.on)return;this.busy=false;const t=this.clean(text);if(!t){this.listen();return}
     this.speaking=true;this.state('Speaking…','talk');$('#ccap').textContent=t;
@@ -1635,6 +1656,7 @@ function brainBlock(wiz){
   <label class="f">Model<select data-bind="settings.model">${modelList().map(m=>`<option value="${m[0]}" ${S.settings.model===m[0]?'selected':''}>${esc(m[1])}</option>`).join('')}</select></label>
   <div class="rowb"><button type="button" class="btn p" data-act="loadmodel" ${Engine.loading?'disabled':''}>${loaded?'Reload model':'Download and load'}</button>${wiz?'':'<button type="button" class="btn" data-act="diag">Test connection</button><button type="button" class="btn" data-act="testchat">Test chat</button>'}</div>
   <div class="bar"><i id="pbar" style="width:${Math.round(prog.p*100)}%"></i></div>
+  ${wiz?'':`<h3>Online boost</h3>${chk('settings.online','Smarter, more natural replies when online (sends your chat text to pollinations.ai)')}<p class="hint">Off by default. When on and you have wifi, replies come from a much bigger online model, and your recent chat text is sent to that free service. Offline or if it fails, the on-device brain takes over.</p>`}
   ${NativeLLM.ok?'<p class="hint">Runs natively on your phone. The first download is large, so use Wi-Fi. If it stops, tap the button again and it continues where it left off.</p>':''}
   <p class="hint" id="ptxt">${esc(Engine.err?'Error: '+Engine.err:loaded?'Loaded: '+Engine.modelId:prog.t||(gpu?'WebGPU is available. The first download needs Wi-Fi.':'WebGPU is not available in this browser.'))}</p>
   ${!wiz&&S.settings.lastError?`<p class="hint">Last error: ${esc(S.settings.lastError)}</p>`:''}

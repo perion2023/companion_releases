@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Companion</title>
+<title>Remi</title>
 <meta name="claude:search" content="A texting-style chat app with an AI character that runs on the phone. You edit who they are and how they see you, and their mood, feelings and personality shift as you talk. They keep facts and conversation summaries as memory. Works offline once installed. Similar to a companion chatbot or messaging app.">
 <meta name="theme-color" content="#2f6f5e">
 <link rel="manifest" href="manifest.webmanifest">
@@ -239,7 +239,7 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
   <input type="file" id="ppick" accept="image/*" hidden>
 </form>
 <div id="home">
-  <div class="hm-top"><button class="hm-me" id="hprof2" aria-label="Their profile"><span class="av" id="hav2"></span></button><span class="hm-word">Companion</span><button class="ib" id="hgear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button></div>
+  <div class="hm-top"><button class="hm-me" id="hprof2" aria-label="Their profile"><span class="av" id="hav2"></span></button><span class="hm-word">Remi</span><button class="ib" id="hgear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button></div>
   <div class="hm-scroll">
     <div class="hm-label">Story</div>
     <button class="hm-story" id="hstory"><span class="ring"><span class="av" id="hav"></span></span><span class="tx"><b id="hnm"></b><small id="hst"></small></span><span class="fire" id="hstreak"></span></button>
@@ -413,7 +413,7 @@ const fresh=()=>({v:1,
     firstMessage:'',source:'',userName:'',userNick:'',userAbout:'',userStats:''},
   setup:{done:false,fresh:false},
   voice:{preset:'casual',formality:30,emoji:40,length:35,slang:40,lower:false,noPeriod:false,stretch:false,catchphrases:'',samples:''},
-  look:{theme:'teal',mode:'auto',meColor:'',themColor:'',shape:'snap',snapped:false,density:'comfy',fontSize:16,font:'system',stamps:'gaps',anim:'pop',typing:'dots',showAvatar:true,bgType:'none',bgColor:'#dfe7e3',bgGrad:'dusk',bgPattern:'dots',bgImage:'',dim:35,blur:0,avatar:'',emoji:'',color:''},
+  look:{theme:'ember',mode:'auto',meColor:'',themColor:'',shape:'snap',snapped:false,density:'comfy',fontSize:16,font:'system',stamps:'gaps',anim:'pop',typing:'dots',showAvatar:true,bgType:'none',bgColor:'#dfe7e3',bgGrad:'dusk',bgPattern:'dots',bgImage:'',dim:35,blur:0,avatar:'',emoji:'',color:''},
   plans:[],pings:[],nidSeq:1000,archive:[],
   notif:{enabled:true,quietFrom:'23:00',quietTo:'08:00',checkins:true},
   topics:{},call:{voice:'',pitch:100,rate:100},world:null,dates:[],msDone:[],mood:{...BASE_MOOD},base:{...BASE_MOOD},
@@ -1048,7 +1048,7 @@ function pushWidget(){
 function status(){
   $('#st').textContent=typingOn?'typing…':Avail.asleep()?'asleep 💤':Avail.away()?'away':(Date.now()-lastTime()<6e5||!S.messages.length?'online':'last seen '+ago(Date.now()-lastTime())+' ago');pushWidget();
 }
-function header(){$('#nm').textContent=S.persona.name||'?';avatarEl($('#av'));document.title=S.persona.name||'Companion';const n=streak();$('#streak').textContent=n>=2?'🔥 '+n:''}
+function header(){$('#nm').textContent=S.persona.name||'?';avatarEl($('#av'));document.title=S.persona.name||'Remi';const n=streak();$('#streak').textContent=n>=2?'🔥 '+n:''}
 function showNotice(){
   const el=$('#notice');
   if(typeof Upd!=='undefined'&&Upd.latest&&Upd.latest.n>Upd.build){
@@ -1521,6 +1521,7 @@ async function proactive(){
 let justPlanned='';
 /* ---------- looks: themes, background, bubbles ---------- */
 const THEMES={
+ ember:{n:'Ember',l:{bg:'#f6f0ea',panel:'#ffffff',ink:'#241a14',accent:'#d9642b',me:'#d9642b',them:'#ffffff'},d:{bg:'#0b0a0c',panel:'#151316',ink:'#f2ece6',accent:'#ff8a4c',me:'#c2511f',them:'#201c1f'}},
  teal:{n:'Teal',l:{bg:'#eef1f4',panel:'#ffffff',ink:'#15202b',accent:'#2f6f5e',me:'#2f6f5e',them:'#ffffff'},d:{bg:'#0e1418',panel:'#161e24',ink:'#e6edf2',accent:'#5fc0a5',me:'#3f8f7a',them:'#1f2a32'}},
  midnight:{n:'Midnight',l:{bg:'#eceefb',panel:'#ffffff',ink:'#171a33',accent:'#4a56d6',me:'#4a56d6',them:'#ffffff'},d:{bg:'#0b0d1f',panel:'#12152c',ink:'#e8eaff',accent:'#8c96ff',me:'#4f5bd9',them:'#1c2040'}},
  sakura:{n:'Sakura',l:{bg:'#fbeff3',panel:'#ffffff',ink:'#3a1f2b',accent:'#d6527f',me:'#d6527f',them:'#ffffff'},d:{bg:'#1c1015',panel:'#26161d',ink:'#fbe8ef',accent:'#f08cae',me:'#c24a74',them:'#33202a'}},
@@ -2190,7 +2191,7 @@ document.addEventListener('change',async e=>{
   }
   if(e.target.name==='eng'){S.settings.engine=e.target.value;save();if(e.target.value==='llm'&&Engine.mode!=='llm'&&!Engine.loading)loadBrain();refreshUI();showNotice()}
   if(e.target.id==='imp'&&e.target.files[0]){
-    const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!o.persona||!Array.isArray(o.messages))throw Error('not a Companion backup');S=merge(fresh(),o);save();header();renderMessages();renderPane();$('#dstat').textContent='Imported.'}catch(err){$('#dstat').textContent='Import failed: '+err.message}};r.readAsText(e.target.files[0]);
+    const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||!o.persona||!Array.isArray(o.messages))throw Error('not a Remi backup');S=merge(fresh(),o);save();header();renderMessages();renderPane();$('#dstat').textContent='Imported.'}catch(err){$('#dstat').textContent='Import failed: '+err.message}};r.readAsText(e.target.files[0]);
   }
 });
 const onAct=async e=>{
@@ -2255,7 +2256,7 @@ const Upd={build:0,version:'',latest:null,msg:'',
     const L=this.latest;if(!L)return;const P=Capacitor.Plugins.ApkUpdater;
     try{
       const c=await P.canInstall();
-      if(!c.allowed){this.msg='Android needs your OK first. Allow installs from Companion on the screen that opens, come back, and tap Install again.';this.ui();await P.openInstallSettings();return}
+      if(!c.allowed){this.msg='Android needs your OK first. Allow installs from Remi on the screen that opens, come back, and tap Install again.';this.ui();await P.openInstallSettings();return}
       this.msg='Downloading…';this.ui(0);
       const h=await P.addListener('progress',e=>{if(e.total>0){this.msg=`Downloading… ${Math.round(e.received/e.total*100)}%`;this.ui(e.received/e.total)}});
       try{await P.download({url:L.url})}finally{h.remove()}

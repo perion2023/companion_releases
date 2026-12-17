@@ -1,6 +1,6 @@
 {
-  "name": "Companion",
-  "short_name": "Companion",
+  "name": "Remi",
+  "short_name": "Remi",
   "description": "A texting companion that runs on your phone, offline.",
   "start_url": "./",
   "scope": "./",

@@ -1,6 +1,6 @@
 {
   "appId": "app.companion.chat",
-  "appName": "Companion",
+  "appName": "Remi",
   "webDir": "www",
   "server": { "androidScheme": "https" },
   "android": { "allowMixedContent": false }

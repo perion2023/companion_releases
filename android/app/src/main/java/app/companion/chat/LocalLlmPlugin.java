@@ -175,14 +175,26 @@ public class LocalLlmPlugin extends Plugin {
         if (!f.exists()) { call.reject("The model file is not downloaded yet"); return; }
         try {
             if (llm != null) { llm.close(); llm = null; }
-            LlmInference.LlmInferenceOptions o = LlmInference.LlmInferenceOptions.builder()
-                .setModelPath(f.getAbsolutePath())
-                .setMaxTokens(call.getInt("maxTokens", 1280))
-                .setMaxTopK(64)
-                .setPreferredBackend(LlmInference.Backend.CPU)
-                .build();
-            llm = LlmInference.createFromOptions(getContext(), o);
-            call.resolve();
+            long t0 = System.currentTimeMillis();
+            String used = "cpu";
+            boolean wantGpu = Boolean.TRUE.equals(call.getBoolean("gpu", false));
+            if (wantGpu) {
+                try {
+                    llm = LlmInference.createFromOptions(getContext(), LlmInference.LlmInferenceOptions.builder()
+                        .setModelPath(f.getAbsolutePath()).setMaxTokens(call.getInt("maxTokens", 1280)).setMaxTopK(64)
+                        .setPreferredBackend(LlmInference.Backend.GPU).build());
+                    used = "gpu";
+                } catch (Throwable g) { llm = null; used = "cpu (gpu failed: " + g.getMessage() + ")"; }
+            }
+            if (llm == null) {
+                llm = LlmInference.createFromOptions(getContext(), LlmInference.LlmInferenceOptions.builder()
+                    .setModelPath(f.getAbsolutePath()).setMaxTokens(call.getInt("maxTokens", 1280)).setMaxTopK(64)
+                    .setPreferredBackend(LlmInference.Backend.CPU).build());
+            }
+            JSObject lr = new JSObject();
+            lr.put("backend", used);
+            lr.put("ms", System.currentTimeMillis() - t0);
+            call.resolve(lr);
         } catch (Throwable t) {
             llm = null;
             call.reject("Could not start the model: " + t);
@@ -254,6 +266,9 @@ public class LocalLlmPlugin extends Plugin {
         float topP = call.getFloat("topP", 0.95f);
         int topK = call.getInt("topK", 40);
         final int maxChars = call.getInt("maxChars", 700);
+        final boolean stream = Boolean.TRUE.equals(call.getBoolean("stream", false));
+        final long tStart = System.currentTimeMillis();
+        final long[] tFirst = {0};
         LlmInferenceSession s = null;
         try {
             LlmInferenceSession.LlmInferenceSessionOptions so = LlmInferenceSession.LlmInferenceSessionOptions.builder()
@@ -264,7 +279,8 @@ public class LocalLlmPlugin extends Plugin {
             final LlmInferenceSession ss = s;
             final boolean[] stopped = {false};
             var fut = s.generateResponseAsync((part, fin) -> {
-                if (part != null) sb.append(part);
+                if (part != null) { sb.append(part); if (tFirst[0] == 0 && sb.length() > 0) tFirst[0] = System.currentTimeMillis() - tStart; }
+                if (stream && part != null) { JSObject pe = new JSObject(); pe.put("text", sb.toString()); notifyListeners("genPartial", pe); }
                 if (!stopped[0] && (sb.length() >= maxChars || sb.indexOf("<|im_end|>") >= 0 || sb.indexOf("<|end|>") >= 0 || sb.indexOf("<|endoftext|>") >= 0)) {
                     stopped[0] = true;
                     try { ss.cancelGenerateResponseAsync(); } catch (Throwable x) { }
@@ -273,6 +289,8 @@ public class LocalLlmPlugin extends Plugin {
             try { fut.get(240, TimeUnit.SECONDS); } catch (Throwable x) { if (!stopped[0] && sb.length() == 0) throw x; }
             JSObject r = new JSObject();
             r.put("text", sb.toString());
+            r.put("ms", System.currentTimeMillis() - tStart);
+            r.put("firstMs", tFirst[0]);
             call.resolve(r);
         } catch (Throwable t) {
             call.reject("Generation failed: " + t);

@@ -365,7 +365,9 @@ function nativeShim(m){
       if(o.response_format&&ms.length)ms[ms.length-1].content+='\n\nRespond with only the JSON object.';
       let prompt=fmt(ms);
       while(prompt.length>3200&&ms.length>2){ms.splice(1,1);prompt=fmt(ms)}
-      const r=await NativeLLM.p().generate({prompt,temperature:Math.min(o.temperature??.7,m.tmpl==='phi'?.85:.7),topP:.9,topK:30,maxChars:(o.max_tokens||170)*4});
+      let lh=null;if(o.onPartial)lh=await NativeLLM.p().addListener('genPartial',e=>{try{o.onPartial(e.text)}catch(x){}});
+      let r;try{r=await NativeLLM.p().generate({prompt,stream:!!o.onPartial,temperature:Math.min(o.temperature??.7,m.tmpl==='phi'?.85:.7),topP:.9,topK:30,maxChars:(o.max_tokens||170)*4})}finally{if(lh)lh.remove()}
+      Diag.rec({kind:o.kind||'?',ms:r.ms,first:r.firstMs,chars:String(r.text||'').length,plen:prompt.length,model:m.id,be:Engine.backend||'cpu'});
       const t=fixBytes(String(r.text||'').split('<|im_end|>')[0].split('<|end|>')[0].split('<|endoftext|>')[0]).replace(/\\n/g,'\n').trim();
       return{choices:[{message:{content:t}}]};
     }}},
@@ -635,8 +637,16 @@ ${facts?'You know about '+u+': '+facts+'.\n':''}${sum?'Earlier you two talked: '
 ${Call.on?'You are on a live phone call, so talk out loud in short natural spoken sentences, with no emoji. ':''}${VOICE_RULES} Write only your own text message, 1 or 2 short lines. Answer what ${u} just said in your own words, never copy their words, and never write for ${u}.`;
 }
 const hasPhotoNow=()=>{for(let i=S.messages.length-1;i>=0&&S.messages[i].role==='user';i--)if(S.messages[i].img)return true;return false};
+function awareNote(){
+  const her=S.messages.filter(m=>m.role==='her'&&!m.img).slice(-14),said=her.slice(-8).map(m=>'"'+m.text.replace(/\s+/g,' ').slice(0,55)+'"');
+  const rec=S.messages.filter(m=>m.role!=='sys'&&!m.img).slice(-4),kw=[];rec.forEach(m=>topicWords(m.text).forEach(w=>{if(!kw.includes(w))kw.push(w)}));
+  let n='';
+  if(said.length>=2)n+=`You already told them: ${said.join('; ')}. Do not repeat or rephrase any of that; say something new. `;
+  if(kw.length)n+=`The conversation is currently about: ${kw.slice(0,5).join(', ')}. Stay consistent with what was already said. `;
+  return n;
+}
 function stateNote(){
-  let n=wakeNote?wakeNote+' ':'';
+  let n=(wakeNote?wakeNote+' ':'')+awareNote();
   const us=S.messages.filter(m=>m.role==='user'&&!m.img).slice(-4);
   if(us.length>=2){
     const cur=topicWords(us[us.length-1].text),prev=new Set(us.slice(0,-1).flatMap(m=>topicWords(m.text)));
@@ -809,6 +819,30 @@ const Demo={
 };
 
 /* ---------- engine ---------- */
+const Diag={load:null,errs:[],
+  rec(r){try{(S.diag=S.diag||[]).push({...r,t:Date.now()});if(S.diag.length>60)S.diag.shift()}catch(e){}},
+  text(){
+    const d=S.diag||[],rep=d.filter(x=>x.kind==='reply'),avg=(a,k)=>a.length?Math.round(a.reduce((s,x)=>s+(x[k]||0),0)/a.length):0;
+    const cps=rep.length?Math.round(rep.reduce((s,x)=>s+(x.chars||0),0)/Math.max(1,rep.reduce((s,x)=>s+((x.ms||1)-(x.first||0)),0))*1000):0;
+    const L=[];
+    L.push('=== COMPANION DIAGNOSTICS ===');
+    L.push(`build ${Upd.build||'?'} v${Upd.version||'?'} | native ${isNative()} | ua ${navigator.userAgent.slice(0,120)} | mem ${navigator.deviceMemory||'?'}GB cores ${navigator.hardwareConcurrency||'?'}`);
+    L.push(`engine ${S.settings.engine} model ${S.settings.model} mode ${Engine.mode} backend ${Engine.backend||'?'} gpuSetting ${!!S.settings.gpu} online ${!!S.settings.online}`);
+    L.push(`model load: ${Diag.load?`${Diag.load.model} ${Diag.load.ms}ms ${Diag.load.be}`:'(not this session)'}`);
+    L.push(`reply speed: n=${rep.length} avg total ${avg(rep,'ms')}ms, first text ${avg(rep,'first')}ms, avg prompt ${avg(rep,'plen')} chars, ~${cps} chars/sec after first`);
+    const upd=d.filter(x=>x.kind==='update');L.push(`mood update: n=${upd.length} avg ${avg(upd,'ms')}ms`);
+    L.push(`last error: ${S.settings.lastError||'none'}`);
+    L.push(`settings: delays ${S.settings.delays} proactive ${S.settings.proactive} avail ${S.settings.avail!==false} realPics ${S.settings.realPics} picOffUntil ${S.settings.picOffUntil||0}`);
+    L.push(`state: ${S.messages.length} msgs, ${S.facts.length} facts, ${S.summaries.length} summaries, asleep ${Avail.asleep()} away ${Avail.away()}, held replies ${S.pings.filter(p=>p.kind==='reply'&&p.status==='ready').length}`);
+    L.push('--- recent calls ---');
+    d.slice(-14).forEach(x=>L.push(`${new Date(x.t).toLocaleTimeString()} ${x.kind} ${x.ms}ms first ${x.first}ms ${x.chars}ch prompt ${x.plen}`));
+    L.push('--- last 24 messages (flags: REPEAT, Q-END, LONG) ---');
+    const ms=S.messages.filter(m=>m.role!=='sys').slice(-24);
+    ms.forEach((m,i)=>{const fl=[];if(m.role==='her'){if(/\?\s*$/.test(m.text))fl.push('Q-END');if(m.text.length>200)fl.push('LONG');const pr=ms.slice(0,i).filter(x=>x.role==='her').slice(-3);if(pr.some(x=>jac(x.text,m.text)>.5))fl.push('REPEAT')}
+      L.push(`${m.role==='user'?'ME':'HER'}${m.seen?'*':''}: ${m.img?'[photo] ':''}${m.text}${fl.length?'  <'+fl.join(',')+'>':''}`)});
+    return L.join('\n');
+  }
+};
 const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.resolve(),
   async load(id,onp){
     if(this.loading)return this.loading;
@@ -825,8 +859,10 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
           this.phase='start';const t0=Date.now(),big=m.id==='phi4-mini';
           const iv=setInterval(()=>onp&&onp(1,`Starting the model… ${Math.round((Date.now()-t0)/1000)}s. ${big?'This big one can take a few minutes the first time.':'The first start can take about a minute.'}`),1500);
           onp&&onp(1,'Starting the model…');
-          try{await Promise.race([P.load({file:m.file,maxTokens:1280}),new Promise((_,no)=>setTimeout(()=>no(Error('The model did not start after 5 minutes. The phone may not have enough free memory for it.')),300000))])}
+          let lr=null;
+          try{lr=await Promise.race([P.load({file:m.file,maxTokens:1280,gpu:!!S.settings.gpu}),new Promise((_,no)=>setTimeout(()=>no(Error('The model did not start after 5 minutes. The phone may not have enough free memory for it.')),300000))])}
           finally{clearInterval(iv)}
+          this.backend=lr&&lr.backend;Diag.load={model:m.id,ms:lr&&lr.ms,be:lr&&lr.backend,at:Date.now()};
           this.llm=nativeShim(m);this.mode='llm';this.modelId=m.id;this.err='';
           return;
         }
@@ -854,8 +890,10 @@ const Engine={llm:null,mode:'demo',modelId:'',loading:null,err:'',q:Promise.reso
   },
   complete(kind,messages,ctx){
     const run=async()=>{
+      if(kind==='update'&&ctx&&ctx.low&&replying)return '{}';
       if(this.mode!=='llm'||S.settings.engine!=='llm'){const d=Demo[kind](ctx||{});return Array.isArray(d)?d.join('\n'):d}
       const o={messages,temperature:kind==='update'?.3:kind==='summary'?.4:kind==='character'?.7:kind==='pings'?.8:.9,top_p:.95,max_tokens:kind==='update'?330:kind==='summary'?220:kind==='character'?480:kind==='pings'?280:110};
+      o.kind=kind;if(ctx&&ctx.onPartial)o.onPartial=ctx.onPartial;
       if(kind==='update'||kind==='pings'||kind==='character'){try{const r=await this.llm.chat.completions.create({...o,response_format:{type:'json_object'}});return r.choices[0].message.content}catch(e){}}
       const call=async opts=>{
         const r=await Promise.race([this.llm.chat.completions.create(opts),new Promise((_,no)=>setTimeout(()=>no(Error('the model took over 2 minutes to answer')),120000))]);
@@ -937,13 +975,19 @@ function renderMessages(freshId){
     const stt=snapStyle&&i===lastUserIdx?`<div class="stt">${(m.seen||herAfter)?'Opened':'Delivered'}</div>`:'';
     h+=`<div class="row ${m.role}${grp?' grp':''}">${a}<div class="col">${lbl}${body}${ts}${stt}</div></div>`;prev=m;
   }
-  if(typingOn&&L.typing!=='status')h+=`<div class="row her typing">${!snapStyle&&L.showAvatar?mini:''}<div class="col">${snapStyle?`<div class="lbl">${esc((S.persona.name||'?').toUpperCase())}</div>`:''}<div class="bub" aria-label="typing"><i></i><i></i><i></i></div></div></div>`;
+  if(typingOn&&L.typing!=='status')h+=`<div class="row her typing">${!snapStyle&&L.showAvatar?mini:''}<div class="col">${snapStyle?`<div class="lbl">${esc((S.persona.name||'?').toUpperCase())}</div>`:''}<div class="bub" aria-label="typing">${streamT?esc(streamT):'<i></i><i></i><i></i>'}</div></div></div>`;
   list.innerHTML=h;hydrateImgs(list);
   if(near||typingOn||freshId)list.scrollTop=list.scrollHeight;
 }
 list.addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(b)cancelPlan(b.dataset.plan)});
 function note(t){const d=document.createElement('div');d.className='note';d.textContent=t;list.appendChild(d);list.scrollTop=list.scrollHeight}
 function typing(on){typingOn=on;renderMessages();status()}
+let streamT='',streamTimer=0;
+function cleanPartial(t){
+  let s=String(t||'').split('<|')[0];s=fixBytes(s).replace(/\\n/g,'\n').replace(/\[[^\]]*$/,'').replace(new RegExp('^\\s*'+String(S.persona.name||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*:\\s*','i'),'').trim();
+  s=s.split(/\n+/)[0];return s.slice(0,260);
+}
+function streamPaint(){if(streamTimer)return;streamTimer=setTimeout(()=>{streamTimer=0;if(streamT)renderMessages()},120)}
 function markSeen(){let c=false;S.messages.forEach(m=>{if(m.role==='user'&&!m.seen){m.seen=Date.now();c=true}});if(c){save();renderMessages()}}
 let wakeNote='',lastWSig='';
 const Avail={
@@ -1003,7 +1047,11 @@ async function doReply(kind){
       try{forceBig=true;const mb=buildMessages(kind,qry);forceBig=false;raw=await onlineComplete(mb)}
       catch(e){forceBig=false;S.settings.lastError='Online brain: '+String(e.message||e).slice(0,120);raw=null}
     }
-    if(raw==null){await Engine.ready();raw=await Engine.complete(kind,buildMessages(kind,qry),{lastUser:lu,photo:hasPhoto})}
+    let streamed=false;
+    if(raw==null){await Engine.ready();
+      const sctx={lastUser:lu,photo:hasPhoto};
+      if(!holdAt&&!Call.on&&(kind==='reply'||kind==='initiate')&&Engine.mode==='llm'&&NativeLLM.ok)sctx.onPartial=t=>{const c=cleanPartial(t);if(c){streamed=true;streamT=c;streamPaint()}};
+      try{raw=await Engine.complete(kind,buildMessages(kind,qry),sctx)}finally{streamT='';streamTimer=0}}
     justPlanned='';
     let parts=splitReply(raw);
     const prevHer=S.messages.filter(m=>m.role==='her').slice(-3).map(m=>m.text);
@@ -1024,7 +1072,7 @@ async function doReply(kind){
     }
     if(holdAt){S.pings.push({id:uid(),planId:null,kind:'reply',at:holdAt,text:parts[0],texts:parts,status:'ready',nid:++S.nidSeq,forT:Date.now()});wakeNote='';save();queueSync();typingOn=false;renderMessages();status();return}
     wakeNote='';
-    await sleep(Math.min(delayFor(parts[0]),1800));
+    if(!streamed)await sleep(Math.min(delayFor(parts[0]),1800));
     for(let i=0;i<parts.length;i++){
       if(i>0&&!Call.on){typing(true);await sleep(delayFor(parts[i]))}
       typingOn=false;pushMsg('her',parts[i],kind==='initiate'?{init:1}:undefined);status();
@@ -1035,7 +1083,9 @@ async function doReply(kind){
     snapNote='';
     if(plan)planCard(plan);
     if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&!isNative()){try{new Notification(S.persona.name,{body:parts[0],icon:'icon-192.png'})}catch(e){}}
-    let uj=null;try{uj=parseJSON(await Engine.complete('update',updateMessages(),{lastUser:lu||'',reply:parts.join(' ')}));applyUpdate(uj)}catch(e){S.settings.lastError='Mood update failed: '+String(e.message||e).slice(0,200)}
+    save();syncBindings();header();
+    (async()=>{try{
+    let uj=null;try{uj=parseJSON(await Engine.complete('update',updateMessages(),{lastUser:lu||'',reply:parts.join(' '),low:true}));applyUpdate(uj)}catch(e){S.settings.lastError='Mood update failed: '+String(e.message||e).slice(0,200)}
     const lp=uj&&typeof uj.plan==='string'?uj.plan.trim().slice(0,40):'';
     if(kind==='reply'&&lp){
       if(plan)plan.what=lp;
@@ -1044,6 +1094,7 @@ async function doReply(kind){
     save();syncBindings();header();
     if(plan||S.pings.some(p=>p.status==='pending')){try{await genPings();queueSync();renderMessages()}catch(e){}}
     maybeSummarize(false);
+    }catch(e){S.settings.lastError='Background update failed: '+String(e.message||e).slice(0,160)}})();
   }catch(e){justPlanned='';snapNote='';typing(false);if(Call.on)Call.relisten();const m=String(e.message||e).slice(0,300);S.settings.lastError='Reply failed: '+m;save();note('Couldn\'t reply: '+m);
     const el=$('#notice');el.innerHTML=`<div class="notice"><span>Couldn't reply: ${esc(m)}</span><button id="n4">Details</button><button id="n5" aria-label="Dismiss">✕</button></div>`;$('#n4').onclick=()=>openSheet('brain');$('#n5').onclick=()=>showNotice()}
 }
@@ -1977,6 +2028,10 @@ async function extraAct(a,b){
       }
       if(!testAbort)log.push('Done.');show();testRun=false;testAbort=false;b.textContent=origTxt;b.disabled=false;return true}
     case'diag':b.disabled=true;await runDiag();b.disabled=false;return true;
+    case'diag':{
+      const tx=Diag.text();let ok=false;try{await navigator.clipboard.writeText(tx);ok=true}catch(e){}
+      const ta=$('#diagout');if(ta){ta.hidden=false;ta.value=tx;if(!ok){ta.focus();ta.select()}}
+      b.textContent=ok?'Copied. Paste it in the chat':'Select the text below and copy it';setTimeout(()=>{if(b.isConnected)b.textContent='Copy diagnostics'},4000);return true}
     case'clearchat':{
       if(resetCharArm!=='c'){resetCharArm='c';b.textContent='Tap again to delete this whole conversation';setTimeout(()=>{resetCharArm='';if(b.isConnected)b.textContent='Clear conversation'},4000);return true}
       resetCharArm='';await wipeImages();resetChat();S.awakeUntil=0;S.wakeNeed=0;wakeNote='';seed();save();closeSheet();header();status();renderMessages();queueSync();return true}
@@ -2028,6 +2083,8 @@ function pane(){
   if(tab==='brain'){
     return brainBlock(false)+`<h3>Behavior</h3>
     <label class="chk"><input type="checkbox" data-bind="settings.delays" ${S.settings.delays?'checked':''}> Typing delays and typing dots</label>
+    <label class="chk"><input type="checkbox" data-bind="settings.gpu" ${S.settings.gpu?'checked':''}> Try the phone GPU for the model (faster, experimental; takes effect next time the model starts)</label>
+    <div class="rowb"><button class="btn" data-act="diag">Copy diagnostics</button></div><textarea id="diagout" readonly hidden style="width:100%;height:160px;font-size:.7rem"></textarea>
     <label class="chk"><input type="checkbox" data-bind="settings.avail" ${S.settings.avail!==false?'checked':''}> They sleep at night and are sometimes away (replies can be late)</label>
     <label class="chk"><input type="checkbox" data-bind="settings.proactive" ${S.settings.proactive?'checked':''}> They can text first while the app is open</label>
     ${'Notification'in window?`<div class="rowb"><button class="btn" data-act="notify">${Notification.permission==='granted'?'Notifications on':'Allow notifications'}</button></div>`:''}

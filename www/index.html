@@ -142,6 +142,10 @@ body.home header,body.home #notice,body.home #chatwrap,body.home #bar,body.home 
 .hm-go.call{background:linear-gradient(135deg,#22c58b,#2d9cdb);box-shadow:0 6px 18px rgba(30,160,140,.35)}
 #call{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(30px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 20%,color-mix(in srgb,var(--accent) 45%,#0b0b14),#0b0b14);color:#fff}
 #call[hidden]{display:none}
+#cacc{display:none;background:#22c58b;box-shadow:0 8px 24px rgba(34,197,139,.45)}
+#call[data-r="1"] #cacc{display:grid}#call[data-r="1"] #cmute{display:none}
+body.offline .cbtn{opacity:.3;pointer-events:none}
+body.offline #st:after,body.offline #hst:after{content:" · SMS"}
 .c-top{font-variant-numeric:tabular-nums;opacity:.8}
 .c-mid{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;width:100%}
 .c-mid b{font-size:1.7rem;margin-top:14px}.c-mid small{opacity:.75;font-size:1rem}
@@ -201,7 +205,7 @@ body.home header,body.home #notice,body.home #chatwrap,body.home #bar,body.home 
 <div id="call" hidden data-s="">
   <div class="c-top"><span id="ctime">0:00</span></div>
   <div class="c-mid"><div class="c-ring"><div class="av" id="cav"></div></div><b id="cnm"></b><small id="cstate"></small><p id="ccap"></p></div>
-  <div class="c-btns"><button class="c-b" id="cmute" aria-label="Mute"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg></button><button class="c-b end" id="cend" aria-label="Hang up"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-3.2 0-6.2.9-8.3 2.5-.4.3-.5.8-.3 1.2l1.2 2c.3.5.9.6 1.4.3l2.6-1.5c.3-.2.5-.5.5-.9V10.9c1.5-.4 3.1-.4 4.6 0v.7c0 .4.2.7.5.9l2.6 1.5c.5.3 1.1.2 1.4-.3l1.2-2c.2-.4.1-.9-.3-1.2C18.2 9.9 15.2 9 12 9z"/></svg></button></div>
+  <div class="c-btns"><button class="c-b" id="cmute" aria-label="Mute"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg></button><button class="c-b acc" id="cacc" aria-label="Answer"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z"/></svg></button><button class="c-b end" id="cend" aria-label="Hang up"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-3.2 0-6.2.9-8.3 2.5-.4.3-.5.8-.3 1.2l1.2 2c.3.5.9.6 1.4.3l2.6-1.5c.3-.2.5-.5.5-.9V10.9c1.5-.4 3.1-.4 4.6 0v.7c0 .4.2.7.5.9l2.6 1.5c.5.3 1.1.2 1.4-.3l1.2-2c.2-.4.1-.9-.3-1.2C18.2 9.9 15.2 9 12 9z"/></svg></button></div>
 </div>
 <div id="viewer" hidden><img id="vimg" alt=""><div id="vwho"></div><div id="vcap"></div><div id="vhint">Tap anywhere to close</div></div>
 
@@ -338,12 +342,12 @@ const fresh=()=>({v:1,
   look:{theme:'teal',mode:'auto',meColor:'',themColor:'',shape:'snap',snapped:false,density:'comfy',fontSize:16,font:'system',stamps:'gaps',anim:'pop',typing:'dots',showAvatar:true,bgType:'none',bgColor:'#dfe7e3',bgGrad:'dusk',bgPattern:'dots',bgImage:'',dim:35,blur:0,avatar:'',emoji:'',color:''},
   plans:[],pings:[],nidSeq:1000,archive:[],
   notif:{enabled:true,quietFrom:'23:00',quietTo:'08:00',checkins:true},
-  topics:{},mood:{...BASE_MOOD},base:{...BASE_MOOD},
+  topics:{},call:{voice:'',pitch:100,rate:100},world:null,dates:[],msDone:[],mood:{...BASE_MOOD},base:{...BASE_MOOD},
   feelings:{trust:45,closeness:35,attraction:25,respect:55,resentment:0},
   traits:{...BASE_TRAITS},anchors:{...BASE_TRAITS},
   thought:'',thoughts:[],log:[],
   messages:[],sumUpTo:0,summaries:[],facts:[],
-  settings:{engine:'demo',model:MODELS[0][0],proactive:true,delays:true,noticeOff:false,updateRepo:'',lastCheck:0,lastError:''},
+  settings:{engine:'demo',model:MODELS[0][0],proactive:true,delays:true,noticeOff:false,updateRepo:'',lastCheck:0,lastError:'',realPics:true,callMe:true},
   lastTick:Date.now()});
 let S=fresh();
 const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')merge(a[k],b[k]);else a[k]=b[k]}return a};
@@ -406,7 +410,7 @@ const you=()=>S.persona.userNick||S.persona.userName||'them';
 const STOPW=new Set('that this with have what your from they them then than when were been just like know about really would could should there their going gonna want need make made thing things some more much very also only even still well yeah okay lol haha because think said says doing does done into over after before again here where which while being cant dont didnt isnt wasnt youre thats whats hey right back good time something anything nothing everything someone people got get getting goes come came take took tell told ask asked feel felt look looks looked its mine yours ours love hate kinda sorta pretty especially actually maybe probably always never every they\'re'.split(' '));
 function topicWords(t){const w=(String(t).toLowerCase().match(/[a-z][a-z']{3,}/g)||[]).map(x=>x.replace(/'s$/,''));const out=[];for(const x of w)if(!STOPW.has(x)&&!out.includes(x))out.push(x);return out.slice(0,6)}
 function noteTopics(text){
-  if(!text||text.length<4)return;S.topics=S.topics||{};const now=Date.now(),snip=text.slice(0,110);
+  if(!text||text.length<4)return;try{noteDates(text)}catch(e){}S.topics=S.topics||{};const now=Date.now(),snip=text.slice(0,110);
   for(const w of topicWords(text)){const t=S.topics[w];
     if(t){t.prevLast=t.last;t.prevSnip=t.snip;t.last=now;t.count++;t.snip=snip}
     else S.topics[w]={first:now,last:now,prevLast:0,count:1,snip,prevSnip:''};}
@@ -431,6 +435,78 @@ function recap(){
   return u.length?`What they said most recently: ${u.join(', ')}.`:'';
 }
 
+/* ---------- network: offline is like plain SMS, text only ---------- */
+const online=()=>navigator.onLine!==false;
+function netUi(){
+  const on=online();document.body.classList.toggle('offline',!on);
+  ['#pcam','#ppick'].forEach(k=>{const e=$(k);if(e)e.disabled=!on});
+  if(!on&&pend){pend=null;showPend()}
+}
+window.addEventListener('online',netUi);window.addEventListener('offline',netUi);
+async function realImage(prompt,o={}){
+  const w=o.w||768,h=o.h||1024,seed=o.seed||Math.floor(Math.random()*1e6);
+  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&nologo=true&seed=${seed}`;
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),75000);
+  try{
+    const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw Error('the photo service answered '+r.status);
+    const bl=await r.blob();if(!/^image\//.test(bl.type))throw Error('the photo service did not return a picture');
+    const d=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl)});
+    const im=await loadImg(d),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);
+    return cv.toDataURL('image/jpeg',.85);
+  }finally{clearTimeout(to)}
+}
+const REALP={
+ sunset:'a stunning sunset over hills, photo taken with a phone, golden hour, realistic',night:'a clear night sky full of stars with the moon, realistic phone photo',
+ beach:'a sunny tropical beach with clear water, realistic phone photo',mountain:'misty mountains with a view from a hiking trail, realistic photo',
+ forest:'a quiet misty pine forest path, realistic photo',city:'a city skyline at dusk with lights, realistic phone photo',
+ coffee:'a latte with heart latte art on a wooden table, top-down phone photo',food:'a fresh homemade pizza on a table, casual phone photo',
+ flowers:'a field of colorful spring flowers, realistic photo',rain:'rain drops on a window at night with city bokeh lights, realistic photo'};
+function looksText(){const p=S.persona;return `${p.age?p.age+' year old ':''}${p.gender||'person'}, ${p.appearance||'natural casual look'}`}
+const realPrompt=k=>k==='selfie'?`selfie taken with a phone, ${looksText()}, friendly smile, looking at the camera, natural light, realistic photo`:(REALP[k]||REALP.sunset);
+const faceSeed=()=>hash(S.persona.name+'|'+(S.persona.appearance||''))%900000+1;
+
+/* ---------- their own world: a job, friends and events that develop over days ---------- */
+const JOBS=[['barista','the cafe'],['nursing student','school'],['junior developer','work'],['grad student','the lab'],['retail worker','the store'],['graphic designer','the studio'],['line cook','the restaurant'],['dog walker','the park'],['library assistant','the library'],['college student','class']];
+const FNAMES=['Maya','Jordan','Priya','Leo','Sam','Ana','Kai','Noah','Zoe','Eli','Mina','Theo'];
+const FTRAIT=['always late','really dramatic','super sweet','a gamer','loves hiking','the funny one','kinda chaotic'];
+const EVENTS=[(f,pl)=>`${f} wants to go out this weekend and I have not decided yet`,(f,pl)=>`my shift at ${pl} was so long today`,(f,pl)=>`something funny happened at ${pl} today`,(f,pl)=>`${f} and I had a small argument and I feel bad about it`,(f,pl)=>`I have to finish a project before Friday`,(f,pl)=>`I found a new place to eat and want to try it`,(f,pl)=>`I am saving up for something I really want`,(f,pl)=>`my sleep schedule has been a mess lately`,(f,pl)=>`${f} told me some big news today`,(f,pl)=>`I started a new habit and I am proud of it`];
+function ensureWorld(){
+  const key=S.persona.name;
+  if(!S.world||S.world.key!==key){
+    const r=rngFor(hash(key+'world')),pk=a=>a[Math.floor(r()*a.length)],job=pk(JOBS),fs=[];
+    while(fs.length<3){const n=pk(FNAMES);if(!fs.some(f=>f.n===n))fs.push({n,t:pk(FTRAIT)})}
+    S.world={key,job:job[0],place:job[1],friends:fs,events:[],day:''};
+  }
+  const W=S.world,today=new Date().toDateString();
+  if(W.day!==today){W.day=today;const f=pick(W.friends).n;W.events.push({at:Date.now(),text:pick(EVENTS)(f,W.place)});W.events=W.events.slice(-6)}
+  return W;
+}
+const worldLine=()=>{const W=ensureWorld();return `You work as a ${W.job}. Your friends: ${W.friends.map(f=>f.n+' ('+f.t+')').join(', ')}. Lately: ${W.events.slice(-2).map(e=>e.text).join('; ')}.`};
+
+/* ---------- dates: birthdays, anniversaries, milestones ---------- */
+const MONN={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+const mon=w=>MONN[String(w).toLowerCase().slice(0,3)];
+function addDate(label,m,d){
+  if(m==null||!(d>=1&&d<=31))return;S.dates=S.dates||[];
+  const x=S.dates.find(z=>z.label===label);if(x){x.m=m;x.d=d}else S.dates.push({label,m,d,last:0});
+}
+function noteDates(text){
+  let m;
+  if(m=text.match(/\b(my|our)\s+(birthday|bday|anniversary)\s+is\s+(?:on\s+)?([a-z]{3,9})\.?\s+(\d{1,2})/i))addDate(`${m[1].toLowerCase()} ${m[2].toLowerCase()==='bday'?'birthday':m[2].toLowerCase()}`,mon(m[3]),+m[4]);
+  else if(m=text.match(/\bmy\s+(mom|dad|mother|father|sister|brother|girlfriend|boyfriend|partner|wife|husband|friend|best friend|dog|cat)'?s?\s+(birthday|bday)\s+is\s+(?:on\s+)?([a-z]{3,9})\.?\s+(\d{1,2})/i))addDate(`${m[1].toLowerCase()}'s birthday`,mon(m[3]),+m[4]);
+  else if(m=text.match(/\b(my|our)\s+(birthday|bday|anniversary)\s+is\s+(?:on\s+)?(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+of\s+([a-z]{3,9})/i))addDate(`${m[1].toLowerCase()} ${m[2].toLowerCase()==='bday'?'birthday':m[2].toLowerCase()}`,mon(m[4]),+m[3]);
+}
+function specialToday(){
+  const n=new Date(),y=n.getFullYear();
+  for(const z of(S.dates||[]))if(z.m===n.getMonth()&&z.d===n.getDate()&&z.last!==y){
+    return{text:z.label.startsWith('my ')?`Today is THEIR ${z.label.slice(3)}! Bring it up warmly right away.`:z.label.startsWith('our ')?`Today is YOUR ${z.label.slice(4)}, yours and theirs together! Bring it up warmly right away.`:`Today is ${z.label}. Mention it kindly.`,mark(){z.last=y}};
+  }
+  const first=S.messages.find(m=>m.role==='user');
+  if(first){const days=Math.floor((Date.now()-first.time)/864e5);S.msDone=S.msDone||[];
+    if([7,30,100,365].includes(days)&&!S.msDone.includes(days))return{text:`It has been exactly ${days} days since you two started talking. Mention it, it feels special.`,mark(){S.msDone.push(days)}}}
+  return null;
+}
+
 /* ---------- their own life: what they are doing, what is on their mind, how they answer ---------- */
 const DOING={
  morning:['just woke up and making coffee','getting ready for the day','eating breakfast and scrolling my phone','stuck in a slow morning, cant get moving'],
@@ -445,7 +521,7 @@ function lifeNow(){
   const L=S.life;
   if(!L||Date.now()-L.at>3*36e5||L.slot!==slot){
     const r=Math.random();
-    S.life={at:Date.now(),slot,doing:pick(DOING[slot]),topic:r<.45?pick(EXCITED):r<.7?pick(PROBLEMS):'',time:'',
+    const W=ensureWorld();S.life={at:Date.now(),slot,doing:pick(DOING[slot]),topic:r<.35?pick(W.events.slice(-3)).text:r<.55?pick(EXCITED):r<.7?pick(PROBLEMS):'',time:'',
       mealQ:(slot==='midday'||slot==='evening'||slot==='morning')&&Math.random()<.35};
   }
   return S.life;
@@ -455,6 +531,7 @@ function turnDirective(kind,lu){
   const L=lifeNow(),you_=you(),bits=[];
   const gapH=(Date.now()-lastTime())/36e5;
   if(kind==='initiate'){
+    const sp=specialToday();if(sp){sp.mark();return sp.text+' Keep it short and warm.'}
     const o=[];
     if(gapH>6)o.push('Maybe say sorry you went quiet if that fits your personality.');
     o.push(`Open by sharing something about your own day, for example that you are ${L.doing}.`);
@@ -465,6 +542,7 @@ function turnDirective(kind,lu){
   }
   const r=Math.random();
   const cue=topicCue(lu);if(cue)bits.push(cue);
+  if(!online()&&SNAP_ASK.test(lu||''))bits.push('They asked for a photo but you have no wifi right now. Say casually you cannot send photos without wifi.');
   if(SORRY.test(lu||''))bits.push('They seem confused or annoyed with your last message. Apologize briefly and sincerely in your own way, then answer properly.');
   if(/^\s*(hey|hi|hello|yo|sup|hiya)\b|what.?s up|wyd|whatcha|what are you (up to|doing)|how.?s your day|how are you/i.test(lu||''))
     bits.push(`They asked what you are up to or how you are. Answer for real: you are ${L.doing}. Add one more personal detail. Do not ask a question back.`);
@@ -489,13 +567,14 @@ function sysPromptSmall(query){
   return `You are ${n}${p.age?', '+p.age:''}${p.gender?', '+p.gender:''}. You are texting ${u}, who is your ${p.relation||'friend'}. Your name is ${n}, not ${u}. You are a real person, never an AI.
 Personality: ${String(p.personality||'').slice(0,220)}
 Style: ${fmt}. ${String(p.style||'').slice(0,120)}
-${facts?'You know about '+u+': '+facts+'.\n':''}${sum?'Earlier you two talked: '+sum+'\n':''}Right now you are ${lifeNow().doing}. It is ${hm(now)}.
+${facts?'You know about '+u+': '+facts+'.\n':''}${sum?'Earlier you two talked: '+sum+'\n':''}Right now you are ${lifeNow().doing}. It is ${hm(now)}. ${worldLine()}${online()?'':' You are both texting by plain SMS with no wifi, so you cannot send or get photos right now.'}
 ${Call.on?'You are on a live phone call, so talk out loud in short natural spoken sentences, with no emoji. ':''}Write only your own text message, 1 or 2 short lines. Answer what ${u} just said in your own words, never copy their words, and never write for ${u}.`;
 }
 function smallTurn(kind,lu){
   const n=S.persona.name,L=lifeNow();
-  if(kind==='initiate'){const ot=oldTopic();return `[Text ${you()} first as ${n}. Say what you are doing: ${L.doing}.${ot?' Or bring up that they once said: '+ot.snip+'.':''} One short text, no question.]`}
+  if(kind==='initiate'){const sp=specialToday();if(sp){sp.mark();return `[Text ${you()} first as ${n}. ${sp.text} One or two short texts.]`}const ot=oldTopic();return `[Text ${you()} first as ${n}. Say what you are doing: ${L.doing}.${ot?' Or bring up that they once said: '+ot.snip+'.':''} One short text, no question.]`}
   let t=`[Reply as ${n}. `;
+  if(!online()&&SNAP_ASK.test(lu||''))t+='Say casually that you cannot send photos without wifi. ';
   if(SORRY.test(lu||''))t+='Say sorry first, then answer. ';
   const cue=topicCue(lu);if(cue)t+=cue.replace(/ Show that you remember.*$/,'')+' Say you remember. ';
   const r=Math.random();
@@ -772,7 +851,7 @@ async function doReply(kind){
     let plan=null;const lu=lastUserText();
     let hasPhoto=false;for(let i=S.messages.length-1;i>=0&&S.messages[i].role==='user';i--)if(S.messages[i].img)hasPhoto=true;
     let snapKind=null;
-    if(kind==='reply'&&!hasPhoto&&SNAP_ASK.test(lu)){snapKind=snapKindFor(lu)||snapKindByTime();snapNote=SNAP[snapKind].desc}
+    if(kind==='reply'&&!hasPhoto&&online()&&SNAP_ASK.test(lu)){snapKind=snapKindFor(lu)||snapKindByTime();snapNote=SNAP[snapKind].desc}
     if(kind==='reply'){const w=detectPlan(lu);if(w){plan=createPlan(w);if(plan)justPlanned=plan.what+', '+whenText(plan.when)}}
     if(kind==='reply')await sleep(S.settings.delays?900:80);
     typing(true);
@@ -801,8 +880,8 @@ async function doReply(kind){
       typingOn=false;pushMsg('her',parts[i],kind==='initiate'?{init:1}:undefined);status();
     }
     if(Call.on)Call.say(parts.join(' '));
-    if(snapKind){typing(true);await sleep(S.settings.delays?1400:100);typingOn=false;try{await sendSnap(snapKind)}catch(e){}}
-    else if(kind==='initiate'&&Math.random()<.3){try{await sendSnap()}catch(e){}}
+    if(snapKind){await sleep(S.settings.delays?900:100);try{await sendSnap(snapKind)}catch(e){}}
+    else if(kind==='initiate'&&online()&&Math.random()<.3){try{await sendSnap()}catch(e){}}
     snapNote='';
     if(plan)planCard(plan);
     if(document.hidden&&'Notification'in window&&Notification.permission==='granted'&&!isNative()){try{new Notification(S.persona.name,{body:parts[0],icon:'icon-192.png'})}catch(e){}}
@@ -964,11 +1043,15 @@ function finishImg(c,W,H,r){
   for(let i=0;i<2600;i++){c.fillStyle=`rgba(${r()<.5?255:0},${r()<.5?255:0},${r()<.5?255:0},.035)`;c.fillRect(r()*W,r()*H,1.6,1.6)}
   c.fillStyle=rg(c,W/2,H/2,H*.35,H*.78,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.38)']]);c.fillRect(0,0,W,H);
 }
-async function makeSnap(kind){
+async function makeDrawn(kind){
   const W=720,H=960,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),r=rngFor(hash(S.persona.name+kind+Date.now()));
   if(kind==='selfie'){let im=null;if(S.look.avatar){try{im=await loadImg(S.look.avatar)}catch(e){}}drawSelfie(c,W,H,r,im)}
   else(SCENES[kind]||SCENES.sunset)(c,W,H,r);
   finishImg(c,W,H,r);return cv.toDataURL('image/jpeg',.86);
+}
+async function makeSnap(kind){
+  if(S.settings.realPics&&online()){try{return await realImage(realPrompt(kind),{seed:kind==='selfie'?faceSeed():0})}catch(e){S.settings.lastError='Photo service: '+String(e.message||e).slice(0,120)}}
+  return makeDrawn(kind);
 }
 const SNAP={
  sunset:{desc:'a sunset over the hills',caps:['look at this sky','okay this view tho','golden hour hit different today']},
@@ -988,7 +1071,8 @@ const SNAP_KW=[[/selfie|of you|yourself|your face|look like/,'selfie'],[/sunset|
 function snapKindFor(text){const t=String(text).toLowerCase();for(const[r,k]of SNAP_KW)if(r.test(t))return k;return null}
 function snapKindByTime(){const h=new Date().getHours();return pick(h<10?['coffee','sunset','flowers']:h<17?['food','forest','beach','city','mountain','flowers']:h<21?['sunset','city','food']:['night','rain'])}
 async function sendSnap(kind){
-  kind=kind||snapKindByTime();const data=await makeSnap(kind),id=uid();await putImg(id,data);
+  if(!online())return;
+  kind=kind||snapKindByTime();typing(true);let data;try{data=await makeSnap(kind)}finally{typingOn=false}const id=uid();await putImg(id,data);
   pushMsg('her',pick(SNAP[kind].caps),{img:id,ar:.75,snap:kind,opened:false});
 }
 function streak(){
@@ -1012,6 +1096,7 @@ function showPend(){
 }
 async function onPhoto(e){
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(!online()){note('Photos need wifi. You are in text-only SMS mode.');return}
   try{pend=await photoFromFile(f);showPend();msg.focus()}catch(err){note('Could not read that photo.')}
 }
 $('#pcam').addEventListener('change',onPhoto);$('#ppick').addEventListener('change',onPhoto);
@@ -1029,15 +1114,23 @@ function showHome(on){document.body.classList.toggle('home',on);if(on)renderHome
 $('#hgo').onclick=()=>showHome(false);$('#hback').onclick=()=>showHome(true);
 $('#hgear').onclick=$('#hset').onclick=()=>openSheet(null,'app');
 $('#hprof').onclick=()=>openSheet(null,'char');$('#hmem').onclick=()=>openSheet('memory','char');
-$('#hsnap').onclick=()=>{showHome(false);$('#ppick').click()};
+$('#hsnap').onclick=()=>{showHome(false);if(!online())note('Photos need wifi. You are in text-only SMS mode.');else $('#ppick').click()};
 
 /* ---------- voice calls ---------- */
-const Call={on:false,muted:false,speaking:false,busy:false,t0:0,iv:0,wired:false,rec:null,
+const VC={ready:false,tried:false,list:[]};
+async function loadVoices(){
+  VC.tried=true;if(!Call.nat())return;
+  for(let i=0;i<6;i++){try{const r=await Call.P().voices();if(r.ready){VC.ready=true;VC.list=(r.list||[]).sort((a,b)=>a.name.localeCompare(b.name));break}}catch(e){break}await sleep(700)}
+  if(!$('#sheet').hidden&&!inMenu&&tab==='voice'&&!(document.activeElement&&document.activeElement.tagName==='SELECT'))renderPane();
+}
+const Call={on:false,muted:false,speaking:false,busy:false,listening:false,ringing:false,t0:0,iv:0,wired:false,rec:null,
   nat(){return isNative()&&Capacitor.Plugins&&Capacitor.Plugins.VoiceCall},
   P(){return Capacitor.Plugins.VoiceCall},
   state(t,cls){$('#cstate').textContent=t;$('#call').dataset.s=cls||''},
-  async start(){
-    if(this.on)return;
+  vp(){const g=/^f/i.test(S.persona.gender||'')?1.12:/^m/i.test(S.persona.gender||'')?.88:1;return{pitch:g*(S.call.pitch||100)/100,rate:(S.call.rate||100)/100,voice:S.call.voice||''}},
+  test(){const v=this.vp(),t='Hey, this is how I sound on a call.';if(this.nat())this.P().speak({text:t,...v});else if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.pitch=v.pitch;u.rate=v.rate;speechSynthesis.speak(u)}},
+  async start(skipRing){
+    if(this.on)return;this.ringing=false;clearTimeout(this.rt);$('#call').dataset.r='';
     if(this.nat()){try{await this.P().ensure()}catch(e){note('Microphone: '+(e.message||e));return}}
     else if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){note('Voice calls need the Android app (this browser has no speech recognition).');return}
     if(!S.setup.done)return;
@@ -1045,13 +1138,13 @@ const Call={on:false,muted:false,speaking:false,busy:false,t0:0,iv:0,wired:false
     avatarEl($('#cav'));$('#cnm').textContent=S.persona.name||'?';$('#call').hidden=false;
     this.iv=setInterval(()=>{const s=Math.floor((Date.now()-this.t0)/1000);$('#ctime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
     if(this.nat()&&!this.wired){this.wired=true;const P=this.P();
-      P.addListener('stt',e=>this.heard(e.text));
+      P.addListener('stt',e=>{this.listening=false;this.heard(e.text)});
       P.addListener('sttPartial',e=>{if(this.on&&!this.speaking)$('#ccap').textContent=e.text});
-      P.addListener('sttError',e=>{if(!this.on||this.speaking||this.busy)return;if(e.code===9){note('The call needs microphone permission.');this.end();return}setTimeout(()=>this.listen(),500)});
+      P.addListener('sttError',e=>{this.listening=false;if(!this.on||this.speaking||this.busy)return;if(e.code===9){note('The call needs microphone permission.');this.end();return}setTimeout(()=>this.listen(),500)});
       P.addListener('ttsDone',()=>{this.speaking=false;this.listen()});
     }
     S.settings.engine==='llm'&&Engine.mode!=='llm'&&this.state('Starting the brain…');
-    this.state('Ringing…','ring');await sleep(1200);
+    if(!skipRing){this.state('Ringing…','ring');await sleep(1200)}
     if(!this.on)return;
     pushMsg('sys','📞 Call started');
     this.busy=true;this.state('Connecting…','think');
@@ -1065,17 +1158,17 @@ const Call={on:false,muted:false,speaking:false,busy:false,t0:0,iv:0,wired:false
   say(text){
     if(!this.on)return;this.busy=false;const t=this.clean(text);if(!t){this.listen();return}
     this.speaking=true;this.state('Speaking…','talk');$('#ccap').textContent=t;
-    const g=/^f/i.test(S.persona.gender||'')?1.12:/^m/i.test(S.persona.gender||'')?.88:1;
-    if(this.nat())this.P().speak({text:t,rate:1,pitch:g});
-    else if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.pitch=g;u.onend=()=>{this.speaking=false;this.listen()};speechSynthesis.cancel();speechSynthesis.speak(u)}
+    const vp=this.vp();
+    if(this.nat())this.P().speak({text:t,...vp});
+    else if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(t);u.pitch=vp.pitch;u.rate=vp.rate;u.onend=()=>{this.speaking=false;this.listen()};speechSynthesis.cancel();speechSynthesis.speak(u)}
     else{this.speaking=false;this.listen()}
   },
   relisten(){this.busy=false;this.speaking=false;setTimeout(()=>this.listen(),400)},
   listen(){
-    if(!this.on||this.speaking||this.busy)return;
+    if(!this.on||this.speaking||this.busy||this.listening)return;
     if(this.muted){this.state('Muted','mute');return}
-    this.state('Listening…','listen');
-    if(this.nat()){this.P().listen({offline:true}).catch(e=>{note('Voice: '+(e.message||e));this.end()})}
+    this.listening=true;this.state('Listening…','listen');
+    if(this.nat()){this.P().listen({offline:true}).catch(e=>{this.listening=false;note('Voice: '+(e.message||e));this.end()})}
     else{
       const R=window.SpeechRecognition||window.webkitSpeechRecognition,r=new R();r.interimResults=true;r.lang=navigator.language||'en-US';this.rec=r;
       r.onresult=e=>{const x=e.results[e.results.length-1];$('#ccap').textContent=x[0].transcript;if(x.isFinal)this.heard(x[0].transcript)};
@@ -1091,6 +1184,14 @@ const Call={on:false,muted:false,speaking:false,busy:false,t0:0,iv:0,wired:false
     this.busy=true;this.state('Thinking…','think');$('#ccap').textContent='You: '+text;
     noteTopics(text);pushMsg('user',text);runLoop('reply');
   },
+  interrupt(){if(!this.on||!this.speaking)return;this.speaking=false;try{if(this.nat())this.P().stopSpeaking();else speechSynthesis.cancel()}catch(e){}setTimeout(()=>this.listen(),250)},
+  ring(){
+    if(this.on||this.ringing||!S.setup.done||!$('#sheet').hidden||!$('#wiz').hidden)return;
+    this.ringing=true;avatarEl($('#cav'));$('#cnm').textContent=S.persona.name||'?';$('#ctime').textContent='';$('#ccap').textContent='';$('#call').dataset.r='1';$('#call').hidden=false;this.state('is calling you…','ring');
+    try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400,200,400])}catch(e){}
+    this.rt=setTimeout(()=>{if(this.ringing)this.decline(true)},25000);
+  },
+  decline(missed){if(!this.ringing)return;this.ringing=false;clearTimeout(this.rt);$('#call').hidden=true;$('#call').dataset.r='';if(missed)pushMsg('sys','📞 Missed call from '+(S.persona.name||'?'))},
   mute(){this.muted=!this.muted;$('#cmute').classList.toggle('off',this.muted);
     if(this.muted){if(this.nat())this.P().stopListening();try{this.rec&&this.rec.abort()}catch(e){}this.state('Muted','mute')}else this.listen()},
   end(){
@@ -1100,7 +1201,7 @@ const Call={on:false,muted:false,speaking:false,busy:false,t0:0,iv:0,wired:false
     pushMsg('sys','📞 Call ended · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));
   }
 };
-$('#cend').onclick=()=>Call.end();$('#cmute').onclick=()=>Call.mute();
+$('#cend').onclick=()=>Call.ringing?Call.decline(false):Call.end();$('#cacc').onclick=()=>Call.start(true);document.querySelector('.c-ring').onclick=()=>Call.interrupt();$('#cmute').onclick=()=>Call.mute();
 $('#hcall').onclick=()=>{showHome(false);Call.start()};$('#ccallb').onclick=()=>Call.start();
 
 /* summaries: old turns collapse into a short note from their point of view */
@@ -1128,6 +1229,7 @@ async function proactive(){
   if(last.init||idle<40*6e4)return;
   tick();
   const p=.05+S.feelings.closeness/400+(S.mood.bored>60?.05:0)-(S.mood.annoyed>55?.04:0);
+  if(S.settings.callMe&&idle>2*36e5&&Math.random()<.03){Call.ring();return}
   if(Math.random()<p)runLoop('initiate');
 }
 
@@ -1377,16 +1479,21 @@ const rng=(path,label,min,max)=>`<label class="sl"><span>${label}</span><input t
 const chk=(path,label)=>`<label class="chk"><input type="checkbox" data-bind="${path}" ${getP(S,path)?'checked':''}> ${label}</label>`;
 const colr=(path,label,reset)=>`<label class="f">${label}<span class="rowb"><input type="color" data-bind="${path}" value="${getP(S,path)||'#888888'}" style="width:56px;height:36px;padding:2px">${reset?`<button type="button" class="btn" data-act="clr" data-path="${path}">Default</button>`:''}</span></label>`;
 const tmi=(path,label)=>`<label class="f">${label}<input type="time" data-bind="${path}" value="${getP(S,path)}"></label>`;
-const herHTML=()=>`${tx('persona.name','Name')}${tx('persona.gender','Gender','Female, male, nonbinary, anything')}${tx('persona.age','Age')}${tx('persona.relation','Their relationship to you','Best friend, crush, rival, roommate')}${ta('persona.personality','Personality')}${ta('persona.style','How they text')}${ta('persona.herStats','Their stats and details','One per line, like Job: nurse')}${ta('persona.firstMessage','First message (optional)','What they say when the chat starts')}`;
+const herHTML=()=>`${tx('persona.name','Name')}${tx('persona.gender','Gender','Female, male, nonbinary, anything')}${tx('persona.age','Age')}${tx('persona.appearance','What they look like (for photos)','long dark hair, brown eyes, always in a hoodie')}${tx('persona.relation','Their relationship to you','Best friend, crush, rival, roommate')}${ta('persona.personality','Personality')}${ta('persona.style','How they text')}${ta('persona.herStats','Their stats and details','One per line, like Job: nurse')}${ta('persona.firstMessage','First message (optional)','What they say when the chat starts')}`;
 const youHTML=()=>`<p class="hint">How they see you. They only know what you put here, plus what they learn in chat.</p>${tx('persona.userName','Your name')}${tx('persona.userNick','What they call you','Nickname')}${ta('persona.userAbout','About you','Personality, what they think of you, anything you want them to believe')}${ta('persona.userStats','Your stats','One per line, like Age: 29 or Job: drone pilot')}`;
 const voiceHTML=()=>`<p class="hint">How they speak. A few example texts have the strongest effect.</p>
   ${sel('voice.preset','Speech style',Object.entries(VOICES).map(([k,v])=>[k,v[0]]))}
   ${rng('voice.formality','Formality',0,100)}${rng('voice.emoji','Emoji',0,100)}${rng('voice.length','Length',0,100)}${rng('voice.slang','Slang',0,100)}
   <h3>Quirks</h3>${chk('voice.lower','All lowercase')}${chk('voice.noPeriod','No period at the end')}${chk('voice.stretch','Stretch out words (sooo)')}
-  ${tx('voice.catchphrases','Catchphrases','Comma separated')}${ta('voice.samples','Example texts in their voice','One per line')}`;
+  ${tx('voice.catchphrases','Catchphrases','Comma separated')}${ta('voice.samples','Example texts in their voice','One per line')}
+  <h3>Call voice</h3>
+  ${Call.nat()?`<label class="f">Voice<select data-bind="call.voice"><option value="">Phone default</option>${VC.list.map(v=>`<option value="${esc(v.name)}" ${S.call.voice===v.name?'selected':''}>${esc(v.name)}${v.net?' (online)':''}</option>`).join('')}</select></label>`:'<p class="hint">Choosing a voice works in the Android app.</p>'}
+  ${rng('call.pitch','Voice pitch',50,150)}${rng('call.rate','Speaking speed',50,150)}
+  ${chk('settings.callMe','Let them call me sometimes')}
+  <div class="rowb"><button type="button" class="btn" data-act="hearvoice">Hear it</button><button type="button" class="btn" data-act="ringnow">Make them call me now</button></div>`;
 const avatarHTML=()=>`<h3>Profile picture</h3>
   <div class="rowb" style="align-items:center"><div class="av" id="avp" style="width:72px;height:72px;font-size:1.8rem"></div>
-    <label class="btn">Upload photo<input type="file" accept="image/*" data-file="avatar" hidden></label>${S.look.avatar?'<button type="button" class="btn" data-act="noavatar">Remove</button>':''}</div>
+    <label class="btn">Upload photo<input type="file" accept="image/*" data-file="avatar" hidden></label><button type="button" class="btn" data-act="genavatar">✨ Generate (needs wifi)</button>${S.look.avatar?'<button type="button" class="btn" data-act="noavatar">Remove</button>':''}</div>
   ${tx('look.emoji','Or an emoji or letter instead','🙂')}${colr('look.color','Picture color',true)}`;
 function lookHTML(av){
   const L=S.look;
@@ -1592,6 +1699,14 @@ async function extraAct(a,b){
   switch(a){
     case'theme':S.look.theme=b.dataset.v;save();applyLook();refreshUI();return true;
     case'grad':S.look.bgGrad=b.dataset.v;save();applyLook();refreshUI();return true;
+    case'genavatar':{
+      if(!online()){note('Generating a picture needs wifi.');return true}
+      b.disabled=true;b.textContent='Generating… up to a minute';
+      try{S.look.avatar=await realImage(`portrait photo of a ${looksText()}, friendly smile, natural light, realistic, head and shoulders`,{w:512,h:512,seed:faceSeed()});S.look.emoji='';save();applyLook();queueSync()}
+      catch(e){note('Could not generate a picture: '+(e.message||e))}
+      refreshUI();return true}
+    case'hearvoice':Call.test();return true;
+    case'ringnow':closeSheet();showHome(false);setTimeout(()=>Call.ring(),1500);return true;
     case'noavatar':S.look.avatar='';save();applyLook();refreshUI();queueSync();return true;
     case'clr':{const[x,y]=b.dataset.path.split('.');S[x][y]='';save();applyLook();refreshUI();if(y==='color')queueSync();return true}
     case'wzback':Wiz.step=Math.max(0,Wiz.step-1);Wiz.render();$('#wzbody').scrollTop=0;return true;
@@ -1710,7 +1825,7 @@ function renderPane(){
   {const nm=mode==='char'?(S.persona.name||'Character'):'Settings',cur=TABS().find(x=>x[0]===tab);$('#sht').textContent=inMenu?nm:cur[1].replace(/^\S+\s*/,'')}
   $('#shb').classList.toggle('on',!inMenu);
   if(inMenu){$('#pane').innerHTML=`<div class="mgrp">${mode==='char'?'Their character':'The app'}</div>`+TABS().map(([k,l,d])=>{const e=[...l][0],n=l.slice(e.length).trim();return `<button type="button" class="mrow" data-menu="${k}"><i>${e}</i><div><b>${n}</b><small>${d}</small></div></button>`}).join('');return}
-  $('#pane').innerHTML=pane();
+  $('#pane').innerHTML=pane();if(tab==='voice'&&!VC.tried&&Call.nat())loadVoices();
 }
 function syncBindings(){
   if($('#sheet').hidden)return;
@@ -1835,7 +1950,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)store.set('
   const saved=await store.get('state');if(saved){S=merge(fresh(),saved);if(!saved.setup)S.setup.done=true}
   if(!S.look.snapped){S.look.snapped=true;if(S.look.shape==='round')S.look.shape='snap'}
   if(NativeLLM.ok){if(!NATIVE.some(m=>m.id===S.settings.model))S.settings.model=NATIVE[0].id}else if(!MODELS.some(m=>m[0]===S.settings.model))S.settings.model=MODELS[0][0];
-  tick();applyLook();header();if(S.setup.done){seed();showHome(true)}else Wiz.open();renderMessages();status();showNotice();
+  tick();applyLook();header();netUi();if(S.setup.done){seed();showHome(true);setTimeout(()=>{if(S.setup.done&&!replying&&!Call.on&&specialToday())runLoop('initiate')},6000)}else Wiz.open();renderMessages();status();showNotice();
   list.scrollTop=list.scrollHeight;
   setInterval(()=>{status();proactive()},60000);
   setInterval(()=>{if(S.setup.done)deliverDue()},20000);

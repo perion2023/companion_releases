@@ -365,6 +365,17 @@ function nativeShim(m){
       if(o.response_format&&ms.length)ms[ms.length-1].content+='\n\nRespond with only the JSON object.';
       let prompt=fmt(ms);
       while(prompt.length>3200&&ms.length>2){ms.splice(1,1);prompt=fmt(ms)}
+      /* the model's context is only ~1280 tokens in total, so keep the prompt small enough to leave room for the answer */
+      const BUDGET=2700;
+      if(prompt.length>BUDGET&&ms.length===2){
+        const mm=ms[1].content.match(/^Recent texts:\n([\s\S]*?)\n\n([\s\S]*)$/);
+        if(mm){let ls=mm[1].split('\n'),tail=mm[2];
+          while(fmt(ms).length>BUDGET&&ls.length>2){ls.shift();ms[1].content='Recent texts:\n'+ls.join('\n')+'\n\n'+tail}
+          if(fmt(ms).length>BUDGET&&tail.length>500){tail=tail.slice(0,260)+' … '+tail.slice(-220);ms[1].content='Recent texts:\n'+ls.join('\n')+'\n\n'+tail}
+        }
+        if(fmt(ms).length>BUDGET&&ms[0].content.length>1500)ms[0].content=ms[0].content.slice(0,1500);
+        prompt=fmt(ms);
+      }
       let lh=null;if(o.onPartial)lh=await NativeLLM.p().addListener('genPartial',e=>{try{o.onPartial(e.text)}catch(x){}});
       let r;try{r=await NativeLLM.p().generate({prompt,stream:!!o.onPartial,temperature:Math.min(o.temperature??.7,m.tmpl==='phi'?.85:.7),topP:.9,topK:30,maxChars:(o.max_tokens||170)*4})}finally{if(lh)lh.remove()}
       Diag.rec({kind:o.kind||'?',ms:r.ms,first:r.firstMs,chars:String(r.text||'').length,plen:prompt.length,model:m.id,be:Engine.backend||'cpu'});
@@ -637,7 +648,7 @@ ${facts?'You know about '+u+': '+facts+'.\n':''}${sum?'Earlier you two talked: '
 ${Call.on?'You are on a live phone call, so talk out loud in short natural spoken sentences, with no emoji. ':''}${VOICE_RULES} Write only your own text message, 1 or 2 short lines. Answer what ${u} just said in your own words, never copy their words, and never write for ${u}.`;
 }
 const hasPhotoNow=()=>{for(let i=S.messages.length-1;i>=0&&S.messages[i].role==='user';i--)if(S.messages[i].img)return true;return false};
-let noAware=false;
+let noAware=false,minimalPrompt=false;
 function awareNote(){
   if(noAware)return '';
   const her=S.messages.filter(m=>m.role==='her'&&!m.img).slice(-14),said=her.slice(-8).map(m=>'"'+m.text.replace(/\s+/g,' ').slice(0,55)+'"');
@@ -709,7 +720,7 @@ ${STYLE_GUIDE}\nRight now you are ${lifeNow().doing}.\n${Call.on?'You are on a l
 
 function buildSmall(kind,query){
   const n=S.persona.name,u=S.persona.userName||'Them';
-  const lines=S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(-9).map(m=>(m.role==='user'?u:n)+': '+msgText(m).replace(/\n+/g,' '));
+  const lines=S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(minimalPrompt?-3:-9).map(m=>(m.role==='user'?u:n)+': '+msgText(m).replace(/\n+/g,' '));
   let tot=lines.reduce((a,t)=>a+t.length,0);while(tot>1800&&lines.length>2)tot-=lines.shift().length;
   const lu=lastUserText(),hint=kind==='initiate'?smallTurn('initiate',''):smallTurn('reply',lu);
   const last=S.messages.filter(x=>x.role!=='sys').slice(-1)[0];
@@ -1065,8 +1076,8 @@ async function doReply(kind){
     }
     if(!parts.length){
       S.settings.lastRaw=String(raw).slice(0,200);
-      noAware=true;
-      try{const p3=splitReply(await Engine.complete(kind,buildMessages(kind,lu),{lastUser:lu}));if(p3.length)parts=p3;else S.settings.lastRaw+=' | retry empty'}catch(e){S.settings.lastRaw+=' | retry error '+String(e.message||e).slice(0,60)}finally{noAware=false}
+      noAware=true;minimalPrompt=true;
+      try{const p3=splitReply(await Engine.complete(kind,buildMessages(kind,lu),{lastUser:lu}));if(p3.length)parts=p3;else S.settings.lastRaw+=' | retry empty'}catch(e){S.settings.lastRaw+=' | retry error '+String(e.message||e).slice(0,60)}finally{noAware=false;minimalPrompt=false}
     }
     if(!parts.length){const d=Demo.reply({lastUser:lu});parts=splitReply(Array.isArray(d)?d.join('\n'):d);Diag.rec({kind:'fallback',ms:0,first:0,chars:0,plen:0})}
     if(!parts.length)throw Error('empty reply');

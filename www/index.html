@@ -995,7 +995,7 @@ const Avail={
   on(){return S.settings.avail!==false&&!Call.on},
   asleep(t=Date.now()){if(!this.on()||(S.awakeUntil||0)>t)return false;const d=new Date(t),x=d.getHours()+d.getMinutes()/60,{s,w}=this.win();return x>=s||x<w},
   wakeTime(t=Date.now()){const d=new Date(t),{w}=this.win(),x=d.getHours()+d.getMinutes()/60;if(x>=w)d.setDate(d.getDate()+1);d.setHours(Math.floor(w),Math.round((w%1)*60)+Math.floor(Math.random()*25),0,0);return d.getTime()},
-  away(t=Date.now()){if(!this.on()||(S.awakeUntil||0)>t||this.asleep(t))return false;const d=new Date(t);return hash((S.persona.name||'x')+d.toDateString()+d.getHours())%100<18}
+  away(t=Date.now()){if(!this.on()||(S.awakeUntil||0)>t||this.asleep(t))return false;const d=new Date(t);return hash((S.persona.name||'x')+d.toDateString()+d.getHours())%100<6}
 };
 function pushWidget(){
   try{if(!isNative()||!Capacitor.Plugins||!Capacitor.Plugins.CompanionWidget)return;
@@ -1034,9 +1034,9 @@ async function doReply(kind){
           wakeNote='You were fast asleep and their repeated texts just woke you up. Say so right away, groggy, in your own personality (grumpy, teasing or sweet), then answer them.'}
         else if(S.pings.some(p=>p.kind==='reply'&&p.status==='ready'))return;
         else holdAt=Avail.wakeTime();
-      }else if(Avail.away()){
+      }else if(Avail.away()&&unseen<2){
         if(S.pings.some(p=>p.kind==='reply'&&p.status==='ready'))return;
-        holdAt=Date.now()+(3+Math.random()*9)*6e4;
+        holdAt=Date.now()+(1+Math.random()*3)*6e4;
       }else if((S.awakeUntil||0)>Date.now()&&S.wakeNeed===0&&false){}
     }
     if(kind==='reply')await sleep(S.settings.delays?900:80);
@@ -1878,7 +1878,7 @@ async function runDiag(){
   show();
   if(w){
     const rec=w.prebuiltAppConfig.model_list.find(m=>m.model_id===S.settings.model);
-    if(!rec)out.push('Model id not found in the runtime: '+S.settings.model);
+    if(!rec&&!NativeLLM.ok)out.push('Model id not found in the runtime: '+S.settings.model);
     else{
       const tests=[[rec.model+'/resolve/main/mlc-chat-config.json','GET'],[rec.model_lib,'HEAD'],[rec.model+'/resolve/main/params_shard_0.bin','RANGE']];
       for(const[u,m]of tests){

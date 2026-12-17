@@ -291,7 +291,7 @@ public class LocalLlmPlugin extends Plugin {
                 cfg.put("n_ctx", ctx);
                 cfg.put("embedding", false);
                 cfg.put("n_batch", 512);
-                cfg.put("n_threads", 0);
+                cfg.put("n_threads", Math.max(4, Math.min(6, Runtime.getRuntime().availableProcessors() - 2)));
                 cfg.put("n_gpu_layers", 0);
                 cfg.put("vocab_only", false);
                 cfg.put("lora", "");

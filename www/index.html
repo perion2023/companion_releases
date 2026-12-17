@@ -347,6 +347,7 @@ const NATIVE=[
   {id:'qwen2.5-0.5b',label:'Qwen 2.5 0.5B · fastest, about 0.55 GB',file:'Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task',url:HF+'Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task'}
 ];
 NATIVE.push({id:'stheno-8b',gguf:true,tmpl:'llama3',label:'Roleplay 8B (Stheno) · most human, about 4.9 GB, slower',file:'L3-8B-Stheno-v3.2-Q4_K_M.gguf',url:'https://huggingface.co/bartowski/L3-8B-Stheno-v3.2-GGUF/resolve/main/L3-8B-Stheno-v3.2-Q4_K_M.gguf'});
+const richBrain=()=>{const m=NATIVE.find(x=>x.id===S.settings.model);return !!(m&&m.gguf&&S.settings.engine==='llm'&&NativeLLM.ok&&!forceBig)};
 const NativeLLM={get ok(){return !!(window.Capacitor&&typeof Capacitor.isNativePlatform==='function'&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalLlm)},p(){return Capacitor.Plugins.LocalLlm}};
 const modelList=()=>NativeLLM.ok?NATIVE.map(m=>[m.id,m.label]):MODELS;
 const U2B=(()=>{const bs=[];for(let i=33;i<127;i++)bs.push(i);for(let i=161;i<173;i++)bs.push(i);for(let i=174;i<256;i++)bs.push(i);const cs=bs.slice();let n=0;for(let b=0;b<256;b++)if(!bs.includes(b)){bs.push(b);cs.push(256+n++)}const m={};bs.forEach((b,i)=>m[String.fromCharCode(cs[i])]=b);return m})();
@@ -365,9 +366,9 @@ function nativeShim(m){
       const ms=o.messages.map(x=>({role:x.role,content:x.content}));
       if(o.response_format&&ms.length)ms[ms.length-1].content+='\n\nRespond with only the JSON object.';
       let prompt=fmt(ms);
-      while(prompt.length>3200&&ms.length>2){ms.splice(1,1);prompt=fmt(ms)}
+      while(prompt.length>(gg?3800:3200)&&ms.length>2){ms.splice(1,1);prompt=fmt(ms)}
       /* the model's context is only ~1280 tokens in total, so keep the prompt small enough to leave room for the answer */
-      const BUDGET=gg?4600:2700;
+      const BUDGET=gg?3800:2700;
       if(prompt.length>BUDGET&&ms.length===2){
         const mm=ms[1].content.match(/^Recent texts:\n([\s\S]*?)\n\n([\s\S]*)$/);
         if(mm){let ls=mm[1].split('\n'),tail=mm[2];
@@ -378,7 +379,7 @@ function nativeShim(m){
         prompt=fmt(ms);
       }
       let lh=null;if(o.onPartial)lh=await NativeLLM.p().addListener('genPartial',e=>{try{o.onPartial(e.text)}catch(x){}});
-      let r;try{r=gg?await NativeLLM.p().ggufGenerate({prompt,stream:!!o.onPartial,temperature:Math.min(o.temperature??.8,.85),topP:.92,topK:40,maxTokens:o.max_tokens||110}):await NativeLLM.p().generate({prompt,stream:!!o.onPartial,temperature:Math.min(o.temperature??.7,m.tmpl==='phi'?.85:.7),topP:.9,topK:30,maxChars:(o.max_tokens||170)*4})}finally{if(lh)lh.remove()}
+      let r;try{r=gg?await NativeLLM.p().ggufGenerate({prompt,stream:!!o.onPartial,temperature:Math.min(o.temperature??.8,.85),topP:.92,topK:40,maxTokens:Math.min(o.max_tokens||110,90)}):await NativeLLM.p().generate({prompt,stream:!!o.onPartial,temperature:Math.min(o.temperature??.7,m.tmpl==='phi'?.85:.7),topP:.9,topK:30,maxChars:(o.max_tokens||170)*4})}finally{if(lh)lh.remove()}
       Diag.rec({kind:o.kind||'?',ms:r.ms,first:r.firstMs,chars:String(r.text||'').length,plen:prompt.length,model:m.id,be:Engine.backend||'cpu'});
       const t=fixBytes(String(r.text||'').split('<|eot_id|>')[0].split('<|im_end|>')[0].split('<|end|>')[0].split('<|endoftext|>')[0]).replace(/\\n/g,'\n').trim();
       return{choices:[{message:{content:t}}]};
@@ -743,14 +744,14 @@ async function onlineComplete(messages){
 }
 let forceBig=false;
 function buildMessages(kind,query){
-  if(S.settings.engine==='llm'&&!forceBig)return buildSmall(kind,query);
+  if(S.settings.engine==='llm'&&!forceBig&&!richBrain())return buildSmall(kind,query);
   const turns=[];
   const small=S.settings.engine==='llm'&&!forceBig;
-  for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(small?-14:-18)){const r=m.role==='user'?'user':'assistant';
+  for(const m of S.messages.slice(S.sumUpTo).filter(x=>x.role!=='sys').slice(small?-14:richBrain()?-12:-18)){const r=m.role==='user'?'user':'assistant';
     const tx0=msgText(m);if(turns.length&&turns[turns.length-1].role===r)turns[turns.length-1].content+='\n'+tx0;else turns.push({role:r,content:tx0})}
-  let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>(small?2400:3200)&&turns.length>2)tot-=turns.shift().content.length;
+  let tot=turns.reduce((a,t)=>a+t.content.length,0);while(tot>(small?2400:richBrain()?2000:3200)&&turns.length>2)tot-=turns.shift().content.length;
   if(turns.length&&turns[0].role==='assistant')turns.unshift({role:'user',content:'(earlier messages)'});
-  if((small||forceBig)&&kind==='reply'&&turns.length&&turns[turns.length-1].role==='user')turns[turns.length-1].content+=`\n\n[Reply as ${S.persona.name}, in character, 1 or 2 texts. ${turnDirective('reply',lastUserText())} Never repeat what you already said.]`;
+  if((small||forceBig)&&kind==='reply'&&turns.length&&turns[turns.length-1].role==='user')turns[turns.length-1].content+=`\n\n[Reply as ${S.persona.name}, in character, 1 or 2 texts. ${turnDirective('reply',lastUserText())} Never repeat what you already said.${richBrain()?` Stay fully in character as ${S.persona.name}: ${String(S.persona.personality||'').slice(0,170)} Texting style: ${String(S.persona.style||'').slice(0,130)}`:''}]`;
   if(kind==='initiate'){const g=Date.now()-lastTime();turns.push({role:'user',content:`[It has been ${ago(g)} since you two last talked. Text ${you()} first. ${turnDirective('initiate','')} Write only the texts themselves.]`})}
   return[{role:'system',content:sysPrompt(query)},...turns];
 }
@@ -1084,7 +1085,7 @@ async function doReply(kind){
     if(!parts.length){const d=Demo.reply({lastUser:lu});parts=splitReply(Array.isArray(d)?d.join('\n'):d);Diag.rec({kind:'fallback',ms:0,first:0,chars:0,plen:0})}
     if(!parts.length)throw Error('empty reply');
     if(kind==='reply'||kind==='initiate'){const p0=parts;parts=deAI(parts,kind);if(!parts.length){S.settings.lastRaw='deAI emptied: '+p0.join(' | ').slice(0,160);parts=p0.slice(0,1)}}
-    if(kind==='reply'&&parts.length&&parts.filter(t=>/\?\s*$/.test(t)).length&&Math.random()<.85){
+    if(kind==='reply'&&parts.length&&parts.filter(t=>/\?\s*$/.test(t)).length&&Math.random()<(richBrain()?.25:.85)){
       const li=parts.length-1,t=parts[li];
       if(/\?\s*$/.test(t)){
         const ss=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[t];

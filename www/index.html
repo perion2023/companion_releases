@@ -14,7 +14,7 @@
 :root{
   /* layout: one full-height column, header / message list / composer; settings open as a full-screen sheet */
   --bg:#eef1f4;--panel:#ffffff;--ink:#15202b;--muted:#6a7785;--line:#dde3e9;
-  --them:#ffffff;--them-ink:#15202b;--me:#2f6f5e;--me-ink:#ffffff;--accent:#2f6f5e;--danger:#b3382c;
+  --them:#ffffff;--them-ink:#15202b;--me:#2f6f5e;--me-ink:#ffffff;--accent:#2f6f5e;--acc-ink:#ffffff;--a2:color-mix(in srgb,var(--accent) 62%,var(--ink));--danger:#b3382c;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   color-scheme:light;
 }
@@ -75,7 +75,7 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
 @keyframes b{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 #bar{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
 #msg{flex:1;resize:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:9px 14px;font:inherit;max-height:120px;min-height:40px}
-#send{border:0;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--me-ink);display:grid;place-items:center;flex:none}
+#send{border:0;width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--acc-ink);display:grid;place-items:center;flex:none}
 #send:disabled{opacity:.4}
 
 /* snapchat-style chat */
@@ -83,13 +83,13 @@ header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-are
 #streak{font-size:.8rem;margin-left:6px}
 .lbl{display:none}
 .shape-snap .lbl{display:block;font-size:.68rem;font-weight:800;letter-spacing:.07em;margin:12px 0 2px 2px;color:var(--me)}
-.shape-snap .row.her .lbl{color:#2d9cdb}
+.shape-snap .row.her .lbl{color:var(--a2)}
 .shape-snap .row{display:block;margin-top:0}
 .shape-snap .col{max-width:100%}.shape-snap .row.user .col{align-items:flex-start}
 .shape-snap .bub{background:transparent;border:0;border-left:3px solid var(--me);border-radius:0;padding:1px 0 1px 10px;color:var(--ink)}
-.shape-snap .row.her .bub{border-left-color:#2d9cdb}
+.shape-snap .row.her .bub{border-left-color:var(--a2)}
 .shape-snap .row.user .bub{background:transparent;color:var(--ink)}
-.shape-snap .typing .bub{border-left-color:#2d9cdb;padding:6px 10px}
+.shape-snap .typing .bub{border-left-color:var(--a2);padding:6px 10px}
 .stt{font-size:.68rem;color:var(--muted);margin:2px 0 0 13px;font-style:italic}
 .snaptile{display:block;width:min(66%,270px);border:0;border-radius:16px;overflow:hidden;position:relative;padding:0;background:var(--panel);color:inherit;margin:3px 0}
 .snaptile img{width:100%;height:100%;object-fit:cover;display:block}
@@ -116,8 +116,8 @@ header{background:linear-gradient(180deg,var(--panel),var(--bg));border-bottom:0
 #bar{background:var(--bg);border-top:0;padding-top:6px}
 #msg{border-radius:22px !important}
 .cbtn{background:var(--panel);border-radius:16px;width:44px;height:44px;color:var(--ink)}
-#send{border-radius:16px;width:46px;height:46px;background:linear-gradient(135deg,var(--accent),#7b5cff)}
-.btn{border-radius:14px}.btn.p{background:linear-gradient(135deg,var(--accent),#7b5cff)}
+#send{border-radius:16px;width:46px;height:46px;background:linear-gradient(135deg,var(--accent),var(--a2))}
+.btn{border-radius:14px}.btn.p{background:linear-gradient(135deg,var(--accent),var(--a2))}
 .card{border-radius:16px}
 #home{display:none;flex-direction:column;flex:1;min-height:0;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 20px;gap:14px;background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--accent) 26%,var(--bg)),var(--bg))}
 body.home #home{display:flex}
@@ -127,7 +127,7 @@ body.home header,body.home #notice,body.home #chatwrap,body.home #bar,body.home 
 .hm-hero .av{width:92px;height:92px;font-size:2.4rem;box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--accent)}
 .hm-hero b{font-size:1.4rem;margin-top:8px}.hm-hero small{color:var(--muted)}
 .hm-chip{display:inline-flex;gap:6px;align-items:center;background:var(--bg);padding:5px 12px;border-radius:99px;font-size:.82rem;margin-top:4px}
-.hm-go{border:0;border-radius:20px;padding:16px;font-weight:800;font-size:1.05rem;color:#fff;background:linear-gradient(135deg,var(--accent),#7b5cff);box-shadow:0 6px 18px rgba(80,60,200,.35);display:flex;align-items:center;justify-content:center;gap:10px}
+.hm-go{border:0;border-radius:20px;padding:16px;font-weight:800;font-size:1.05rem;color:var(--acc-ink);background:linear-gradient(135deg,var(--accent),var(--a2));box-shadow:0 6px 18px rgba(80,60,200,.35);display:flex;align-items:center;justify-content:center;gap:10px}
 .hm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hm-tile{border:0;background:var(--panel);border-radius:20px;padding:16px 12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left}
 .hm-tile span{font-size:1.5rem}.hm-tile b{font-size:.95rem}.hm-tile small{color:var(--muted);font-size:.75rem;line-height:1.2}
@@ -140,7 +140,7 @@ body.home header,body.home #notice,body.home #chatwrap,body.home #bar,body.home 
 .mgrp{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 4px 8px;font-weight:700}
 
 .hm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.hm-go.call{background:linear-gradient(135deg,#22c58b,#2d9cdb);box-shadow:0 6px 18px rgba(30,160,140,.35)}
+.hm-go.call{background:linear-gradient(135deg,var(--a2),var(--accent))}
 #call{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(30px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 20%,color-mix(in srgb,var(--accent) 45%,#0b0b14),#0b0b14);color:#fff}
 #call[hidden]{display:none}
 #cacc{display:none;background:#22c58b;box-shadow:0 8px 24px rgba(34,197,139,.45)}
@@ -166,8 +166,9 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
 .sh-top h2{font-size:1.25rem;font-weight:800}
 .mrow{position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);transition:transform .12s}
 .mrow:active{transform:scale(.97)}
-.mrow i{color:#fff;background:linear-gradient(135deg,var(--ca,var(--accent)),var(--cb,#7b5cff));box-shadow:0 4px 12px rgba(0,0,0,.18)}
-.mrow:nth-of-type(1) i{--ca:#ff7a59;--cb:#ff3b7a}.mrow:nth-of-type(2) i{--ca:#7b5cff;--cb:#2d9cdb}.mrow:nth-of-type(3) i{--ca:#22c58b;--cb:#2d9cdb}.mrow:nth-of-type(4) i{--ca:#ffb020;--cb:#ff6a3b}.mrow:nth-of-type(5) i{--ca:#ff5c8a;--cb:#9b5cff}.mrow:nth-of-type(6) i{--ca:#2d9cdb;--cb:#22c58b}
+.mrow i{color:var(--acc-ink);background:linear-gradient(135deg,var(--ca,var(--accent)),var(--cb,var(--a2)));box-shadow:0 4px 12px rgba(0,0,0,.18)}
+
+.mrow:nth-of-type(even) i{--ca:var(--a2);--cb:var(--accent)}
 .mrow b{font-size:1.02rem}
 #pane{animation:pin .22s ease-out}
 @keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -181,7 +182,7 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
 .wz-lead{text-align:center;margin:0 0 4px;color:var(--muted)}
 .wz-opt{border:2px solid var(--line);background:var(--panel);border-radius:18px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:3px}
 .wz-opt.on{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
-.wz-opt em{font-style:normal;font-size:.7rem;background:linear-gradient(135deg,var(--accent),#7b5cff);color:#fff;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.wz-opt em{font-style:normal;font-size:.7rem;background:linear-gradient(135deg,var(--accent),var(--a2));color:var(--acc-ink);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .wz-opt small{color:var(--muted)}
 .wz-more{background:var(--panel);border-radius:14px;padding:10px 14px}.wz-more summary{cursor:pointer;font-weight:600}.wz-more[open] summary{margin-bottom:10px}
 .wz-more>*:not(summary){margin-top:10px}
@@ -196,14 +197,14 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
 .hm-scroll{flex:1;overflow-y:auto;padding:0 14px 16px}
 .hm-label{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 4px 8px}
 .hm-story{width:100%;display:flex;align-items:center;gap:14px;border:0;background:var(--panel);border-radius:22px;padding:14px;text-align:left}
-.hm-story .ring{padding:3px;border-radius:50%;background:conic-gradient(from 200deg,#ffd60a,#ff3b7a,#7b5cff,#2d9cdb,#ffd60a);flex:none}
+.hm-story .ring{padding:3px;border-radius:50%;background:conic-gradient(from 200deg,var(--accent),var(--a2),var(--accent));flex:none}
 .hm-story .ring .av{width:62px;height:62px;font-size:1.6rem;border:3px solid var(--panel)}
 .hm-story .tx,.hm-chat .tx{flex:1;min-width:0;display:flex;flex-direction:column}
 .hm-story small,.hm-chat small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm-story .fire{font-weight:800;font-size:1rem;white-space:nowrap}
 .hm-chat{width:100%;display:flex;align-items:center;gap:14px;border:0;background:var(--panel);border-radius:22px;padding:12px 14px;text-align:left}
 .hm-chat .av{width:50px;height:50px}.hm-chat .meta{font-size:.72rem;color:var(--muted);text-align:right}
-.hm-chat .meta i{display:block;width:12px;height:12px;border-radius:3px;background:#2d9cdb;margin:4px 0 0 auto}
+.hm-chat .meta i{display:block;width:12px;height:12px;border-radius:3px;background:var(--a2);margin:4px 0 0 auto}
 .hm-chat .meta i.snap{background:#ff3b5c}
 .hm-mems{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .hm-mems::-webkit-scrollbar{display:none}
@@ -216,11 +217,46 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
 .hm-dock button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);min-width:56px}
 .hm-dock button i{font-style:normal;font-size:.68rem;font-weight:700}
 .hm-dock .shutter{width:68px;height:68px;border-radius:50%;border:4px solid var(--ink);padding:0;display:grid;place-items:center;margin-top:-26px;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.hm-dock .shutter span{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#ffd60a,#ff3b7a)}
+.hm-dock .shutter span{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--a2))}
 .hm-dock .shutter:active span{transform:scale(.88)}
 #tabs{display:none !important}
 #shb{display:none}#shb.on{display:grid}
 
+
+/* theme everything */
+#app input[type=checkbox],#app input[type=radio],#app input[type=range],#app progress{accent-color:var(--accent)}
+#app{--rb:14px;--rc:16px}
+#app .btn{border-radius:var(--rb)}
+#app :is(.card,.mrow,.hm-story,.hm-chat,.wz-opt,.wz-more,.hm-mem,.hm-hero,.hm-tile,.swb){border-radius:var(--rc)}
+#app :is(#pane,#wzbody) :is(input[type=text],textarea,select){border-radius:var(--rb)}
+#app :is(#pane,#wzbody) :is(input[type=text],textarea,select):focus{outline:0;border-color:var(--accent)}
+#app .tabs button[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.lay-disc{--rb:4px;--rc:6px}.lay-snap{--rb:99px;--rc:18px}.lay-mess{--rb:99px;--rc:20px}.lay-wapp{--rb:99px;--rc:12px}.lay-imsg{--rb:10px;--rc:12px}.lay-tele{--rb:8px;--rc:10px}
+.lay-disc .sh-top h2,.lay-snap .sh-top h2{text-transform:uppercase;letter-spacing:.07em;font-size:.88rem}
+.lay-disc .sh-top,.lay-tele .sh-top,.lay-imsg .sh-top{border-bottom:1px solid var(--line)}
+.lay-disc .mrow i{border-radius:6px}.lay-snap .mrow i,.lay-mess .mrow i,.lay-wapp .mrow i{border-radius:50%}
+.lay-disc .mrow,.lay-tele .mrow{box-shadow:none;border:1px solid var(--line)}
+.lay-imsg .mrow{box-shadow:none;border-radius:0;margin-bottom:1px}
+.lay-imsg .mrow:first-of-type{border-radius:12px 12px 0 0}
+.lay-mess .tabs,.lay-snap .tabs,.lay-tele .tabs{border-bottom:0;padding:6px 8px;gap:6px}
+.lay-mess .tabs button,.lay-snap .tabs button,.lay-tele .tabs button{border:0 !important;border-radius:99px;padding:8px 14px}
+.lay-mess .tabs button[aria-selected="true"],.lay-snap .tabs button[aria-selected="true"],.lay-tele .tabs button[aria-selected="true"]{background:var(--accent);color:var(--acc-ink)}
+.lay-imsg .tabs{background:var(--bg);padding:8px;gap:0;border-bottom:0}
+.lay-imsg .tabs button{border:0 !important;border-radius:8px;padding:8px 12px;background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
+.lay-imsg .tabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.lay-wapp .sh-top,.lay-wapp .tabs,.lay-wapp .wz-top{background:var(--accent);color:var(--acc-ink);border-bottom:0}
+.lay-wapp .sh-top button,.lay-wapp .sh-top .ib{background:transparent;color:var(--acc-ink)}
+.lay-wapp .wz-top small,.lay-wapp #wzt span{color:color-mix(in srgb,var(--acc-ink) 75%,transparent)}
+.lay-wapp .tabs button{color:color-mix(in srgb,var(--acc-ink) 70%,var(--accent))}
+#app.lay-wapp .tabs button[aria-selected="true"]{color:var(--acc-ink);border-color:var(--acc-ink)}
+.lay-wapp .hm-top{background:var(--accent);color:var(--acc-ink);padding-bottom:12px}.lay-wapp .hm-top .ib{background:transparent;color:var(--acc-ink)}
+.lay-disc :is(.hm-story,.hm-chat) .av{border-radius:12px}
+.lay-disc .hm-story .ring{border-radius:16px;background:var(--accent)}
+:is(.lay-disc,.lay-mess,.lay-wapp,.lay-imsg,.lay-tele) .hm-dock{border-radius:0;box-shadow:none;border-top:1px solid var(--line)}
+:is(.lay-disc,.lay-mess,.lay-wapp,.lay-imsg,.lay-tele) .hm-dock .shutter{margin-top:0;width:52px;height:52px;border:0;box-shadow:none;background:var(--accent)}
+:is(.lay-disc,.lay-mess,.lay-wapp,.lay-imsg,.lay-tele) .hm-dock .shutter span{width:22px;height:22px;background:var(--acc-ink);border-radius:50%}
+.lay-disc .hm-dock .shutter{border-radius:12px}
+.lay-tele .hm-label,.lay-disc .hm-label{letter-spacing:.04em}
 /* whole-screen layouts */
 .lay-disc header{background:var(--panel);border-bottom:1px solid var(--line);padding-bottom:10px}
 .lay-disc .hbtn .av{display:none}
@@ -237,8 +273,8 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
 .lay-snap .hbtn .av{width:40px;height:40px;box-shadow:none}
 .lay-snap #bar{background:var(--panel);border-top:1px solid var(--line)}
 .lay-snap #msg{background:var(--bg);border:0}
-.lay-snap #bar label.cbtn:first-of-type{background:var(--accent);color:#16191c;width:46px;height:46px;border-radius:50%}
-.lay-snap #send{background:var(--accent) !important;color:#16191c;border-radius:50%}
+.lay-snap #bar label.cbtn:first-of-type{background:var(--accent);color:var(--acc-ink);width:46px;height:46px;border-radius:50%}
+.lay-snap #send{background:var(--accent) !important;color:var(--acc-ink);border-radius:50%}
 .lay-mess header{background:var(--panel);border-bottom:1px solid var(--line)}
 .lay-mess .hbtn .av{width:38px;height:38px;box-shadow:none}
 .lay-mess .ib{background:transparent;color:var(--accent)}
@@ -246,13 +282,13 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
 .lay-mess #msg{background:var(--them);border:0}
 .lay-mess .cbtn{background:transparent;color:var(--accent)}
 .lay-mess #send{background:transparent !important;color:var(--accent);width:40px;height:40px}
-.lay-wapp header{background:var(--accent);color:#fff;border:0}
-.lay-wapp .who small{color:#ffffffcc}.lay-wapp .ib{background:transparent;color:#fff}
+.lay-wapp header{background:var(--accent);color:var(--acc-ink);border:0}
+.lay-wapp .who small{color:color-mix(in srgb,var(--acc-ink) 75%,transparent)}.lay-wapp .ib{background:transparent;color:var(--acc-ink)}
 .lay-wapp .hbtn .av{width:38px;height:38px;box-shadow:none}
 .lay-wapp #bar{background:transparent}
 .lay-wapp #msg{background:var(--panel);border:0}
 .lay-wapp .cbtn{background:transparent}
-.lay-wapp #send{background:var(--accent) !important;color:#fff;border-radius:50%}
+.lay-wapp #send{background:var(--accent) !important;color:var(--acc-ink);border-radius:50%}
 .lay-imsg header{flex-wrap:wrap;justify-content:center;position:relative;background:var(--panel);border-bottom:1px solid var(--line);padding-bottom:8px}
 .lay-imsg .hbtn{flex:none;flex-direction:column;gap:2px;text-align:center}
 .lay-imsg .who{text-align:center;flex:none}.lay-imsg .who b{font-size:.78rem}.lay-imsg .who small,.lay-imsg #streak{display:none}
@@ -262,7 +298,7 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
 .lay-imsg #bar{background:var(--bg);border-top:1px solid var(--line)}
 .lay-imsg #msg{background:var(--bg);border:1px solid var(--line);border-radius:18px !important}
 .lay-imsg .cbtn{background:transparent;color:var(--muted)}
-.lay-imsg #send{width:32px;height:32px;margin-bottom:4px;background:var(--accent) !important;color:#fff;border-radius:50%}
+.lay-imsg #send{width:32px;height:32px;margin-bottom:4px;background:var(--accent) !important;color:var(--acc-ink);border-radius:50%}
 .lay-tele header{background:var(--panel);border-bottom:1px solid var(--line)}
 .lay-tele .hbtn .av{box-shadow:none}.lay-tele .ib{background:transparent;color:var(--muted)}
 .lay-tele #bar{background:var(--panel);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
@@ -337,7 +373,7 @@ body.offline #st:after,body.offline #hst:after{content:" · SMS"}
 .card .m{display:block;color:var(--muted);font-size:.76rem;margin-top:3px}
 .li{display:flex;gap:8px;align-items:flex-start}.li>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px}
-.btn.p{background:var(--accent);color:var(--me-ink);border-color:transparent;font-weight:600}
+.btn.p{background:var(--accent);color:var(--acc-ink);border-color:transparent;font-weight:600}
 .btn.d{color:var(--danger)}
 .x{border:0;background:transparent;color:var(--muted);padding:2px 6px}
 .rowb{display:flex;gap:8px;flex-wrap:wrap}
@@ -513,7 +549,7 @@ function relevantFacts(q){
 const lvl=v=>Math.round(v);
 function behavior(){
   const m=S.mood,f=S.feelings,t=S.traits,o=[];
-  if(m.annoyed>60)o.push("You're irritated right now: replies get short and cool, maybe sarcastic.");else if(m.annoyed>35)o.push("You're a little annoyed and it leaks into your tone.");
+  if(m.annoyed>60)o.push("You're irritated right now: replies get short and cool, maybe sarcastic.");
   if(m.stressed>65)o.push("You're stressed and a bit distracted.");
   if(m.happy>70)o.push("You're in a great mood: upbeat and playful.");else if(m.happy<30)o.push("You're feeling low: quieter and flatter than usual.");
   if(m.affectionate>65)o.push("You're feeling affectionate toward them.");
@@ -672,7 +708,7 @@ function turnDirective(kind,lu){
   const r=Math.random();
   const cue=topicCue(lu);if(cue)bits.push(cue);
   if(!online()&&SNAP_ASK.test(lu||''))bits.push('They asked for a photo but you have no wifi right now. Say casually you cannot send photos without wifi.');
-  if(SORRY.test(lu||''))bits.push('They seem confused or annoyed with your last message. Apologize briefly and sincerely in your own way, then answer properly.');
+  if(SORRY.test(lu||''))bits.push('They seem confused by your last message. Clear it up simply and answer properly. Do not make a big apology.');
   if(/^\s*(hey|hi|hello|yo|sup|hiya)\b|what.?s up|wyd|whatcha|what are you (up to|doing)|how.?s your day|how are you/i.test(lu||''))
     bits.push(`They asked what you are up to or how you are. Answer for real: you are ${L.doing}. Add one more personal detail. Do not ask a question back.`);
   else if(hasPhotoNow())bits.push('They sent you a photo. Say what you notice in it and how it makes you feel, specifically.');
@@ -681,7 +717,7 @@ function turnDirective(kind,lu){
   else if(r<.42)bits.push('You may ask one specific, curious question about what they said.');
   else bits.push('Just react to what they said, in character.');
   if(L.mealQ&&r>.9)bits.push('You could ask if they ate yet.');
-  if(S.mood.stressed>.65||S.mood.annoyed>.65)bits.push('You are in a rough mood; let it show a little, and apologize if you snap at them.');
+  
   {const sn=stateNote();if(sn)bits.unshift(sn.trim())}
   return bits.join(' ');
 }
@@ -1030,10 +1066,14 @@ function deAI(parts,kind){
   }
   return(out.length?out:parts).slice(0,richBrain()?4:3);
 }
+const META_LINE=/^\(.{0,160}\)$|^\*?\(?(asking|note|ooc|narrat|as an ai)\b.*$|\b(to get to know \w+ better|curious question to)\b/i;
+const MOOD_SAY=/(sorry|apolog\w+)[^.!?]{0,40}\b(snap(ped)?|mood|short with you|being (cold|rude|short|grumpy))|\b(not (exactly )?in the best (mood|headspace)|crummy mood|irritable|in a (bad|rough|foul) mood)\b/i;
 function splitReply(raw){
   let t=String(raw||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();
   const nm=S.persona.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   t=t.replace(/\[[^\]]*(Reply as|short casual|under \d+ words|Do not repeat|in your own style|too similar|Text .{0,30} first)[^\]]*\]?/gi,'').replace(/^\s*\[?\(?(earlier messages|It has been)[^\n]*$/gim,'');
+  t=t.split(/\n+/).filter(l=>!META_LINE.test(l.trim())).map(l=>l.replace(/\s*\([^)]{0,140}(get to know|asking|curious question)[^)]*\)\s*/gi,' ').trim()).join('\n');
+  t=t.split(/\n+/).map(l=>{const ss=l.match(/[^.!?]+[.!?]*\s*/g)||[l];const k=ss.filter(s=>!MOOD_SAY.test(s));return(k.length?k:[]).join('').trim()}).filter(Boolean).join('\n');
   return t.split(/\n+/).map(l=>polish(l.replace(new RegExp('^\\s*'+nm+'\\s*:\\s*','i'),'').replace(/^[A-Za-z]{2,12}:\s+(?=\S)/,'').replace(/^["“]|["”]$/g,'').trim())).filter(Boolean).slice(0,4);
 }
 function lastUserText(){let a=[];for(let i=S.messages.length-1;i>=0;i--){if(S.messages[i].role!=='user')break;a.unshift(S.messages[i].text)}return a.join('\n')||''}
@@ -1085,9 +1125,9 @@ let wakeNote='',lastWSig='';
 const Avail={
   win(){const h=hash(S.persona.name||'x');return{s:22.5+(h%3)/2,w:7+((h>>3)%4)/2}},
   on(){return S.settings.avail!==false&&!Call.on},
-  asleep(t=Date.now()){if(!this.on()||(S.awakeUntil||0)>t)return false;const d=new Date(t),x=d.getHours()+d.getMinutes()/60,{s,w}=this.win();return x>=s||x<w},
+  asleep(t=Date.now()){if(!this.on()||(S.awakeUntil||0)>t||(S.awakeFrom&&t>=S.awakeFrom&&t<S.awakeFrom+25*6e4))return false;const d=new Date(t),x=d.getHours()+d.getMinutes()/60,{s,w}=this.win();return x>=s||x<w},
   wakeTime(t=Date.now()){const d=new Date(t),{w}=this.win(),x=d.getHours()+d.getMinutes()/60;if(x>=w)d.setDate(d.getDate()+1);d.setHours(Math.floor(w),Math.round((w%1)*60)+Math.floor(Math.random()*25),0,0);return d.getTime()},
-  away(t=Date.now()){if(!this.on()||(S.awakeUntil||0)>t||this.asleep(t))return false;const d=new Date(t);return hash((S.persona.name||'x')+d.toDateString()+d.getHours())%100<6}
+  away(t=Date.now()){if(!this.on()||(S.awakeUntil||0)>t||(S.awakeFrom&&t>=S.awakeFrom&&t<S.awakeFrom+25*6e4)||this.asleep(t))return false;const d=new Date(t);return hash((S.persona.name||'x')+d.toDateString()+d.getHours())%100<6}
 };
 function pushWidget(){
   try{if(!isNative()||!Capacitor.Plugins||!Capacitor.Plugins.CompanionWidget)return;
@@ -1120,16 +1160,13 @@ async function doReply(kind){
     let holdAt=0;
     if(kind==='reply'&&Avail.on()){
       const unseen=S.messages.filter(m=>m.role==='user'&&!m.seen).length;
-      if(Avail.asleep()){
-        S.wakeNeed=S.wakeNeed||3+Math.floor(Math.random()*2);
-        if(unseen>=S.wakeNeed){S.awakeUntil=Date.now()+25*6e4;S.wakeNeed=0;S.pings=S.pings.filter(p=>!(p.kind==='reply'&&p.status==='ready'));queueSync();
-          wakeNote='You were fast asleep and their repeated texts just woke you up. Say so right away, groggy, in your own personality (grumpy, teasing or sweet), then answer them.'}
-        else if(S.pings.some(p=>p.kind==='reply'&&p.status==='ready'))return;
-        else holdAt=Avail.wakeTime();
-      }else if(Avail.away()&&unseen<2){
-        if(S.pings.some(p=>p.kind==='reply'&&p.status==='ready'))return;
-        holdAt=Date.now()+(1+Math.random()*3)*6e4;
-      }else if((S.awakeUntil||0)>Date.now()&&S.wakeNeed===0&&false){}
+      const held=S.pings.find(p=>p.kind==='reply'&&p.status==='ready');
+      if(Avail.asleep()||(Avail.away()&&unseen<2)||held){
+        let at=held?held.at:(Avail.asleep()?Avail.wakeTime():Date.now()+(1+Math.random()*3)*6e4);
+        if(Avail.asleep()&&unseen>=3){const soon=Date.now()+(6+Math.random()*10)*6e4;if(soon<at){at=soon;S.awakeFrom=at}}
+        if(held)S.pings=S.pings.filter(p=>p!==held);
+        holdAt=at;
+      }
     }
     if(kind==='reply')await sleep(S.settings.delays?900:80);
     if(!holdAt){if(kind==='reply')markSeen();typing(true)}
@@ -1611,7 +1648,7 @@ function applyLook(){
   const r=document.documentElement,st=r.style;
   r.dataset.theme=dark?'dark':'light';st.colorScheme=dark?'dark':'light';
   for(const k of['bg','panel','ink','accent','me','them'])st.setProperty('--'+k,p[k]);
-  st.setProperty('--me-ink',inkOn(p.me));st.setProperty('--them-ink',inkOn(p.them));
+  st.setProperty('--acc-ink',inkOn(p.accent));st.setProperty('--me-ink',inkOn(p.me));st.setProperty('--them-ink',inkOn(p.them));
   st.setProperty('--muted',`color-mix(in srgb,${p.ink} 55%,${p.bg})`);st.setProperty('--line',`color-mix(in srgb,${p.ink} 14%,${p.bg})`);
   const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content=p.panel;
   $('#app').className=['shape-'+L.shape,L.density==='compact'?'dense':'','anim-'+L.anim,'lay-'+(L.layout||'remi')].join(' ');

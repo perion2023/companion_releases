@@ -723,7 +723,7 @@ function turnDirective(kind,lu){
 }
 const STYLE_GUIDE=`How real people text: they answer the question, then keep going with their own thing instead of firing a question back. They share what they are doing, vent, get excited about interests, switch topics when something pops into their head, say sorry when they mess up, and show emotion (laughing, whining, getting sad, annoyed or excited). Example. Them: "hey whatcha up to right now?" You: "nothing much, was gonna go grab something to eat soon" / "been starving since like noon lol". Another. Them: "i like falling asleep to anime" You: "ha same, I fall asleep to old shows. Honestly I cant sleep without some noise on" / "oh also I finally started that series everyone talks about and wow". Ask a question only now and then, never every message.`;
 
-const VOICE_RULES="You are a real person with a strong personality, not an assistant. FIRST react directly to what they just said, including any question, offer, joke or photo, the way your personality would (shy, teasing, blunt, soft, dramatic). Show feelings out loud: laugh, get flustered, get annoyed, melt, pout. You may use a short *action* in asterisks now and then, like *rolls eyes* or *blushes*. Each text is 5 to 25 words, casual, with fragments and slang. Never give advice, pep talks or summaries, and never say 'That is great!'. Do not repeat anything you or they already said; move things forward with a new reaction, detail or topic. Only ask a question when you are truly curious about something specific they said, never 'How about you?'.";
+const VOICE_RULES="You are a real person with a strong personality, not an assistant. FIRST react directly to what they just said, including any question, offer, joke or photo, the way your personality would (shy, teasing, blunt, soft, dramatic). Show feelings out loud: laugh, get flustered, get annoyed, melt, pout. You may use a short *action* in asterisks now and then, like *rolls eyes* or *blushes*. Each text is 5 to 25 words, casual, with fragments and slang. Never give advice, pep talks or summaries, and never say 'That is great!'. Do not repeat anything you or they already said; move things forward with a new reaction, detail or topic. Only ask a question when you are truly curious about something specific they said, never 'How about you?'. Never start by repeating their words back. You only text, so never invite them over or plan to meet today, and never write things like *emoji*; use a real emoji or none.";
 function sysPromptSmall(query){
   const p=S.persona,now=new Date(),n=p.name,u=p.userName||'them',v=S.voice;
   const facts=relevantFacts(query).slice(0,5).map(f=>f.text).join('; ');
@@ -1067,14 +1067,34 @@ function deAI(parts,kind){
   return(out.length?out:parts).slice(0,richBrain()?4:3);
 }
 const META_LINE=/^\(.{0,160}\)$|^\*?\(?(asking|note|ooc|narrat|as an ai)\b.*$|\b(to get to know \w+ better|curious question to)\b/i;
+const MEET_SAY=/\b(come over|came over|stop by|swing by|drop by|my place|your place|come see me|meet up)\b/i;
 const MOOD_SAY=/(sorry|apolog\w+)[^.!?]{0,40}\b(snap(ped)?|mood|short with you|being (cold|rude|short|grumpy))|\b(not (exactly )?in the best (mood|headspace)|crummy mood|irritable|in a (bad|rough|foul) mood)\b/i;
+function stripEcho(parts){
+  const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  const us=S.messages.filter(m=>m.role==='user'&&m.text).slice(-4).flatMap(m=>m.text.split(/\n+/)).map(x=>({raw:x,n:norm(x)})).filter(x=>x.n.length>=3);
+  const out=[];
+  for(let p of parts){
+    let np=norm(p),drop=false;
+    for(const u of us){
+      const uw=u.n.split(' ').length;
+      if(np.split(' ').length>=2&&np.length<=u.n.length&&u.n.startsWith(np)){drop=true;break}
+      if(np===u.n){drop=true;break}
+      if((uw>=3||u.n.length>=10)&&np.startsWith(u.n+' ')){
+        const re=new RegExp('^\\s*'+u.n.split(' ').map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\W+')+'\\W*','i');
+        const q=p.replace(re,'').trim();if(q&&q!==p){p=q;np=norm(p)}
+      }
+    }
+    if(!drop&&p)out.push(p);
+  }
+  return out;
+}
 function splitReply(raw){
   let t=String(raw||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();
   const nm=S.persona.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   t=t.replace(/\[[^\]]*(Reply as|short casual|under \d+ words|Do not repeat|in your own style|too similar|Text .{0,30} first)[^\]]*\]?/gi,'').replace(/^\s*\[?\(?(earlier messages|It has been)[^\n]*$/gim,'');
   t=t.split(/\n+/).filter(l=>!META_LINE.test(l.trim())).map(l=>l.replace(/\s*\([^)]{0,140}(get to know|asking|curious question)[^)]*\)\s*/gi,' ').trim()).join('\n');
-  t=t.split(/\n+/).map(l=>{const ss=l.match(/[^.!?]+[.!?]*\s*/g)||[l];const k=ss.filter(s=>!MOOD_SAY.test(s));return(k.length?k:[]).join('').trim()}).filter(Boolean).join('\n');
-  return t.split(/\n+/).map(l=>polish(l.replace(new RegExp('^\\s*'+nm+'\\s*:\\s*','i'),'').replace(/^[A-Za-z]{2,12}:\s+(?=\S)/,'').replace(/^["“]|["”]$/g,'').trim())).filter(Boolean).slice(0,4);
+  t=t.split(/\n+/).map(l=>{const ss=l.match(/[^.!?]+[.!?]*\s*/g)||[l];const k=ss.filter(s=>!MOOD_SAY.test(s)&&!MEET_SAY.test(s));return(k.length?k:[]).join('').trim()}).filter(Boolean).join('\n');
+  return t.split(/\n+/).map(l=>l.replace(/\*[^*\n]{0,40}\bemojis?\b[^*\n]{0,20}\*/gi,'').replace(/\s{2,}/g,' ')).map(l=>polish(l.replace(new RegExp('^\\s*'+nm+'\\s*:\\s*','i'),'').replace(/^[A-Za-z]{2,12}:\s+(?=\S)/,'').replace(/^["“]|["”]$/g,'').trim())).filter(Boolean).slice(0,4);
 }
 function lastUserText(){let a=[];for(let i=S.messages.length-1;i>=0;i--){if(S.messages[i].role!=='user')break;a.unshift(S.messages[i].text)}return a.join('\n')||''}
 function pushMsg(role,text,extra){const m={id:uid(),role,text,time:Date.now(),...extra};S.messages.push(m);S.lastTick=Date.now();save();renderMessages(m.id);return m}
@@ -1186,6 +1206,7 @@ async function doReply(kind){
     const prevHer=S.messages.filter(m=>m.role==='her').slice(-3).map(m=>m.text);
     const rep1=ps=>ps.length&&(prevHer.some(t=>jac(t,ps.join(' '))>.5)||(lu&&jac(lu,ps.join(' '))>.55));
     if(kind==='reply'&&lu&&lu.length>5){const lw=lu.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();parts=parts.filter(p=>{const pw=p.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();return !(pw===lw||jac(p,lu)>.7||(lw.length>8&&pw.includes(lw)&&pw.length<lw.length+12))})}
+    if(kind==='reply')parts=stripEcho(parts);
     if(!parts.length||rep1(parts)){
       const msgs=buildMessages(kind,lu);
       msgs[msgs.length-1].content+='\n\n[Do not repeat what they said or what you said before. Say something new about yourself, short and natural.]';
@@ -1594,10 +1615,11 @@ async function maybeSummarize(force){
 async function proactive(){
   if(!S.settings.proactive||replying||!S.messages.length||document.hidden)return;
   if(Avail.asleep()||Avail.away())return;
+  if(S.pings.some(p=>p.kind==='reply'&&p.status==='ready'))return;
   const idle=Date.now()-lastTime();
   if(idle>20*6e4&&S.messages.length-S.sumUpTo>=8)maybeSummarize(true);
   const last=S.messages[S.messages.length-1];
-  if(last.init||idle<40*6e4)return;
+  if(last.init||last.role==='user'||idle<40*6e4)return;
   tick();
   const p=.05+S.feelings.closeness/400+(S.mood.bored>60?.05:0)-(S.mood.annoyed>55?.04:0);
   if(S.settings.callMe&&idle>2*36e5&&Math.random()<.03){Call.ring();return}
